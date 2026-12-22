@@ -1,0 +1,9 @@
+# For prompteng: goes in the root of your project. README.md of the lifecycle says how to use it.
+library = "governance/prompts"
+budget = 40000 # characters; the longest, for a broken main at 4.2, has about 36,000
+
+[context]
+stage = "ACTIVE_NODE"
+role = "ROLE_ASSIGNMENT"
+task = { label = "TASK", within = "stage" }
+situation = { label = "SITUATION", within = ["stage", "role", "task"] }
