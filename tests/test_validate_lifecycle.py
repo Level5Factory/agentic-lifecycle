@@ -110,6 +110,7 @@ LIFECYCLE_FAULTS = {
     "system_prompts.Planner has no EXECUTION PROTOCOL": lambda d: put(
         d["system_prompts"]["Planner"], "template", d["system_prompts"]["Planner"]["template"].replace("EXECUTION PROTOCOL", "PROTOCOL")
     ),
+    "contexts.task does not say which values": lambda d: d["contexts"]["task"].pop("values"),
     "contexts.below mentions step 2.9.8, which does not exist": lambda d: put(d["contexts"], "below", "As in 2.9.8."),
     "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),
     "2.3.2: the review must be isolated and not led": lambda d: put(step(d, "2.3.2")["roles"], "lead", "Builder"),
@@ -219,7 +220,7 @@ def test_a_protocol_line_that_a_tool_could_misread(doc, role, line):
     assert any(f"system_prompts.{role} must say where this applies" in problem for problem in v.check_lifecycle(doc))
 
 
-@pytest.mark.parametrize("line", ["Keep (the knives) sharp: Go.", "On Class B: Go.", "During Coding (2.3.1, 2.3.3): Go.", "During (1.2.2):"])
+@pytest.mark.parametrize("line", ["Keep (the knives) sharp: Go.", "On Class B: Go.", "During Coding (2.3.1, 2.3.3): Go.", "During (1.2.2):", "Go: Now.\n   - An indented line"])
 def test_a_protocol_line_that_a_tool_reads_right(doc, line):
     prompt = doc["system_prompts"]["Builder"]
     prompt["template"] = prompt["template"].replace("\n\nREQUIRED OUTPUTS", f"\n9. {line}\n\nREQUIRED OUTPUTS")

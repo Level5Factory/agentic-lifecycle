@@ -407,6 +407,9 @@ def check_prompts(doc, steps):
     contexts, prompts = doc["contexts"], doc["system_prompts"]
     for name in sorted(CONTEXT_RULES - {name for name, text in contexts.items() if text}):
         yield f"contexts has no {name}"
+    for name in CONTEXTS:
+        if not contexts.get(name, {}).get("values"):
+            yield f"contexts.{name} does not say which values there are"
     if [line.partition(": ")[0] for line in prompts["shared_runtime_header"].splitlines()[:len(CONTEXTS)]] != [
         contexts.get(name, {}).get("line") for name in CONTEXTS
     ]:
@@ -418,7 +421,7 @@ def check_prompts(doc, steps):
         for line in protocol.splitlines():
             opening, colon, _ = line.partition(": ")
             brackets = [text for text in re.findall(r"\(([^)]*)\)", opening) if re.search(r"\d\.\d", text)]
-            if not colon and not line.endswith(":") or not {step for text in brackets for step in text.split(", ")} <= set(steps):
+            if (line[:1].strip() and not colon and not line.endswith(":")) or not {step for text in brackets for step in text.split(", ")} <= set(steps):
                 yield f"system_prompts.{role} must say where this applies, with a colon after it and ids of steps in brackets: {line[:60]}"
 
 
