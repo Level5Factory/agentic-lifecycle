@@ -68,7 +68,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    Keep to the role you were given, and never decide the gate of a step you lead.
    ```
 
-5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name the commit on main from which on agents may merge (`flow_rules.merge_gate_start`).
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`).
 
 The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
 
@@ -98,7 +98,7 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
 4. Has the change reviewed in a separate session that sees only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
-5. Has a session that neither wrote nor reviewed the change merge exactly the commit for which that review and every check have passed. The maintainer asked for this on 2026-12-22 and can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3. A change to a CI workflow, a lockfile or `AGENTS.md`, one over the size cap, and one that removes tests still wait for the maintainer. The [workflow](.github/workflows/review-and-merge.yml) that reviews pull requests merges by itself only what touches none of these, nor `lifecycle.yaml`, `README.md`, `templates/`, `scripts/` or `tests/`.
+5. Has a session that neither wrote nor reviewed the change merge exactly the commit for which that review and every check have passed. The maintainer asked for this on 2026-12-22 and can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3. A change to a CI workflow, a lockfile or `AGENTS.md`, one over the size cap, and one that removes tests still wait for the maintainer. The [workflow](.github/workflows/review-and-merge.yml) that reviews pull requests also merges by itself, but as set up now only what touches none of these files, nor `lifecycle.yaml`, `README.md`, `templates/`, `scripts/` or `tests/`.
 
 | Version part | Raised when |
 | --- | --- |

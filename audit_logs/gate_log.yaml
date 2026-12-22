@@ -421,3 +421,14 @@ entries:
     reason: "2 BLOCKING findings in a broad isolated review, before the commit was pushed"
     evidence: ["verification/reviews/pr-3.yaml#round-23"]
     decided_at: "2026-12-22T15:07:17Z"
+  - gate_id: "GATE-039"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 3"
+    commit: "757407da76a6b9210dba83601a39a4d0687cd1cd"
+    attempt: 24
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "1 BLOCKING finding in an isolated check of the corrections, before the commit was pushed"
+    evidence: ["verification/reviews/pr-3.yaml#round-24"]
+    decided_at: "2026-12-22T15:18:23Z"

@@ -171,6 +171,12 @@ def test_a_way_around_a_gate_in_one_profile_only(doc, behind, barrier):
     assert any(f"{behind} can be reached without passing {barrier} " in problem for problem in v.check_lifecycle(doc))
 
 
+def test_a_way_around_a_gate_shows_without_any_profile(doc):
+    doc["adoption"]["profiles"] = {}
+    step(doc, "2.1.1")["transitions"].insert(0, {"when": "the change is urgent", "to": "2.4.2"})
+    assert any("2.4.2 can be reached without passing 2.4.1 " in problem for problem in v.check_lifecycle(doc))
+
+
 def test_a_step_may_have_only_unconditional_exits(doc):
     for transition in step(doc, "3.2.1")["transitions"]:
         transition["gate"] = "any"
