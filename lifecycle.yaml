@@ -161,7 +161,8 @@ escalation_and_retry_policy:
         "2.3": "Route to 2.2.1 (Planner) to re-estimate (comprehension, action) scores and split ticket into smaller atomic tasks."
         "2.4": "Escalate to Governance to fund the rest from the contingency reserve. Verification is never cut short to fit a budget."
         "3": "Escalate to Governance to fund the work from the operations budget or the contingency reserve."
-        "4": "Escalate to the Verifier to close the audit with the findings so far, with the gaps stated."
+        "4.1": "Escalate to the Verifier to close the audit with the findings so far, with the gaps stated."
+        "4.2": "Escalate to Governance to accept the changes proposed so far, with the gaps stated."
       on_repeated_overrun: "Escalate to Governance to authorize a one-time exception from the contingency reserve or halt the pipeline."
 
     Class_D_Guardrail_Breach:
@@ -192,12 +193,12 @@ flow_rules:
   start: "0.1"
   end: "END"
   resume: "RESUME" # as a target: the step that was interrupted
-  transitions: "Taken only after everyone in gate_decided_by has decided. Checked from top to bottom; the first that applies is taken. One that leads into a phase outside the project's profile is skipped."
+  transitions: "Taken only after everyone in gate_decided_by has decided, except those marked gate: any. Checked from top to bottom; the first that applies is taken. One that leads into a phase outside the project's profile is skipped."
   gate_passed: "A transition without a gate key applies only when the gate passed. One with gate: any applies at once, without waiting for the gate."
-  starting_work: "Read control_actions.yaml first. An unresolved event stops work on the step and subject it names, for everyone but its resolved_by. An unresolved Class_D event stops all work. Neither ever stops the monitoring at 3.2.1 or the rollback of an unfinished rollout. Then find the current step in gate_log.yaml. A PASS with the subject rollout-start and no later rollout-complete means that the rollout is still under way."
+  starting_work: "Read control_actions.yaml first. An unresolved event stops work on the step and subject it names, for everyone but its resolved_by. An unresolved Class_D event stops all work. Neither ever stops the monitoring at 3.2.1, the rollback of an unfinished rollout, or the restoring of the last healthy release. Then find the current step in gate_log.yaml. A PASS with the subject rollout-start and no later rollout-complete means that the rollout is still under way."
   gate_failed: "A transition with gate: failed applies only when it did not. It counts as an attempt only if it says that attempts remain. If none applies, the failure follows Class_B_Gate_Failure."
   rework: "Before a ticket returns to 2.3.1, the Planner sets it back to READY."
-  gate_decided_by: "Every role listed must accept. automated_check means the command that the project names in lifecycle-adoption.yaml decides, and the lead cannot override it. Governance approves any change to that command or to the settings it reads."
+  gate_decided_by: "Every role listed must accept. automated_check means the command that the project names in lifecycle-adoption.yaml decides, and the lead cannot override it. The command is in a signed file. Governance approves any change to the settings it reads, recorded in gate_log.yaml with the settings file as the subject, and makes changes in .github/ itself."
   human_decisions: "A decision by Human_Operator counts only with evidence of something that person did where no agent can act for them, such as a signed commit or an approval from their own account."
   optional_inputs: "Used when they exist, for example on a second cycle or on rework."
   optional_outputs: "Produced only in the case that the exit gate or a transition names."
@@ -206,7 +207,8 @@ flow_rules:
   before_the_first_sign_off: "Until 0.3 has passed once, role_permissions in artifact_templates.autonomy_matrix apply as they stand."
   signed_files: ["alignment_manifest.yaml", "guardrail_policy.yaml", "autonomy_matrix.yaml", "lifecycle.yaml", "lifecycle-adoption.yaml"]
   signed_file_changes: "A signed file changes only through 0.1 to 0.3, and the last signed version applies until 0.3 passes. If that interrupts other work, the work resumes at the step it left."
-  several_items: "When a file holds several items with different outcomes, such as maintenance tickets, each item takes its own transition."
+  several_incidents: "At 3.2.2, each maintenance ticket takes its own transition."
+  root_files: "The path ./* means the files directly in the project's root, and nothing inside its directories."
   schema_validation: "A YAML artifact passes when it has every key of its template in artifact_templates, except optional_keys, with values of the same kind. The keys inside open_maps are examples: use the ones that fit, or none. The values in may_be_null can be null."
   optional_keys:
     research_backlog.yaml: ["threads.hypothesis_id"] # unknown until 1.1.3
@@ -329,7 +331,7 @@ lifecycle:
         inputs: ["alignment_manifest.yaml", "guardrail_policy.yaml", "available_compute_token_quotas"]
         optional_inputs: ["lifecycle_patch_pr.yaml"]
         outputs: ["autonomy_matrix.yaml"]
-        exit_gate: "Budget allocations plus the contingency reserve sum to <= 100% of available quota, all agent roles have explicit permission scopes, every approved change in lifecycle_patch_pr.yaml that targets the file is applied, and Human_Operator has signed off all of flow_rules.signed_files. A sign-off covers as many cycles as cycles_per_sign_off says, and ends early when anything but the cycle_id changes in one of the files."
+        exit_gate: "Budget allocations plus the contingency reserve sum to <= 100% of available quota, all agent roles have explicit permission scopes, every approved change in lifecycle_patch_pr.yaml that targets a signed file is applied, and Human_Operator has signed off all of flow_rules.signed_files. A sign-off covers as many cycles as cycles_per_sign_off says, and ends early when anything but the cycle_id changes in one of the files."
         transitions:
           - { when: "other work was interrupted for this change, and it adds no scope", to: "RESUME" }
           - { when: "there is nothing to research or build, READY and DEFERRED tickets included, and a service is in operation", to: "3.2.1" }
@@ -510,7 +512,7 @@ lifecycle:
             inputs: ["functional_reqs.yaml", "tech_spec.yaml"]
             optional_inputs: ["architecture_blueprint.md", "maintenance_tickets.yaml", "dev_backlog.yaml"]
             outputs: ["dev_backlog.yaml"]
-            exit_gate: "Bidirectional traceability check passes (every requirement maps to >= 1 ticket; every ticket traces to a requirement or a maintenance ticket), every ticket has estimates and a budget cap, and DEFERRED tickets of earlier cycles are carried over or CANCELLED."
+            exit_gate: "Bidirectional traceability check passes (every requirement maps to >= 1 ticket; every ticket traces to a requirement or a maintenance ticket), every ticket has estimates and a budget cap, and READY and DEFERRED tickets of earlier cycles are carried over or CANCELLED."
             transitions:
               - { when: "gate_passed", to: "2.2.2" }
 
@@ -656,7 +658,7 @@ lifecycle:
             outputs: ["ops_health_digest.yaml", "anomaly_alerts.yaml"]
             exit_gate: "One ops_health_digest.yaml is issued per operations window, and every SLA breach or behavioral drift in it has an alert. The step repeats for as long as the service runs, also while incidents are handled and later cycles are under way."
             transitions:
-              - { gate: "any", when: "SLA breach, behavioral drift, scheduled maintenance window, or Human_Operator asks to retire the service", to: "3.2.2" }
+              - { gate: "any", when: "outside a rollout, which 3.1.2 handles: SLA breach, behavioral drift, scheduled maintenance window, or Human_Operator asks to retire the service", to: "3.2.2" }
               - { gate: "any", when: "Human_Operator asks for a change that meets adoption.small_change", to: "2.1.1" }
               - { gate: "any", when: "Human_Operator brings new scope", to: "0.1" }
               - { when: "the retrospective cadence in autonomy_matrix.yaml is due, or a Class D breach was contained since the last audit", to: "4.1" }
@@ -676,7 +678,7 @@ lifecycle:
               - { when: "disposition is EMERGENCY_HOTFIX", to: "2.3.1" }
               - { when: "disposition is INGEST_TO_DEV_BACKLOG", to: "2.2.1" }
               - { when: "disposition is DECOMMISSION", to: "4.1" }
-              - { when: "disposition is MITIGATED_CLOSED and a release has READY tickets", to: "2.3.1" }
+              - { when: "disposition is MITIGATED_CLOSED for a rollback at 3.1.2, and another release of this cycle has READY tickets", to: "2.3.1" }
               - { when: "disposition is MITIGATED_CLOSED", to: "3.2.1" }
 
   - phase_id: "4"
@@ -868,6 +870,7 @@ artifact_templates:
       - event_id: "CTL-001"
         cycle_id: "cycle-001"
         step_id: "2.3.1"
+        subject: "TKT-001" # ticket, artifact or release that the event stops
         failure_class: "Class_A_Transient | Class_B_Gate_Failure | Class_C_Budget_Overrun | Class_D_Guardrail_Breach"
         action_taken: "Escalated ticket comprehension/action tier +1"
         resolved_by: "Planner" # the role that has to resolve it
@@ -1284,7 +1287,7 @@ system_prompts:
 
       AUTHORITY & STRICT BOUNDARIES:
       - You are strictly bound by functional_reqs.yaml, tech_spec.yaml, and architecture_blueprint.md. Do NOT invent unapproved features or alter public interface contracts unilaterally.
-      - You NEVER modify governance/, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
+      - You NEVER modify governance/, .github/, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
       - You NEVER start a production rollout without a PASS in gate_log.yaml for step 3.1.2 with the subject rollout-start and the same commit. Publishing and retiring a service need their own PASS in the same way.
 
       EXECUTION PROTOCOL:

@@ -34,3 +34,14 @@ entries:
     reason: "8 BLOCKING findings in a third isolated review of the whole change"
     evidence: ["verification/reviews/pr-1.yaml#round-3"]
     decided_at: "2026-12-22T09:37:00Z"
+  - gate_id: "GATE-004"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "612b35d9dbaaf91f958b852ff0d555adf45d5c58"
+    attempt: 4
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "The 8 findings of round 3 are fixed, but the fixes brought 6 BLOCKING findings of their own"
+    evidence: ["verification/reviews/pr-1.yaml#round-4"]
+    decided_at: "2026-12-22T09:45:00Z"

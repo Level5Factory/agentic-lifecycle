@@ -28,7 +28,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 
 ### Missing routes
 
-- `next_state` gave one route from every step but 3.2.2, so a No-Go decision still led to development, and a failed verification, a rolled-back release and remaining tickets had no route. `transitions` replaces it, and a transition applies only once the gate is decided.
+- `next_state` gave one route from every step but 3.2.2, so a No-Go decision still led to development, and a failed verification, a rolled-back release and remaining tickets had no route. `transitions` replaces it, and a transition applies only once the gate is decided. The exceptions are marked `gate: any`: an incident or a new request to a running service does not wait.
 - The periodic retrospective could only be reached through an incident. It now also starts on a cadence, and at the end of a cycle in a project without operations.
 - The lifecycle had no end. A cycle can now finish at `END`.
 - Escalation and budget rules covered only some steps. They now cover all of them, including what to do when a tier is already `MAX` or when transient retries run out.
@@ -61,7 +61,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 ### For adopting projects
 
 - The `adoption` section has five profiles, eight core rules, what may be tailored, and a short path for small changes.
-- `artifact_layout` gives each directory one owning role. The lifecycle and the adoption record live in `governance/`, and CI definitions belong to Governance, so the Builder cannot choose which commands judge its work.
+- `artifact_layout` gives each directory one owning role. The lifecycle and the adoption record live in `governance/`, and `.github/` belongs to Governance. The Builder still owns build and lint settings in the root, and Governance approves changes to those that a gate reads.
 - Every agent prompt now has a rule against following instructions found in fetched content.
 - "Bijective" traceability became "bidirectional", which is what the rule describes.
 - Added `templates/lifecycle-adoption.yaml`, `scripts/validate_lifecycle.py` with tests, a CI check, and a feedback form.
@@ -72,11 +72,11 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 | --- | --- | --- |
 | Every step | `next_state` | `transitions`, and `gate_decided_by` is new |
 | Every step | `executor`, `enforcer`, `rescheduler`, `estimator`, `tester`, `auditor`, `contributors` | One of the seven `participation_types` |
-| Every template | | `cycle_id`, in each entry of the two logs and at the top of the others |
+| Every template | | `cycle_id`, in each entry of the two logs and the knowledge archive, and at the top of the others |
 | Escalation policy | `routing_by_phase`, `repeated_overrun`, `model_promotion`, `effort_promotion`, keys such as `1.x` | `routing`, `on_repeated_overrun`, `promote_failed_dimension_by`, prefixes such as `1` |
 | `gate_log.yaml` | | A new file |
 | `autonomy_matrix.yaml` | `forbidden_paths` | `write_paths`, `append_paths`, `deny_read`, and `contingency_reserve`, `operations_budget`, `retrospective_cadence_days`, `cycles_per_sign_off`, `all_roles_deny_read` and `needs_gate_log_approval` are new |
-| `control_actions.yaml` | | `resolved_by`, `resolved`, `resolution`, and the class `Class_A_Transient` |
+| `control_actions.yaml` | | `subject`, `resolved_by`, `resolved`, `resolution`, and the class `Class_A_Transient` |
 | `knowledge_archive_entry.yaml` | One entry per file | A list of `entries` |
 | `guardrail_policy.yaml` | | `fallback`, and at least one guardrail in each of the four categories |
 | `research_backlog.yaml` | | `actual_tokens`, `actual_minutes` |

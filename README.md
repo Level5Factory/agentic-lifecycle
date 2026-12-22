@@ -16,7 +16,7 @@ flowchart LR
     P0 -- "nothing new to build" --> P3
 ```
 
-Five agent roles do the work: Governance, Planner, Researcher, Builder and Verifier. One person, the Human Operator, signs off the goals, guardrails and budget, and answers the escalations that agents may not settle.
+Five agent roles do the work: Governance, Planner, Researcher, Builder and Verifier. One person, the Human Operator, signs off the goals, guardrails, budget and the rules themselves, and answers the escalations that agents may not settle.
 
 ## Follow it in your project
 
@@ -95,7 +95,7 @@ Step 4.2 of every cycle asks each project what went wrong. Faults in the lifecyc
 | Minor | Something is added that projects can ignore |
 | Patch | Wording is clearer and nothing else changes |
 
-To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml` and `validate_lifecycle.py`, update the version and `ref` in your adoption record, and run the check.
+To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml` and `validate_lifecycle.py`, update the version and `ref` in your adoption record, and run the check. Both files are signed files, so pass steps 0.1 to 0.3 with them before you work under the new version.
 
 ## Work on this repository
 

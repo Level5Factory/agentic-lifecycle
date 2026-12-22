@@ -195,7 +195,8 @@ def reachable_without(removed, doc, steps):
 
 def check_core_rules(doc, steps):
     """The core rules that show in the structure. CR-01 is in check_steps."""
-    unsigned = {"lifecycle.yaml", "lifecycle-adoption.yaml", "autonomy_matrix.yaml"} - set(doc["flow_rules"]["signed_files"])
+    phase_0 = {name for step_id in ("0.1", "0.2", "0.3") for name in steps[step_id]["outputs"]}
+    unsigned = (phase_0 | {"lifecycle.yaml", "lifecycle-adoption.yaml"}) - set(doc["flow_rules"]["signed_files"])
     if unsigned:
         yield f"signed_files leaves out {sorted(unsigned)} (CR-02)"
     if set(doc["adoption"]["core_rules"]) != CORE_RULES:
@@ -208,6 +209,9 @@ def check_core_rules(doc, steps):
         yield "work can start without passing 0.3 (CR-02)"
     for released in sorted({"2.4.2", "3.1.1", "3.1.2"} & reachable_without("2.4.1", doc, steps)):
         yield f"{released} can be reached without passing 2.4.1 (CR-03)"
+
+    if not any(t["to"] == "3.2.2" and t.get("gate") == "any" for t in steps["3.2.1"].get("transitions", [])):
+        yield "3.2.1: an incident must not wait for the gate"
 
     policy = doc["escalation_and_retry_policy"]
     if not policy.get("before_anything_else", {}).get("3.1.2"):

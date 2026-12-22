@@ -88,6 +88,8 @@ LIFECYCLE_FAULTS = {
     # Core rules
     "core_rules must be exactly": lambda d: d["adoption"]["core_rules"].pop("CR-03"),
     "signed_files leaves out ['lifecycle-adoption.yaml'] (CR-02)": lambda d: d["flow_rules"]["signed_files"].remove("lifecycle-adoption.yaml"),
+    "signed_files leaves out ['guardrail_policy.yaml'] (CR-02)": lambda d: d["flow_rules"]["signed_files"].remove("guardrail_policy.yaml"),
+    "3.2.1: an incident must not wait": lambda d: step(d, "3.2.1")["transitions"][0].pop("gate"),
     "sign off the Phase 0 files (CR-02)": lambda d: put(step(d, "0.3"), "gate_decided_by", ["Human_Operator", "Verifier"]),
     "work can start without passing 0.3 (CR-02)": lambda d: put(step(d, "0.2")["transitions"][0], "to", "2.1.1"),
     "3.1.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.2"),
@@ -141,6 +143,12 @@ def test_lifecycle_fault_is_named(doc, expected):
     problems = v.check_lifecycle(doc)
     expected = expected.strip()
     assert any(expected in problem for problem in problems), problems
+
+
+def test_a_step_may_have_only_unconditional_exits(doc):
+    for transition in step(doc, "3.2.1")["transitions"]:
+        transition["gate"] = "any"
+    assert not any("no transition for a passed gate" in problem for problem in v.check_lifecycle(doc))
 
 
 def test_ordinary_numbers_are_not_step_references(doc):
@@ -197,6 +205,7 @@ RECORD_FAULTS = {
     "automated_checks has no command for step 2.3.1": lambda r: put(r["automated_checks"], "2.3.1", ""),
     "automated_checks has no command for step 2.2.1": lambda r: put(r["automated_checks"], "2.2.1", " true "),
     "automated_checks has no command for step 2.2.2": lambda r: put(r["automated_checks"], "2.2.2", True),
+    "automated_checks has no command for step 2.3.3": lambda r: put(r["automated_checks"], "2.3.3", "/bin/true"),
     "automated_checks has no command for step 2.3.2": lambda r: put(r["automated_checks"], "2.3.2", "# later"),
     "layout_overrides cannot rename lib/": lambda r: put(r, "layout_overrides", {"lib/": "x/"}),
     "layout_overrides cannot rename ./*": lambda r: put(r, "layout_overrides", {"./*": "x/"}),

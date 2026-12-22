@@ -8,7 +8,7 @@ lifecycle:
 
 project:
   name: ""
-  human_operator: "" # the person who signs off Phase 0 and answers escalations
+  human_operator: "" # the person who signs off the signed files, this one included, and answers escalations
 
 # full | research | research_and_development | development | development_and_operations
 profile: "full"

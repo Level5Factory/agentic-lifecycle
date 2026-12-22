@@ -48,3 +48,14 @@ round-3:
     T-07: "Normal progress used up the retry limit. FIXED: only transitions that say so count."
     T-08: "The README claimed more than the validator checks. FIXED."
   advisory: "T-09, T-10 and T-12 to T-21 fixed. T-11, a direct way to retry an interrupted rollout, is open: for now it needs a ticket."
+round-4: # what changed since round 3, with the open findings of round 3
+  reviewed_commit: "612b35d9dbaaf91f958b852ff0d555adf45d5c58"
+  verdict: "BLOCK"
+  blocking:
+    U-01: "Closing an incident could skip the architecture gate of a later cycle. FIXED at 3.2.2."
+    U-02: "Governance could approve changes to the gate commands. FIXED: they are in a signed file."
+    U-03: "The README's upgrade steps went around the new sign-off. FIXED."
+    U-04: "A budget cutoff at 4.2 went to a role that cannot close it. FIXED with separate routes."
+    U-05: "An event stopped more than it named, because it had no subject. FIXED."
+    U-06: "The changelog described two of the changes wrongly. FIXED."
+  advisory: "U-07 to U-15 fixed. Five older points are open and listed in the pull request."
