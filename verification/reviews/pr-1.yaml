@@ -66,3 +66,8 @@ round-5: # what changed since round 4, with the open findings of round 4
     W-01: "Drift, maintenance and retirement could wait for a rollout that does not handle them. FIXED at 3.2.1."
     W-02: "0.3 demanded edits to lifecycle.yaml that the README's comparison rejects. FIXED: they go under tailoring."
   advisory: "U-01 to U-06 are fixed. W-03 and W-04 fixed, W-04 also at 2.4.2 and 3.1.2."
+round-6: # what changed since round 5, with the open findings of round 5
+  reviewed_commit: "1c91406dca00417430b6e7ca1d63a54f8c744d6d"
+  verdict: "NO_BLOCKING_FINDING"
+  blocking: {}
+  advisory: "W-01 to W-04 are fixed. X-01 to X-06 are open, listed in the pull request, and go into the next one."

@@ -56,3 +56,14 @@ entries:
     reason: "The 6 findings of round 4 are fixed, and the fixes brought 2 BLOCKING findings of their own"
     evidence: ["verification/reviews/pr-1.yaml#round-5"]
     decided_at: "2026-12-22T09:53:25Z"
+  - gate_id: "GATE-006"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "1c91406dca00417430b6e7ca1d63a54f8c744d6d"
+    attempt: 6
+    result: "PASS"
+    decided_by: "Verifier"
+    reason: "No BLOCKING finding is open. This allows no merge: the change touches CI and agent policy, so a person has to approve it"
+    evidence: ["verification/reviews/pr-1.yaml#round-6"]
+    decided_at: "2026-12-22T09:58:43Z"
