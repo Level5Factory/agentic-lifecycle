@@ -1,0 +1,133 @@
+# Isolated adversarial reviews of PR 1. Each round was a new session that was given the diff,
+# the files before and after, the original request and the repository rules, and nothing else.
+round-1:
+  reviewed_commit: "7cb8600199ca278121b783fbb94add8689d25a57"
+  verdict: "BLOCK"
+  blocking:
+    F-01: "Transitions fired without a decided gate. FIXED: they now need one, and failed-gate routes are marked."
+    F-02: "Concurrent steps finished the moment they started. FIXED: their gates wait for the main flow."
+    F-03: "One agent could lead a step and approve it under another role. FIXED in adoption.staffing."
+    F-04: "Nothing tied the released code to the verified code. FIXED with verified_commit and built_from_commit."
+    F-05: "Production was unmonitored during incidents and later cycles. FIXED with runs_until."
+    F-06: "Pauses and halts could still freeze a rollout half way. FIXED for every failure class."
+    F-07: "A hotfix waited for the whole backlog. FIXED with release_id."
+    F-08: "An accepted failure of a STANDARD criterion deadlocked. FIXED with DEFERRED and CANCELLED."
+    F-09: "Decommissioning had no executor, no end and no person. FIXED at 3.2.2 and 0.3."
+    F-10: "A gate made an agent post to a public repository. FIXED: Human_Operator sends the report."
+    F-11: "Two profiles forced research on every small change. FIXED at 0.3."
+    F-12: "An agent could record the person's sign-off. FIXED: it needs evidence an agent cannot make."
+    F-13: "The validator accepted lifecycles without the core rules. FIXED, and the README compares the copy with its source."
+    F-14: "Renamed directories could overlap another owner's. FIXED."
+    F-15: "Cutoff and No-Go routes needed files that could not exist. FIXED with after_a_cutoff and optional outputs."
+    F-16: "This repository did not follow its own rules. FIXED with this record, the gate log and the README's refinement pass."
+    F-17: "The changelog left out renamed and required fields. FIXED with a table."
+  advisory: "F-18 to F-33 fixed. F-34 fixed except for the license, which the maintainer decides."
+round-2:
+  reviewed_commit: "54e1283bd7c481c05bbc514d167f832fc57387bd"
+  verdict: "BLOCK"
+  blocking:
+    S-01: "Nobody could record the result of an automated check at 2.3.1. FIXED: the runtime or CI job does."
+    S-02: "The Builder could edit the file that names its own checks. FIXED: it moved to governance/."
+    S-03: "A new session could walk through a halt. FIXED: sessions read control_actions.yaml first."
+    S-04: "A running service could not take new work until the retrospective. FIXED at 3.2.1."
+    S-05: "A second release in a cycle was never built. FIXED at 2.4.2 and 3.1.2."
+    S-06: "The schema rule made projects invent measurements. FIXED with open_maps and may_be_null."
+    S-07: "Agents could give themselves a new cycle budget. FIXED with cycles_per_sign_off."
+    S-08: "Staging fixes could ship unverified. FIXED: any committed change returns to 2.3.1."
+  advisory: "S-09 to S-28 fixed."
+round-3:
+  reviewed_commit: "da316fc144fef88c1772b71f9bc9409a5f0ca30a"
+  verdict: "BLOCK"
+  blocking:
+    T-01: "One open event stopped production monitoring and rollback. FIXED: an event stops only what it names."
+    T-02: "An SLA breach waited for the monitoring window to close. FIXED with gate: any at 3.2.1."
+    T-03: "The Builder's root path could be read as the whole repository. FIXED: ./* is root files only."
+    T-04: "The Builder owned the CI that judges it. FIXED: CI definitions belong to Governance."
+    T-05: "Agents could replace the gate commands or the named person. FIXED: the lifecycle and the adoption record are signed files."
+    T-06: "READY and DEFERRED tickets could be dropped. FIXED at 0.3 and 3.2.2."
+    T-07: "Normal progress used up the retry limit. FIXED: only transitions that say so count."
+    T-08: "The README claimed more than the validator checks. FIXED."
+  advisory: "T-09, T-10 and T-12 to T-21 fixed. T-11, a direct way to retry an interrupted rollout, is open: for now it needs a ticket."
+round-4: # what changed since round 3, with the open findings of round 3
+  reviewed_commit: "612b35d9dbaaf91f958b852ff0d555adf45d5c58"
+  verdict: "BLOCK"
+  blocking:
+    U-01: "Closing an incident could skip the architecture gate of a later cycle. FIXED at 3.2.2."
+    U-02: "Governance could approve changes to the gate commands. FIXED: they are in a signed file."
+    U-03: "The README's upgrade steps went around the new sign-off. FIXED."
+    U-04: "A budget cutoff at 4.2 went to a role that cannot close it. FIXED with separate routes."
+    U-05: "An event stopped more than it named, because it had no subject. FIXED."
+    U-06: "The changelog described two of the changes wrongly. FIXED."
+  advisory: "U-07 to U-15 fixed. Five older points are open and listed in the pull request."
+round-5: # what changed since round 4, with the open findings of round 4
+  reviewed_commit: "3aba539a4e7544f3f2dae1a01b5131c76f7ad5e7"
+  verdict: "BLOCK"
+  blocking:
+    W-01: "Drift, maintenance and retirement could wait for a rollout that does not handle them. FIXED at 3.2.1."
+    W-02: "0.3 demanded edits to lifecycle.yaml that the README's comparison rejects. FIXED: they go under tailoring."
+  advisory: "U-01 to U-06 are fixed. W-03 and W-04 fixed, W-04 also at 2.4.2 and 3.1.2."
+round-6: # what changed since round 5, with the open findings of round 5
+  reviewed_commit: "1c91406dca00417430b6e7ca1d63a54f8c744d6d"
+  verdict: "NO_BLOCKING_FINDING"
+  blocking: {}
+  advisory: "W-01 to W-04 are fixed. X-01 to X-06 are open, listed in the pull request, and go into the next one."
+round-7: # the whole change again, to a wider standard: corner cases, quality, performance, security, secrecy, governance, improvements
+  reviewed_commit: "411b6be32ddde5780f18a7603f3e3efb69d22246"
+  verdict: "BLOCK"
+  blocking:
+    A-01: "The README's check could be pointed at another repository, and then ran its code. FIXED: it takes only commits on main and runs the validator from there."
+    B-01: "A release could remove a later hotfix, or ship code that had been rolled back. FIXED at 3.1.2, the second part only in round 8."
+    B-02: "2.4.1 could pass a hotfix without checking the fix. FIXED."
+    B-03: "A later cycle replaced the specification of the running service. FIXED with living_documents."
+    B-04: "A new session could lose an incident or a request. FIXED with the result STARTED."
+    B-05: "Governance approved changes to its own checks. FIXED: the Verifier does."
+  advisory: "A-08, A-09, B-06 and B-18 fixed. A-02 to A-07, A-10 to A-12, B-07 to B-17 and B-19 to B-22 are open, for a later change."
+round-8: # what changed since round 7, with its open findings
+  reviewed_commit: "0135d342313ca7392a815f4e273bb515c6a029e6"
+  verdict: "BLOCK"
+  blocking:
+    C-01: "The rule against shipping rolled-back code stood where nobody who starts a rollout reads it. FIXED: it is in the gate of 3.1.2."
+  advisory: "A-01, A-08, A-09, B-02 to B-06 and B-18 are fixed. C-02 to C-12 fixed too, C-12 with tests that run the README's check."
+round-9: # what changed since round 8, with its open findings
+  reviewed_commit: "0ad21929c5a58a2dde0f12f959df37cb68ace4e7"
+  verdict: "BLOCK"
+  blocking:
+    D-01: "The changelog still described the rule that C-01 replaced. FIXED."
+  advisory: "C-01 to C-12 are fixed. D-02 to D-07 fixed too."
+round-10: # what changed since round 9, with its open findings
+  reviewed_commit: "852f39a7fd9329469243e1c4f32e469b444aa8a4"
+  verdict: "BLOCK"
+  blocking:
+    G-01: "The fix for D-05 made the gate of 2.2.1 impossible to pass once a requirement of the cycle was delivered. FIXED."
+  advisory: "D-01 and D-03 to D-07 are fixed. The last part of D-02 and G-02 to G-07 fixed too."
+round-11: # what changed since round 10, with its open findings
+  reviewed_commit: "4005b0be1a7f6ba53fcbe50afcca7a78da6f1f38"
+  verdict: "BLOCK"
+  blocking:
+    H-01: "A repair of a rolled-back release was measured against a frozen specification, so a corrected one could never pass. FIXED: every release is measured against the version in its own commit."
+  advisory: "G-01, G-02 and G-04 to G-07 are fixed. H-02 to H-08 fixed too."
+round-12: # what changed since round 11, with its open findings
+  reviewed_commit: "12e4b4038f24bb4b57e78130356ed6b4be956707"
+  verdict: "NO_BLOCKING_FINDING"
+  blocking: {}
+  advisory: "H-01 and H-03 to H-08 are fixed, H-02 in part. J-01 to J-10 are open, listed in the pull request, for a later change."
+after-round-12:
+  main_merged: "7d48a7d2cce28950ac21ebb6d50fa8828147e464 brought its own versions of checks.yml and review-and-merge.yml (PR 6). They are taken unchanged, so this pull request no longer changes either. Nothing else changed."
+round-13: # the automatic review that came with PR 6, of the whole change
+  reviewed_commit: "10f01ad791b98e700eb6dbde061711b83cb5248b"
+  verdict: "BLOCK"
+  blocking:
+    AR-01: "The description still said that this pull request changes the checks and the by-hand list. FIXED: it says that main has both."
+    AR-02: "GATE-001 to GATE-012 were decided by the Verifier, who leads 2.4.1, against CR-01. FIXED: GATE-013 says that they count as no decision, and Governance decides from there on."
+  advisory: "AR-03, no entry for the commit after main was merged: fixed with GATE-013 and the note at the top of the log."
+after-round-13:
+  review_limit: "Two automatic reviews of a64ded1 stopped at 100,000 tokens and gave no result. 35ab25a raised the limit for this pull request."
+  validate.yml: "Removed. The tests in checks.yml load the same lifecycle.yaml and run the validator on it, so a second workflow is not needed."
+round-14: # the automatic review, of the whole change
+  reviewed_commit: "35ab25acaaf429c4d36d5eab458674000db96696"
+  verdict: "BLOCK"
+  blocking:
+    AR-04: "The Builder could loosen the specification that its own hotfix is measured against, and no gate noticed (J-03, which round 12 had as ADVISORY). FIXED: 2.4.1 passes only with versions that passed 2.1.2 and 2.1.3."
+    AR-05: "2.4.1 asked for every CRITICAL criterion of the product, so the first of two releases could not pass (J-04, ADVISORY in round 12). FIXED: the requirements that the release delivers count, and what earlier releases delivered must not regress."
+    AR-06: "The pull request changed the workflow that reviews it without an approval on record, and said that it merges after a review although README.md left that to a person. FIXED: the line is gone, and README.md now says what the maintainer decided on 2026-12-22: a change merges after its review, except for CI workflows, lockfiles and AGENTS.md."
+  advisory: "AR-07, a wildcard as a directory name in layout_overrides: fixed, with a test. AR-08, audit_logs/ and verification/ are missing in the by-hand list: open, because it changes a CI workflow. AR-09, links to a private thread in the description: they lead nowhere without access, and stay."

@@ -1,0 +1,111 @@
+# Unified Agentic Lifecycle
+
+[`lifecycle.yaml`](lifecycle.yaml) is one lifecycle for projects where AI agents do the research, the development and the project management. It defines who does each step, what goes in and comes out, who decides whether the step is finished, and what happens when it fails. Projects copy it at a fixed version and follow it.
+
+```mermaid
+flowchart LR
+    P0["0 Governance<br/>goals, guardrails, budget"] --> P1["1 Research"]
+    P0 --> P2["2 Development"]
+    P1 -- "Go" --> P2
+    P1 -- "No-Go" --> P4["4 Retrospective"]
+    P2 --> P3["3 Operations"]
+    P2 -- "not operated" --> P4
+    P3 -- "fix or change" --> P2
+    P3 -- "review due" --> P4
+    P4 -- "next cycle" --> P0
+    P0 -- "nothing new to build" --> P3
+```
+
+Five agent roles do the work: Governance, Planner, Researcher, Builder and Verifier. One person, the Human Operator, signs off the goals, guardrails, budget and the rules themselves, and answers the escalations that agents may not settle.
+
+## Follow it in your project
+
+1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise.
+
+   ```sh
+   mkdir -p governance && cd governance
+   REF=<a commit on main, or a version tag>
+   BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
+   curl -fsSLO "$BASE/lifecycle.yaml"
+   [ -e lifecycle-adoption.yaml ] || curl -fsSLO "$BASE/templates/lifecycle-adoption.yaml"
+   ```
+
+2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, the real model behind each model tier, and the command that decides each automated gate.
+
+   | Profile | Use it for | Phases |
+   | --- | --- | --- |
+   | `full` | A question to research, a system to build, and a service to run | 0, 1, 2, 3, 4 |
+   | `research` | A study or feasibility question with no build | 0, 1, 4 |
+   | `research_and_development` | A library, tool or paper with code that is released but not operated | 0, 1, 2, 4 |
+   | `development` | A known problem to build, released but not operated | 0, 2, 4 |
+   | `development_and_operations` | A known problem to build and run as a service | 0, 2, 3, 4 |
+
+3. **Check it**, from the root of your project, now and in CI. This needs Git, Python 3.10 or later and PyYAML. It finds a copy that someone edited or that never was on `main` here, an inconsistent lifecycle, and an incomplete record. It runs the validator from this repository, not from yours. If it fails without a message, `ref` is not on `main`.
+
+   ```bash
+   SRC=$(mktemp -d)
+   REF=$(sed -n "/^lifecycle:/,/^[^ #[:space:]]/s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
+   git clone -q https://github.com/Level5Factory/agentic-lifecycle "$SRC" &&
+     git -C "$SRC" merge-base --is-ancestor "$REF" origin/main &&
+     git -C "$SRC" checkout -q --detach "$REF" &&
+     diff -q --strip-trailing-cr "$SRC/lifecycle.yaml" governance/lifecycle.yaml &&
+     python "$SRC/scripts/validate_lifecycle.py" governance/lifecycle.yaml --adoption governance/lifecycle-adoption.yaml
+   ```
+
+   It cannot tell whether a reason under `tailoring` is a good one. A person has to read those.
+
+4. **Tell your agents.** Put this in the file they read at the start of a session, such as `CLAUDE.md` or `AGENTS.md`:
+
+   ```markdown
+   This project follows governance/lifecycle.yaml with the profile in
+   governance/lifecycle-adoption.yaml, which also lists tailored rules and renamed directories.
+   Read `flow_rules`, `adoption.core_rules`, and `shared_runtime_header` and your role's entry
+   in `system_prompts`. As `flow_rules.starting_work` says, check governance/control_actions.yaml
+   for unresolved events before you act. Find the current step from the latest entries in
+   audit_logs/gate_log.yaml, or start at 0.1 if there are none. Then read that step and the
+   templates of its outputs. `artifact_layout` says where files go, and
+   `escalation_and_retry_policy` says what to do when a gate fails.
+   Keep to the role you were given, and never decide the gate of a step you lead.
+   ```
+
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record.
+
+The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
+
+### What you can change
+
+`adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the eight rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
+
+Small changes do not need the whole development phase. When an approved specification and design already cover the area, and the work fits one ticket of at most medium effort and touches no public interface, guardrail or signed file, `adoption.small_change` lets it go from step 2.1.1 straight to implementation. It is still verified before release.
+
+## How the lifecycle improves
+
+The retrospective, step 4.2, asks each project what went wrong. Faults in the lifecycle itself, rather than in the project, are marked `UPSTREAM`, and your Human Operator decides whether to report them here with the [feedback form](../../issues/new?template=lifecycle-feedback.yml). A refinement pass then:
+
+1. Goes through the open feedback and the evidence in it.
+2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
+3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
+4. Has the change reviewed in a separate session that sees only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
+5. Merges it once that review and every check have passed for exactly the commit that is merged. No agent merges on its own judgment. A change to a CI workflow, a lockfile or `AGENTS.md` also waits for the maintainer.
+
+| Version part | Raised when |
+| --- | --- |
+| Major | A project on the older version would have to change its files or its way of working |
+| Minor | Something is added that projects can ignore |
+| Patch | Wording is clearer and nothing else changes |
+
+To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml`, update the version and `ref` in your adoption record, and run the check. `lifecycle.yaml` and the adoption record are signed files, so pass steps 0.1 to 0.3 before you work under the new version.
+
+## Work on this repository
+
+```sh
+pip install pyyaml pytest
+python scripts/validate_lifecycle.py lifecycle.yaml
+python -m pytest -q
+```
+
+The validator checks that every step can be reached and can end, that no lead decides its own gate, that some earlier step can produce every input and every output is listed as an input, that every failure has a route, and that each directory has one owner. It cannot judge whether a rule is a good one.
+
+## License
+
+Use these files under the [MIT license](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), whichever you prefer.

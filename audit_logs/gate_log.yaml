@@ -1,0 +1,159 @@
+# Gate decisions on changes to this repository. New entries go at the end; none are edited.
+# A PASS here is not a merge: the maintainer merges.
+# GATE-001 to GATE-012 name the wrong decider, see GATE-013. The last review of a pull request stands on
+# the pull request itself, because an entry about it would change the commit that it covers.
+entries:
+  - gate_id: "GATE-001"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "7cb8600199ca278121b783fbb94add8689d25a57"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "17 BLOCKING findings in an isolated review"
+    evidence: ["verification/reviews/pr-1.yaml#round-1", "https://github.com/Level5Factory/agentic-lifecycle/actions/runs/51012482088"]
+    decided_at: "2026-12-22T09:12:00Z"
+  - gate_id: "GATE-002"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "54e1283bd7c481c05bbc514d167f832fc57387bd"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "8 BLOCKING findings in a new isolated review"
+    evidence: ["verification/reviews/pr-1.yaml#round-2"]
+    decided_at: "2026-12-22T09:27:00Z"
+  - gate_id: "GATE-003"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "da316fc144fef88c1772b71f9bc9409a5f0ca30a"
+    attempt: 3
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "8 BLOCKING findings in a third isolated review of the whole change"
+    evidence: ["verification/reviews/pr-1.yaml#round-3"]
+    decided_at: "2026-12-22T09:37:00Z"
+  - gate_id: "GATE-004"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "612b35d9dbaaf91f958b852ff0d555adf45d5c58"
+    attempt: 4
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "The 8 findings of round 3 are fixed, but the fixes brought 6 BLOCKING findings of their own"
+    evidence: ["verification/reviews/pr-1.yaml#round-4"]
+    decided_at: "2026-12-22T09:45:00Z"
+  - gate_id: "GATE-005"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "3aba539a4e7544f3f2dae1a01b5131c76f7ad5e7"
+    attempt: 5
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "The 6 findings of round 4 are fixed, and the fixes brought 2 BLOCKING findings of their own"
+    evidence: ["verification/reviews/pr-1.yaml#round-5"]
+    decided_at: "2026-12-22T09:53:25Z"
+  - gate_id: "GATE-006"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "1c91406dca00417430b6e7ca1d63a54f8c744d6d"
+    attempt: 6
+    result: "PASS"
+    decided_by: "Verifier"
+    reason: "No BLOCKING finding is open. This allows no merge: the change touches CI and agent policy, so a person has to approve it"
+    evidence: ["verification/reviews/pr-1.yaml#round-6"]
+    decided_at: "2026-12-22T09:58:43Z"
+  - gate_id: "GATE-007"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "411b6be32ddde5780f18a7603f3e3efb69d22246"
+    attempt: 7
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "Two isolated reviews to a wider standard found 6 BLOCKING findings that the earlier ones had missed. This replaces the PASS in GATE-006"
+    evidence: ["verification/reviews/pr-1.yaml#round-7"]
+    decided_at: "2026-12-22T10:21:15Z"
+  - gate_id: "GATE-008"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "0135d342313ca7392a815f4e273bb515c6a029e6"
+    attempt: 8
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "One of the 6 findings of round 7 was fixed only in part"
+    evidence: ["verification/reviews/pr-1.yaml#round-8"]
+    decided_at: "2026-12-22T10:29:55Z"
+  - gate_id: "GATE-009"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "0ad21929c5a58a2dde0f12f959df37cb68ace4e7"
+    attempt: 9
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "The changelog described a rule that round 8 had replaced"
+    evidence: ["verification/reviews/pr-1.yaml#round-9"]
+    decided_at: "2026-12-22T10:42:00Z"
+  - gate_id: "GATE-010"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "852f39a7fd9329469243e1c4f32e469b444aa8a4"
+    attempt: 10
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "One fix of round 9 made the gate of 2.2.1 impossible to pass, and the security check failed on scripts/validate_lifecycle.py"
+    evidence: ["verification/reviews/pr-1.yaml#round-10"]
+    decided_at: "2026-12-22T10:53:43Z"
+  - gate_id: "GATE-011"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "4005b0be1a7f6ba53fcbe50afcca7a78da6f1f38"
+    attempt: 11
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "One fix of round 10 left no way to correct a wrong specification while repairing a rolled-back release"
+    evidence: ["verification/reviews/pr-1.yaml#round-11"]
+    decided_at: "2026-12-22T10:58:33Z"
+  - gate_id: "GATE-012"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "12e4b4038f24bb4b57e78130356ed6b4be956707"
+    attempt: 12
+    result: "PASS"
+    decided_by: "Verifier"
+    reason: "No BLOCKING finding is open. This allows no merge: the change touches CI and agent policy, so a person has to approve it"
+    evidence: ["verification/reviews/pr-1.yaml#round-12"]
+    decided_at: "2026-12-22T11:05:48Z"
+  - gate_id: "GATE-013"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "10f01ad791b98e700eb6dbde061711b83cb5248b"
+    attempt: 13
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "2 BLOCKING findings in the automatic review: an outdated description, and GATE-001 to GATE-012 decided by the Verifier, who leads 2.4.1 (CR-01). Those twelve are therefore only the results of reviews. None of them counts as a passed gate. Decisions of Governance here only count open BLOCKING findings, because the session that takes them also wrote the change. A person decides on the merge"
+    evidence: ["verification/reviews/pr-1.yaml#round-13", "https://github.com/Level5Factory/agentic-lifecycle/actions/runs/51056669466"]
+    decided_at: "2026-12-22T12:34:49Z"
+  - gate_id: "GATE-014"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "35ab25acaaf429c4d36d5eab458674000db96696"
+    attempt: 14
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "3 BLOCKING findings in the automatic review: a specification that can be loosened unnoticed, a first release that cannot pass 2.4.1, and an unapproved change to a workflow. On 2026-12-22 the maintainer decided that changes merge after their review, so from here on a person decides only on CI workflows, lockfiles and AGENTS.md"
+    evidence: ["verification/reviews/pr-1.yaml#round-14", "https://github.com/Level5Factory/agentic-lifecycle/pull/1"]
+    decided_at: "2026-12-22T13:46:00Z"

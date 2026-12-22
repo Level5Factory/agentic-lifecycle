@@ -1,0 +1,38 @@
+# Keep this file in governance/ beside lifecycle.yaml, and fill it in.
+# README.md in the source repository has the commands that check it.
+# Copyright (c) 2026 Level5Factory
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+lifecycle:
+  source: "https://github.com/Level5Factory/agentic-lifecycle"
+  version: "2.0.0"
+  ref: "" # the commit you copied lifecycle.yaml from, or its version tag; not a branch
+
+project:
+  name: ""
+  human_operator: "" # the person who signs off the signed files, this one included, and answers escalations
+
+# full | research | research_and_development | development | development_and_operations
+profile: "full"
+
+# The real model behind each tier in routing_rubric.
+model_map:
+  "Fast / Flash": ""
+  "Standard / Balanced": ""
+  "Frontier / Deep-Reasoning": ""
+
+# The command that decides each gate marked automated_check. It must fail with a non-zero exit.
+# Leave out the steps of phases that your profile does not have.
+automated_checks:
+  "2.2.1": "" # every requirement was delivered as it now stands (compare it in Git history, which needs a full clone) or has a ticket still to be done, each of those traces back, and every ticket has estimates and a cap
+  "2.2.2": "" # execution_dag.yaml has no cycle, and parallel lanes do not compete for a resource
+  "2.3.1": "" # build, lint, type check and unit tests
+  "2.3.2": "" # interface hashes match, and no ticket of the release is open
+  "2.3.3": "" # every overrun and breach in the telemetry is logged, those about this release are resolved, and no Class_D event is open
+
+# Directories your project names differently, for example { "src/": "lib/" }.
+layout_overrides: {}
+
+# Every other change you make to the lifecycle, with the reason. Core rules cannot be changed.
+# - { target: "1.2.1", change: "Compare at least 5 approaches", reason: "Crowded field" }
+tailoring: []
