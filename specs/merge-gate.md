@@ -2,7 +2,7 @@
 
 What a tool has to check, take in, record and do so that the merge rules in [`lifecycle.yaml`](../lifecycle.yaml) hold without GitHub branch protection. The rules are in steps 2.3.1 to 2.3.5, in `Class_E_Broken_Main`, in `flow_rules` and in the `qa_policy` template. If this file and the lifecycle differ, the lifecycle applies.
 
-**Status: draft 15. Nothing here is built yet, so nothing enforces it.** Fourteen reviews have gone through it, and each found faults. More of them will only show when the tool is built and the examples in section 11 are run. Section 13 lists what is known to be open. It is meant to become a pack for Agent Verifier. It assumes no format for rule files or findings.
+**Status: draft 16. Nothing here is built yet, so nothing enforces it.** Fifteen reviews have gone through it, and each found faults. More of them will only show when the tool is built and the examples in section 11 are run. Section 13 lists what is known to be open. It is meant to become a pack for Agent Verifier. It assumes no format for rule files or findings.
 
 ## 1. The idea
 
@@ -74,7 +74,7 @@ Every check also takes in `policy` and, where the last column names a reason, `a
 | Id | Check | Takes in | `PASS` when | Settings in the policy | Approval |
 | --- | --- | --- | --- | --- | --- |
 | MG-01 | Policy | `candidate` | The policy in `candidate` parses, has every key of the template in the `lifecycle.yaml` beside it, and holds no placeholder | | None |
-| MG-02 | Not stopped | `state`, `task`, `candidate`, `control_actions.yaml` on `base` | No pause is open. No unresolved event has this ticket, its release or a changed file as its subject, unless the request says that it resolves that event and `resolved_by` there is not `Human_Operator`. The bot's own events do not count. The ticket is not `CANCELLED`, `DEFERRED` or `BLOCKED` on `base`, except for a revert of its work that the bot built. A change to `record_paths` only always passes | | None |
+| MG-02 | Not stopped | `state`, `task`, `candidate`, `control_actions.yaml` on `base` | No pause is open, neither for all nor for this ticket. No unresolved event has this ticket, its release or a changed file as its subject, unless the request says that it resolves that event and `resolved_by` there is not `Human_Operator`. The bot's own events do not count. The ticket is not `CANCELLED`, `DEFERRED` or `BLOCKED` on `base`. A revert of the work of this ticket that the bot built passes in spite of the ticket's status and its pause. A change to `record_paths` only always passes, unless its ticket has a pause of its own | | None |
 | MG-03 | Merges cleanly | `head`, `base` | `head` merges into `base` without a conflict. In `append_only_paths` the new lines of both sides are kept, those of `base` first | `append_only_paths` | None |
 | MG-04 | Build and types | `candidate` | The command exits 0, with warnings treated as errors | `checks.build_and_types` | None |
 | MG-05 | Tests | `candidate` | The command exits 0, at least one test ran, and none failed | `checks.tests` | None |
@@ -115,7 +115,7 @@ Whoever can write to the repository can dispute a finding with a comment that ha
 
 The findings are a model's opinion. They can stop a merge. A review without findings only means that the other checks decide.
 
-**MG-17, a revert that someone asked for.** It applies when the named commits brought code. The bot builds the revert itself. It takes back each push, the newest first, by a three-way merge of main with the commit before that push, on the basis of the commit after it, as `git revert` does. In `record_paths` it takes nothing back. MG-17 passes when the change is exactly that outside `record_paths`, and no signature of a person, for whatever reason, is about one of those commits. MG-10, MG-11 and MG-12 then do not apply, because this code was on main before, and for MG-06 a test that came with the reverted commits does not count as gone if it fails without their code. A revert that takes back only tests, or that someone edited, is an ordinary change. The revert of a revert is one too, also for MG-02, because it brings work back.
+**MG-17, a revert that someone asked for.** It applies when the named commits brought code. The bot builds the revert itself. It takes back each push, the newest first, by a three-way merge of main with the commit before that push, on the basis of the commit after it, as `git revert` does. In `record_paths` it takes nothing back. MG-17 passes when the change is exactly that outside `record_paths`, and no signature of a person, for whatever reason, is about one of those commits. MG-10, MG-11 and MG-12 then do not apply, because this code was on main before, and for MG-06 a test that came with the reverted commits does not count as gone if it fails without their code. A revert that takes back only tests, or that someone edited, is an ordinary change. A revert that brings work back is one too, also for MG-02. It reopens no ticket and does not count towards a pause.
 
 ## 6. Evidence
 
@@ -123,7 +123,7 @@ The findings are a model's opinion. They can stop a merge. A review without find
 | --- | --- | --- |
 | Review report | `review_report.yaml` as in the lifecycle's template. The bot puts a copy in `verification/`, in a directory named after the ticket, with its records (section 7). The signature covers the bytes of the file with the value of `signature` empty | The bot |
 | Approval | A signed git tag `approve/<commit>/<reason>` on that commit. The reason is one from section 5, or `by-hand` for a commit that is already on main. A commit that the person signed, as at step 0.3, counts as approved for what that commit itself changes. A tag counts while it exists, so a person takes an approval back by deleting it. The bot listens for deleted tags and notes their object ids. Those never count again, a new tag does | A person |
-| Order to take out | A signed git tag `restore/<commit>` on a commit on main. It means the push that brought that commit, and is carried out once (section 8). If that push has gone out already, the bot makes the request that brings it back a draft, or reverts that request's merge if there is one. If that push is settled by then, it asks for a revert of it (section 7), and is also the approval `revert` | A person |
+| Order to take out | A signed git tag `restore/<commit>` on a commit on main. It means the push that brought that commit, and is carried out once (section 8). If that push has gone out already, the order is about the newest request that brings it back, or about the merge of that request if there is one. The order opens a pause for the ticket (section 7). If that push is settled by then, it asks for a revert of it (section 7), and is also the approval `revert` | A person |
 | Resume | A signed git tag `resume/<pause id>` on the commit from which to go on. The bot gives every pause a new id, so a tag works once | A person |
 | Merge receipt | A block at the end of the squash commit's message | The bot |
 | Restore receipt | The same block, with `restores: <the settled commit>`, the ticket of the push at fault, if any, and the failed check, finding or order in place of `ticket`, `head`, `reports` and `approvals`. The one for the bot's own records has `records` there | The bot |
@@ -159,7 +159,7 @@ The keys:
 
 ## 7. What the bot does
 
-**Switching it on.** A person gives the bot, outside the repository, the name of the repository, the commit to start from, their public key, and a private way to reach them. That commit has to be on main, pass MG-01, and have a policy that this person signed at step 0.3. MG-04, MG-05, MG-07 and the scan of MG-09 have to give a result on it, even a `FAIL`, for which the bot opens a ticket. The commit then becomes the settled one, recorded in `gate_log.yaml` with the subject `merge-gate-start`. It and all older ones are left alone. If the bot loses its state, a person switches it on again in the same way, and open pull requests are reviewed anew.
+**Switching it on.** A person gives the bot, outside the repository, the name of the repository, the commit to start from, their public key, and a private way to reach them. That commit has to be on main, pass MG-01, and have a policy that this person signed at step 0.3. MG-04, MG-05, MG-07 and the scan of MG-09 have to give a result on it, even a `FAIL`, for which the bot opens a ticket. The commit then becomes the settled one, recorded in `gate_log.yaml` with the subject `merge-gate-start`. It and all older ones are left alone. The bot does not carry out orders from before the start, and lists them to the person. If the bot loses its state, a person switches it on again in the same way, and open pull requests are reviewed anew.
 
 **The loop.** It runs after every push, and at the latest when the time between two runs is over. Only one runs at a time.
 
@@ -179,10 +179,11 @@ Whenever a push to main is rejected: if main has moved, start again at 1. If not
 
 **Revert on request.** When a pull request whose commit is on main gets the label `revert-agent`, whether GitHub shows it as merged or as closed, or when a person orders a settled push out, build the revert (MG-17), open a pull request with it, and take the label off. It names the reverted ticket, and the review judges it against the request to revert, not against the ticket's criteria. Once it is settled, reopen the ticket. If the revert conflicts outside `record_paths`, open a ticket for the Builder instead. Whoever sets the label only asks for a change and gets no more power than that.
 
-**Pauses.** While one is open, nothing merges except changes to `record_paths`. Section 8 goes on working.
+**Pauses.** While one is open, nothing that it is about merges, except changes to `record_paths` that have no pause of their own. Section 8 goes on working.
 
 | Pause | What ends it |
 | --- | --- |
+| A person ordered a push out. This one is for the ticket of that push only. The bot asks what should happen to the work, and the Planner sets the ticket to `BLOCKED` | `resume` |
 | Restores and reverts, counted from the receipts on main, reached `max_reverts_per_ticket`, or `max_reverts_per_hour` within 60 minutes. What a person ordered does not count, nor does reverting the work of a cancelled or deferred ticket | `resume`. The counts start again at zero |
 | An unresolved `Class_D` event is in `control_actions.yaml` on main, or in a request that changes only `record_paths`. The bot notes the event when it first sees it, so changing the file later has no effect | `resume` |
 | Someone rewrote the history of main (section 8). The bot tells a person the id of the commit that was there before, so that they can bring it back, and never force-pushes itself | `resume` on a commit of main that passes MG-01. It becomes the settled one, as `by-hand`, so its message names what was not settled before it, and the pushes count from there, whether GitHub lists it or not |
@@ -202,15 +203,15 @@ Whenever a push to main is rejected: if main has moved, start again at 1. If not
 | State | When | What the bot does |
 | --- | --- | --- |
 | Clean | It has a `by-hand` that counts, and passes MG-01, which no signature replaces | Settles it, with all before it. It is `base` for the next push |
-| Bad | A failure counts, or a BLOCKING finding is open that is not disputed | If main has only the bot's own merge after the settled commit, goes back at once. Otherwise it tells a person what failed, what would go out, and how to sign for it. It judges the next push together with this one, because that may have repaired it. The two are bad until they are clean. If they are not, it goes back when `bypass_grace_minutes` have passed on its own clock since it told that person. Later pushes do not start that time anew, but as soon as something is settled, the next failure has a time of its own |
-| Waiting | MG-02 fails, an approval is missing, a finding is disputed, or a check could not run | Asks a person for `by-hand` or `restore`, and waits as long as it takes. The pushes after it wait too, but the bot runs MG-04, MG-05 and MG-07 on the newest commit and tells the person at once if one fails there. Tries again once an hour what could not be checked |
+| Bad | A failure counts, or a BLOCKING finding is open that is not disputed | If main has only the bot's own merge after the settled commit, goes back at once. Otherwise it tells a person what failed, what would go out, and how to sign for it. It judges the next push together with this one, because that may have repaired it. The two are bad until they are clean. If they are not, it goes back when `bypass_grace_minutes` have passed on its own clock since it told that person. A run or review that began before that is waited for. Later pushes do not start that time anew, but as soon as something is settled, the next failure has a time of its own |
+| Waiting | MG-02 fails, an approval is missing, a finding is disputed, or a check could not run | Asks a person for `by-hand` or `restore`, and waits as long as it takes. The pushes after it wait too, but the bot runs MG-04, MG-05 and MG-07 on the newest commit and tells the person at once if one fails there. A review that is under way is no reason to ask. Tries again once an hour what could not be checked |
 
 **Going back.** Build a commit on top of main with exactly the files of the settled commit, and a restore receipt. Note the follow-ups below and "publish the failure log". Then push without force, and only if main is still where it was. The new commit is settled from the start. Tell the person what went out.
 
-**What comes back.** First run MG-08 on every push that went out. Then each gets a pull request with its ticket and with exactly what it changed, as new commits on the restored main. If its change cannot be made there exactly as it was, it builds on earlier ones that went out. Then its pull request has those too, and is a draft until they are merged or closed. After that, the bot makes it anew from main with only its own change, and marks it ready. Changes in `append_only_paths` stay out of all this. The bot puts the added lines back with its records, unless a check fails with them or a person ordered that push out. Those it shows to the person. A push that changed nothing else gets no pull request.
+**What comes back.** First run MG-08 on every push that went out. Then each gets a pull request with its ticket and with exactly what it changed, as new commits on the restored main. If its change cannot be made there exactly as it was, it builds on earlier ones that went out. Then its pull request has those too, and is a draft until they are settled on main, closed, or their ticket is cancelled. After that, the bot makes it anew from main in the same pull request, with only its own change, and marks it ready, unless one of the reasons below keeps it a draft. If it cannot, or if somebody added commits, it stays a draft, and the bot opens a ticket for joining them. Changes in `append_only_paths` stay out of all this. The bot puts the added lines back with its records, unless a check fails with them or a person ordered that push out. Those it shows to the person. A push that changed nothing else gets no pull request.
 
-- **As a draft:** the push at fault, whose ticket is reopened (section 7), a push that a person ordered out, with the question what should happen to it, and one whose ticket is cancelled, deferred or blocked. Without an order, the oldest push is the one at fault, because otherwise it would be settled or waiting.
-- **As a ticket only,** without showing the secret: a push with a finding of MG-08 or on which MG-08 could not run, and any that builds on it. A person is told.
+- **As a draft:** the push at fault, whose ticket is reopened (section 7), a push that a person ordered out, whose ticket has a pause, and one whose ticket is cancelled, deferred or blocked. Without an order, the oldest push is the one at fault, because otherwise it would be settled or waiting.
+- **As a ticket only,** without showing the secret: a push with a finding of MG-08, and any that builds on it. If MG-08 cannot run, the push waits until it can. A person is told.
 - **Ready:** all others. They are requests like any other. A good one is merged without a person's help, and one that lacks an approval asks for it.
 
 So a good merge by hand passes, and nobody has to do anything. The policy comes from the settled commit, so a commit that weakens it cannot help itself through. A secret stays in the history whatever comes later, so after a finding of MG-08 only a signature keeps a commit that was pushed by hand.
@@ -235,8 +236,7 @@ Without branch protection, anyone with write access can still push to main, forc
 - The code under test runs in the same process as its tests, so a hostile change can fake its own results. MG-12, the review and the protected paths make that harder, not impossible.
 - Anyone with write access can hold up merging by pushing to main again and again, or by disputing a finding about their own push, which then stays until a person decides. A bad push also takes the good ones along that came after it, until their pull requests are merged. If one of those works only together with a push it does not touch, its request fails until somebody joins them.
 - A person who closes a pull request stops it only until someone opens it again, or makes a new one. If agents use that person's GitHub account, nobody can tell who did.
-- An author can leave a finding behind by putting the same work under another ticket, or under none, on a new branch with new commits. The new review has to find the fault again.
-- An order takes a push out, and does not forbid the work. If an agent marks the draft ready, although the lifecycle forbids it, it merges once it passes. Cancelling the ticket stops that (MG-02), as long as the author names that ticket.
+- An author can leave a finding behind by putting the same work under another ticket, or under none, on a new branch with new commits. The new review has to find the fault again. Work that a person ordered out can come back in the same way.
 - A test of older code goes with a requested revert if it is in the same file as tests of the reverted code. The review has to notice.
 - The gate guards main only. A release from its own branch relies on 2.4.1 and 3.1.2 of the lifecycle.
 - A change to records only is merged without a review. The gate cannot tell whether the step that wrote it has passed its own gate.
@@ -271,7 +271,7 @@ Pushes to main:
 - Has an open BLOCKING finding: goes out unless a person signs in time, and comes back as a draft. With an unrelated good push on top: both go out, and the good one comes back without a person's help.
 - The bot's own merge fails on main: goes out at once. After a person merged something good on top: after the grace time, and that comes back.
 - Two bad pushes: both go out. Where the second builds on the first, or takes part of it back: it stays a draft until the first one is merged, and then changes exactly what it changed before. One that names no ticket, or changes a file signed at step 0.3, comes back like any other.
-- An order on a push that waits, with a good one on top: both go out at once. The first comes back as a draft, and the other one is merged again. If its ticket is cancelled, the first is not merged, and neither is the revert of its revert. After a `by-hand` on the same commit: the later one counts. Two orders: both are carried out. On a settled push: a revert. On one that is out already: its request becomes a draft, also during its run.
+- An order on a push that waits, with a good one on top: both go out at once. The first comes back as a draft that nothing merges before a `resume`, also if it builds on another one that is merged meanwhile. The other one is merged again. After a `by-hand` on the same commit: the later one counts. Two orders: both are carried out. On a settled push: a revert. On one that is out already: its request becomes a draft, also during its run.
 - A person approves a pull request and then deletes the tag, also if an agent puts it back: not merged.
 - The change of an approved pull request on main, on top of a push that lacks an approval, merged or as a fast-forward: both wait.
 - Signed for in spite of a finding, and then an unrelated good push: that finding does not count against it.
@@ -284,7 +284,7 @@ Pushes to main:
 
 ## 12. Until it exists
 
-`adoption.without_a_merge_bot` in the lifecycle applies: a session or CI workflow that is neither author nor reviewer looks up the conditions and merges when they all hold. It has no key, so there are no receipts and no signatures, and nothing stops an agent that ignores the rule. The README names a workflow that covers part of this today.
+`adoption.without_a_merge_bot` in the lifecycle applies: a session or CI workflow that is neither author nor reviewer looks up the conditions and merges when they all hold. It has no key, so there are no receipts and no signatures, and nothing stops an agent that ignores the rule.
 
 ## 13. Known to be open
 
@@ -294,4 +294,4 @@ The builder decides these, or asks for a rule in the lifecycle:
 - **Failing requests** are checked again whenever main moves, also when the failure cannot depend on main.
 - **Keys of the report template** for the repository and the pull request are missing until version 3.1.0 of the lifecycle.
 - **A secret on a branch** keeps failing MG-08 after it was removed. The work has to move to a new branch.
-- **GitHub's list of pushes.** Its documentation does not say for how long entries are kept or how soon they appear. The bot notes them in `state` for that reason.
+- **GitHub's list of pushes.** Its documentation does not say for how long entries are kept or how soon they appear. The bot notes them in `state` for that reason. On its free plan, private repositories may have no draft pull requests. A label has to stand in there.
