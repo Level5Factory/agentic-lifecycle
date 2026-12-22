@@ -104,13 +104,13 @@ LIFECYCLE_FAULTS = {
     "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
     "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
     "2.3.1: Builder takes part in more than one way": lambda d: put(step(d, "2.3.1")["roles"], "monitor", ["Builder"]),
-    "contexts.task: the runtime's header has no line for it": lambda d: d["contexts"].pop("task"),
-    "contexts.situation: the runtime's header has no line for it": lambda d: put(d["contexts"]["situation"], "line", "SITUATIO"),
-    "system_prompts.Builder does not say where this applies: 8. Keep the knives sharp.": lambda d: put(
-        d["system_prompts"]["Builder"],
-        "template",
-        d["system_prompts"]["Builder"]["template"].replace("\n\nREQUIRED OUTPUTS", "\n8. Keep the knives sharp.\n\nREQUIRED OUTPUTS"),
+    "the runtime's header must begin with the lines of contexts": lambda d: put(
+        d["system_prompts"], "shared_runtime_header", "Hello.\n" + d["system_prompts"]["shared_runtime_header"]
     ),
+    "system_prompts.Planner has no EXECUTION PROTOCOL": lambda d: put(
+        d["system_prompts"]["Planner"], "template", d["system_prompts"]["Planner"]["template"].replace("EXECUTION PROTOCOL", "PROTOCOL")
+    ),
+    "contexts.below mentions step 2.9.8, which does not exist": lambda d: put(d["contexts"], "below", "As in 2.9.8."),
     "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),
     "2.3.2: the review must be isolated and not led": lambda d: put(step(d, "2.3.2")["roles"], "lead", "Builder"),
     "2.3.2: the review must be isolated": lambda d: step(d, "2.3.2").pop("isolation"),
@@ -203,6 +203,27 @@ def test_every_part_of_the_leak_rule_is_needed(doc, key):
 def test_the_leak_rule_needs_three_different_checks(doc, change):
     change(doc["flow_rules"]["going_public"]["checks"])
     assert any("going_public needs" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["contexts"])
+def test_every_part_of_contexts_is_needed(doc, name):
+    del doc["contexts"][name]
+    assert any("contexts" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("role", sorted(LIFECYCLE["roles"].keys() - {"Human_Operator"}))
+@pytest.mark.parametrize("line", ["Keep it sharp.", "Keep it sharp (2.3.1)", "In (0.1 to 0.3): Go.", "In (2.3.1, 2.3.9): Go.", "In (2.3): Go."])
+def test_a_protocol_line_that_a_tool_could_misread(doc, role, line):
+    prompt = doc["system_prompts"][role]
+    prompt["template"] = prompt["template"].replace("\n\nREQUIRED OUTPUTS", f"\n9. {line}\n\nREQUIRED OUTPUTS")
+    assert any(f"system_prompts.{role} must say where this applies" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("line", ["Keep (the knives) sharp: Go.", "On Class B: Go.", "During Coding (2.3.1, 2.3.3): Go.", "During (1.2.2):"])
+def test_a_protocol_line_that_a_tool_reads_right(doc, line):
+    prompt = doc["system_prompts"]["Builder"]
+    prompt["template"] = prompt["template"].replace("\n\nREQUIRED OUTPUTS", f"\n9. {line}\n\nREQUIRED OUTPUTS")
+    assert v.check_lifecycle(doc) == []
 
 
 @pytest.mark.parametrize("name", LIFECYCLE["backlog_policy"])

@@ -40,7 +40,7 @@ BARRIERS = [
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
 CONTEXTS = ("stage", "role", "task", "situation")
-WHERE_IT_APPLIES = re.compile(r"\([^)]*[0-4]\.[1-9][^)]*\)|\bClass [A-E]\b|GATE_DECIDED_BY|INPUTS")
+CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
 NO_CHECK = {"", ":", "true", "/bin/true", "exit 0"}
 ROOT_FILES = "./*"
 
@@ -403,18 +403,23 @@ def check_backlog(doc, steps):
         yield "only the Planner closes and opens issues, so only it has update_issues"
 
 
-def check_prompts(doc):
-    prompts = doc["system_prompts"]
-    for name in CONTEXTS:
-        line = doc["contexts"].get(name, {}).get("line")
-        if not line or f"\n{line}: " not in "\n" + prompts["shared_runtime_header"]:
-            yield f"contexts.{name}: the runtime's header has no line for it"
-    for role, prompt in prompts.items():
-        text = "" if role == "shared_runtime_header" else prompt["template"]
-        protocol = text.partition("EXECUTION PROTOCOL:\n")[2].partition("\n\n")[0]
-        for line in re.findall(r"^\d+\. .*", protocol, re.MULTILINE):
-            if not WHERE_IT_APPLIES.search(line.partition(": ")[0]):
-                yield f"system_prompts.{role} does not say where this applies: {line[:60]}"
+def check_prompts(doc, steps):
+    contexts, prompts = doc["contexts"], doc["system_prompts"]
+    for name in sorted(CONTEXT_RULES - {name for name, text in contexts.items() if text}):
+        yield f"contexts has no {name}"
+    if [line.partition(": ")[0] for line in prompts["shared_runtime_header"].splitlines()[:len(CONTEXTS)]] != [
+        contexts.get(name, {}).get("line") for name in CONTEXTS
+    ]:
+        yield f"the runtime's header must begin with the lines of contexts, in this order: {', '.join(CONTEXTS)}"
+    for role in sorted(set(prompts) - {"shared_runtime_header", "Independent_Review"}):
+        protocol = prompts[role]["template"].partition("EXECUTION PROTOCOL:\n")[2].partition("\n\n")[0]
+        if not protocol:
+            yield f"system_prompts.{role} has no EXECUTION PROTOCOL"
+        for line in protocol.splitlines():
+            opening, colon, _ = line.partition(": ")
+            brackets = [text for text in re.findall(r"\(([^)]*)\)", opening) if re.search(r"\d\.\d", text)]
+            if not colon and not line.endswith(":") or not {step for text in brackets for step in text.split(", ")} <= set(steps):
+                yield f"system_prompts.{role} must say where this applies, with a colon after it and ids of steps in brackets: {line[:60]}"
 
 
 def check_lifecycle(doc):
@@ -429,7 +434,7 @@ def check_lifecycle(doc):
         check_policy(doc, steps),
         check_backlog(doc, steps),
         check_references(doc, steps),
-        check_prompts(doc),
+        check_prompts(doc, steps),
     ):
         problems.extend(found)
     return problems

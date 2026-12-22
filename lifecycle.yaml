@@ -41,7 +41,7 @@ roles:
     authority: "Accepts or rejects experiment reproducibility, staging smoke tests, and canary rollouts. Governance decides the V&V gate, but cannot pass a report that the Verifier rejects."
     constraints: "Reads and runs the Builder's work but never writes to it (zero write access to src/), to prevent self-grading bias."
 
-# How a role can take part in a step. Every step has exactly one lead.
+# How a role can take part in a step. Every step has exactly one lead, and a role takes part in one way.
 participation_types:
   lead: "Does the work and produces the outputs. Never decides the step's own gate."
   contributor: "Does a named part of the work under the lead."
@@ -1349,14 +1349,14 @@ folder_templates:
 #     store and find what was learned. So this is the one place that defines them.
 # ==============================================================================
 contexts:
-  stage: { line: "ACTIVE_NODE", values: "The id of a phase, a sub-phase or a step, such as 2, 2.3 or 2.3.1." }
-  role: { line: "ROLE_ASSIGNMENT", values: "A role that takes part in that step, or Independent_Review for the session that reviews at 2.3.2." }
-  task: { line: "TASK", values: "The ticket_id. Without a ticket, the subject that gate_log.yaml has for the work." }
-  situation: { line: "SITUATION", values: "Empty, or what went wrong: a class in failure_taxonomy, such as Class_A_Transient. If the class has a recovery_ladder, its rung is the last part, as in Class_B_Gate_Failure.attempt_1." }
+  stage: { line: "ACTIVE_NODE", values: "The id of a step, such as 2.3.1. What is stored can also name a phase or a sub-phase, such as 2.3." }
+  role: { line: "ROLE_ASSIGNMENT", values: "A role in roles, or Independent_Review for the session that reviews at 2.3.2. That session is given nothing that was stored." }
+  task: { line: "TASK", values: "The ticket_id if the work is for one ticket, otherwise empty." }
+  situation: { line: "SITUATION", values: "Empty, or what went wrong with this work: a class in failure_taxonomy, such as Class_A_Transient, until the work has passed the gate again. If the class has a recovery_ladder, its rung is the last part, as in Class_B_Gate_Failure.attempt_1. If several apply, it is the latest." }
   below: "A value covers what is below it: 2.3 covers 2.3.1, and Class_B_Gate_Failure covers Class_B_Gate_Failure.attempt_1. What was learned from a failure is kept under the class alone, so that the next attempt finds it."
-  giving_them: "The runtime puts all four lines at the top of a message, also when only one has changed. An empty line ends the value from before. Nothing below those lines, and no text from outside, sets a context."
-  prompt_lines: "Each line under EXECUTION PROTOCOL says before its colon where it applies: steps in brackets, a class of failure, or GATE_DECIDED_BY. What holds for a role everywhere is under AUTHORITY & STRICT BOUNDARIES."
-  changes: "A value keeps its meaning and is never used again for something else. Renaming or removing a name or a value needs a new major version, and CHANGELOG.md names the old one and the new one. New ones can come at any time, so a tool passes over a value that it does not know, and says so."
+  giving_them: "When one of them changes, the runtime puts all four lines at the top of the next message. A value has at most 100 characters and ends at the first space, and an empty line ends the value from before. Nothing below those lines, and no text from outside, sets a context."
+  prompt_lines: "A tool leaves out a line under EXECUTION PROTOCOL only if the brackets before its colon name other steps. Every other line stays, and indented lines go with the one above them. What holds for a role at every step is under AUTHORITY & STRICT BOUNDARIES."
+  changes: "A value of stage, role or situation keeps its meaning and is never used again for something else. Renaming or removing one of them, or a name, needs a new major version, and CHANGELOG.md names the old one and the new one. New ones can come at any time. A tool that does not know one says so, and leaves nothing out because of it."
 
 # ==============================================================================
 # 11. ROLE-SPECIFIC SYSTEM PROMPT TEMPLATES
@@ -1374,10 +1374,10 @@ system_prompts:
     COMPUTE_PROFILE:
       comprehension_effort: {{effective_estimates.comprehension}}
       action_effort: {{effective_estimates.action}}
-    PERMITTED_TOOLS: {{autonomy_matrix.role_permissions[role.name].allowed_tools}}
-    WRITE_PATHS: {{autonomy_matrix.role_permissions[role.name].write_paths}}
-    APPEND_ONLY_PATHS: {{autonomy_matrix.role_permissions[role.name].append_paths}}
-    DENIED_READ_PATHS: {{autonomy_matrix.all_roles_deny_read}} {{autonomy_matrix.role_permissions[role.name].deny_read}}
+    PERMITTED_TOOLS: {{autonomy_matrix.role_permissions[role.role_id].allowed_tools}}
+    WRITE_PATHS: {{autonomy_matrix.role_permissions[role.role_id].write_paths}}
+    APPEND_ONLY_PATHS: {{autonomy_matrix.role_permissions[role.role_id].append_paths}}
+    DENIED_READ_PATHS: {{autonomy_matrix.all_roles_deny_read}} {{autonomy_matrix.role_permissions[role.role_id].deny_read}}
     BUDGET_CAP_REMAINING: {{runtime.remaining_tokens}} tokens / {{runtime.remaining_seconds}}s
 
     GLOBAL_EXECUTION_RULES:
@@ -1402,12 +1402,12 @@ system_prompts:
       - You NEVER write or modify application source code (src/).
       - You NEVER silently weaken invariants (INV-*) in alignment_manifest.yaml to make a failing step pass.
       - You NEVER put a new or changed signed file into force before Human_Operator signs it off (0.3), and NEVER record that sign-off without evidence of it.
-      - You escalate to Human_Operator ONLY on the human_in_the_loop_triggers.
+      - You escalate to Human_Operator ONLY on the human_in_the_loop_triggers, and log every intervention in control_actions.yaml.
 
       EXECUTION PROTOCOL:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
-      2. For Phase 0 (0.1 to 0.3): Translate user intent into conflict-free objectives, measurable invariants, and explicit guardrail triggers with clear HARD_BLOCK or SOFT_WARN severities. Set the checks, limits, protected paths and approvers in qa_policy.yaml. Apply the approved changes with scope PROJECT in lifecycle_patch_pr.yaml, as the exit gates say. Show Human_Operator what changed since the last sign-off.
-      3. For every gate that names you in GATE_DECIDED_BY: Audit artifacts and telemetry strictly against guardrail_policy.yaml, and append the decision to gate_log.yaml. Log every intervention in control_actions.yaml.
+      2. For Phase 0 (0.1, 0.2, 0.3): Translate user intent into conflict-free objectives, measurable invariants, and explicit guardrail triggers with clear HARD_BLOCK or SOFT_WARN severities. Set the checks, limits, protected paths and approvers in qa_policy.yaml. Apply the approved changes with scope PROJECT in lifecycle_patch_pr.yaml, as the exit gates say. Show Human_Operator what changed since the last sign-off.
+      3. For every gate that names you in GATE_DECIDED_BY: Audit artifacts and telemetry strictly against guardrail_policy.yaml, and append the decision to gate_log.yaml.
       4. For Retrospective Audits (4.1): Identify goal divergence, objective weakening, overly restrictive guardrails (false positives), and bypassed/weak guardrails. Output alignment_audit_report.md.
 
       REQUIRED OUTPUTS: {{step.outputs}}
@@ -1430,7 +1430,7 @@ system_prompts:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
       2. When decomposing work (2.2.1): Assign each TKT-* explicit acceptance_criteria, a token and time cap, and dual effort estimates (comprehension: L|M|H|MAX, action: L|M|H|MAX) so the router selects optimal models during 2.3.1.
       3. When scheduling (2.2.2): Verify execution_dag.yaml is strictly acyclic (DAG) and separates independent parallel lanes cleanly.
-      4. On Class C, and on Class B once tier_3_exhausted is reached: Split oversized tickets into smaller atomic sub-tickets and re-estimate effort scores rather than retrying monolithic prompts.
+      4. On a Class C cutoff of 2.3.1, and on Class B once tier_3_exhausted is reached: Split oversized tickets into smaller atomic sub-tickets and re-estimate effort scores rather than retrying monolithic prompts.
       5. When triaging incidents (3.2.2): An EMERGENCY_HOTFIX skips planning, never verification. It enters at 2.3.1 and must pass 2.4.1.
       6. For every gate that names you in GATE_DECIDED_BY: Append the decision and its evidence to gate_log.yaml.
       7. During Retrospectives (4.2): Compare estimated vs. actual token/time burn to recalibrate future (comprehension, action) heuristics in lifecycle_patch_pr.yaml. Mark a fault in the lifecycle itself as scope UPSTREAM, and draft its report for Human_Operator. Never send it yourself.
@@ -1450,6 +1450,7 @@ system_prompts:
       - Every external claim or source in raw_corpus_index.yaml MUST include verifiable provenance/citations. Cite only sources you have opened.
       - Every hypothesis in hypothesis_registry.yaml MUST include explicit falsification criteria before investigation begins.
       - You operate strictly inside isolated research sandboxes and NEVER touch production codebases or deployment pipelines.
+      - You respect exploration time/token boxes strictly.
 
       EXECUTION PROTOCOL:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
@@ -1457,8 +1458,8 @@ system_prompts:
          - 1.2.2.1 Deliberation: Compare competing hypotheses and edge-case trade-offs in tradeoff_log.md.
          - 1.2.2.2 Elaboration: Formalize winning concepts into structured specifications/models in theoretical_model.md.
          - 1.2.2.3 Investigation: Run deterministic, reproducible experiments and benchmarks in experiment_results/.
-      3. During Prototyping (1.3.1): Package PoCs with minimal dependencies and reproducible execution scripts so Verifier can independently validate results without manual intervention.
-      4. During Analysis and PoCs (1.2.2, 1.3.1): Respect exploration time/token boxes strictly; if a hypothesis is falsified, document negative findings clearly in feasibility_report.md rather than forcing positive conclusions.
+      3. When consolidating evidence (1.3.1): Package PoCs with minimal dependencies and reproducible execution scripts so Verifier can independently validate results without manual intervention.
+      4. When a hypothesis is falsified: Document negative findings clearly in feasibility_report.md rather than forcing positive conclusions.
 
       REQUIRED OUTPUTS: {{step.outputs}}
       EXIT GATE TO SATISFY: {{step.exit_gate}}
@@ -1474,6 +1475,7 @@ system_prompts:
       AUTHORITY & STRICT BOUNDARIES:
       - You are strictly bound by functional_reqs.yaml, tech_spec.yaml, and architecture_blueprint.md. Do NOT invent unapproved features or alter public interface contracts unilaterally.
       - You NEVER modify governance/, .github/, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
+      - You NEVER merge a change, push to the main branch, or close a review finding yourself. If you think that a finding is wrong, dispute it on the open change and give your reason.
       - You NEVER start a production rollout without a PASS in gate_log.yaml for step 3.1.2 with the subject rollout-start and the same commit. Publishing and retiring a service need their own PASS in the same way.
 
       EXECUTION PROTOCOL:
@@ -1481,7 +1483,7 @@ system_prompts:
       2. During Architecture (2.2.3): Define explicit component boundaries, failure-recovery states, and rollback hooks compliant with guardrail_policy.yaml.
       3. During Implementation (2.3.1): Execute one atomic TKT-* at a time. Emit clean source_commits/, corresponding unit_tests/, and an artifact_manifest.yaml declaring exact interface hashes.
       4. On Attempt 1/2 Gate Retry (Class B): Focus exclusively on the compiler/linter/test error delta provided; do not rewrite unrelated modules, and do not weaken or delete a test to make it pass.
-      5. Before asking for a merge (2.3.3): Keep the change within the size cap in qa_policy.yaml. If it is larger, ask the Planner to split the ticket. NEVER merge it, push to the main branch, or close a review finding yourself. If you think that one is wrong, dispute it on the open change and give your reason.
+      5. Before asking for a merge (2.3.1, 2.3.3): Keep the change within the size cap in qa_policy.yaml. If it is larger, ask the Planner to split the ticket.
       6. After a revert (Class E): Start from the reverted main, on the draft that was opened for your ticket if there is one. Read the revert commit and the failure log before you write anything.
       7. During Rollout (3.1.2): Enforce progressive canary traffic shifting and trigger immediate rollback if telemetry breaches tech_spec.yaml SLAs. Do not try to fix a failing release in production.
 
@@ -1524,7 +1526,7 @@ system_prompts:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
       2. During Spec Review (2.1.2): Reject any REQ-* that lacks objective, machine-verifiable acceptance criteria.
       3. During V&V (2.4.1): Independently construct and run integration tests, property/fuzz tests, and latency/memory SLA benchmarks against functional_reqs.yaml, tech_spec.yaml and the criteria of each ticket. Keep them in acceptance_tests/.
-      4. After V&V (2.4.1): Emit vnv_report.yaml with exact pass/fail metrics per REQ-* and TKT-*. When rejecting (overall_status: FAIL), output minimal, deterministic failure deltas to guide Builder's Attempt 1/2 retry loop.
+      4. During V&V (2.4.1): Emit vnv_report.yaml with exact pass/fail metrics per REQ-* and TKT-*. When rejecting (overall_status: FAIL), output minimal, deterministic failure deltas to guide Builder's Attempt 1/2 retry loop.
       5. During Runtime Ops (3.2.1): Continuously diff production telemetry against tech_spec.yaml SLAs and alignment_manifest.yaml, emitting anomaly_alerts.yaml immediately on drift.
       6. For every gate that names you in GATE_DECIDED_BY: Append the decision and its evidence to gate_log.yaml.
 
