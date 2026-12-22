@@ -71,3 +71,20 @@ round-6: # what changed since round 5, with the open findings of round 5
   verdict: "NO_BLOCKING_FINDING"
   blocking: {}
   advisory: "W-01 to W-04 are fixed. X-01 to X-06 are open, listed in the pull request, and go into the next one."
+round-7: # the whole change again, to a wider standard: corner cases, quality, performance, security, secrecy, governance, improvements
+  reviewed_commit: "411b6be32ddde5780f18a7603f3e3efb69d22246"
+  verdict: "BLOCK"
+  blocking:
+    A-01: "The README's check could be pointed at another repository, and then ran its code. FIXED: it takes only commits on main and runs the validator from there."
+    B-01: "A release could remove a later hotfix, or ship code that had been rolled back. FIXED at 3.1.2, the second part only in round 8."
+    B-02: "2.4.1 could pass a hotfix without checking the fix. FIXED."
+    B-03: "A later cycle replaced the specification of the running service. FIXED with living_documents."
+    B-04: "A new session could lose an incident or a request. FIXED with the result STARTED."
+    B-05: "Governance approved changes to its own checks. FIXED: the Verifier does."
+  advisory: "A-08, A-09, B-06 and B-18 fixed. A-02 to A-07, A-10 to A-12, B-07 to B-17 and B-19 to B-22 are open, for a later change."
+round-8: # what changed since round 7, with its open findings
+  reviewed_commit: "0135d342313ca7392a815f4e273bb515c6a029e6"
+  verdict: "BLOCK"
+  blocking:
+    C-01: "The rule against shipping rolled-back code stood where nobody who starts a rollout reads it. FIXED: it is in the gate of 3.1.2."
+  advisory: "A-01, A-08, A-09, B-02 to B-06 and B-18 are fixed. C-02 to C-12 fixed too, C-12 with tests that run the README's check."

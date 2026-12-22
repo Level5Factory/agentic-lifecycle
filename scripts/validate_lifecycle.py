@@ -218,6 +218,8 @@ def check_core_rules(doc, steps):
             yield f"{step_id} can be reached without passing {barrier} ({rule})"
     if steps["2.3.3"].get("gate_decided_by") != [AUTOMATED]:
         yield "2.3.3: only deterministic checks may allow a merge (CR-09)"
+    if steps["2.3.2"]["roles"].get("lead") == steps["2.3.1"]["roles"].get("lead") or not steps["2.3.2"].get("isolation"):
+        yield "2.3.2: the review must be isolated and not led by the author's role (CR-10)"
 
     if not any(t["to"] == "3.2.2" and t.get("gate") == "any" for t in steps["3.2.1"].get("transitions", [])):
         yield "3.2.1: an incident must not wait for the gate"
@@ -228,6 +230,8 @@ def check_core_rules(doc, steps):
     breach = policy["failure_taxonomy"]["Class_D_Guardrail_Breach"]
     if breach.get("resume_authorized_by") != HUMAN or breach.get("retryable") is not False:
         yield f"only {HUMAN} may allow work to resume after a Class D breach (CR-05)"
+    if not policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get("restore"):
+        yield "Class E has no rule to restore a broken main branch (CR-11)"
 
 
 def check_artifacts(doc, steps):
@@ -431,10 +435,14 @@ class UniqueKeyLoader(yaml.SafeLoader):
     """YAML silently keeps the last of two equal keys. Refuse them instead."""
 
     def construct_mapping(self, node, deep=False):
-        keys = [self.construct_object(key, deep=True) for key, _ in node.value]
-        for key in keys:
-            if keys.count(key) > 1:
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=True)
+            if isinstance(key, (list, dict)):
+                continue  # PyYAML refuses these itself, and says where
+            if key in seen:
                 raise yaml.YAMLError(f"key '{key}' appears twice{node.start_mark}")
+            seen.add(key)
         return super().construct_mapping(node, deep)
 
 
