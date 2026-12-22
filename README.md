@@ -40,15 +40,15 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    | `development` | A known problem to build, released but not operated | 0, 2, 4 |
    | `development_and_operations` | A known problem to build and run as a service | 0, 2, 3, 4 |
 
-3. **Check it**, from the root of your project, now and in CI. This needs Git, Python 3.10 or later and PyYAML. It finds a copy that someone edited or that never was on `main` here, an inconsistent lifecycle, and an incomplete record. It runs the validator from this repository, not from yours.
+3. **Check it**, from the root of your project, now and in CI. This needs Git, Python 3.10 or later and PyYAML. It finds a copy that someone edited or that never was on `main` here, an inconsistent lifecycle, and an incomplete record. It runs the validator from this repository, not from yours. If it fails without a message, `ref` is not on `main`.
 
    ```bash
    SRC=$(mktemp -d)
-   REF=$(sed -n "s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
+   REF=$(sed -n "/^lifecycle:/,/^[^ ]/s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
    git clone -q https://github.com/Level5Factory/agentic-lifecycle "$SRC" &&
      git -C "$SRC" merge-base --is-ancestor "$REF" origin/main &&
      git -C "$SRC" checkout -q --detach "$REF" &&
-     cmp "$SRC/lifecycle.yaml" governance/lifecycle.yaml &&
+     diff -q --strip-trailing-cr "$SRC/lifecycle.yaml" governance/lifecycle.yaml &&
      python "$SRC/scripts/validate_lifecycle.py" governance/lifecycle.yaml --adoption governance/lifecycle-adoption.yaml
    ```
 

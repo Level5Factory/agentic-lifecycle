@@ -78,3 +78,14 @@ entries:
     reason: "Two isolated reviews to a wider standard found 6 BLOCKING findings that the earlier ones had missed. This replaces the PASS in GATE-006"
     evidence: ["verification/reviews/pr-1.yaml#round-7"]
     decided_at: "2026-12-22T10:21:15Z"
+  - gate_id: "GATE-008"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "0135d342313ca7392a815f4e273bb515c6a029e6"
+    attempt: 8
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "One of the 6 findings of round 7 was fixed only in part"
+    evidence: ["verification/reviews/pr-1.yaml#round-8"]
+    decided_at: "2026-12-22T10:29:55Z"

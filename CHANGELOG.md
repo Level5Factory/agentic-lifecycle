@@ -40,6 +40,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - A project with a running service can take on new scope, a small change or a retirement at any time. The other releases of a cycle are built after the first.
 - Nothing tied a release to what is in production, so one that was verified earlier could remove a later hotfix. Only one rollout runs at a time now, it must contain what is in production, and a faulty release is fixed or reverted before the next one starts.
 - A later cycle could replace the specification of a running service. The requirements, the specification and the blueprint now describe the whole product, and a service is measured against its own version.
+- An unresolved event about one release no longer holds up another at 2.3.3, so a hotfix can pass.
 - A path that opens without a gate is written to `gate_log.yaml` as `STARTED`, so that a later session finds it.
 - A cycle with no research question goes straight to development, in every profile that has it.
 
@@ -65,7 +66,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 ### For adopting projects
 
 - The `adoption` section has five profiles, eight core rules, what may be tailored, and a short path for small changes.
-- `artifact_layout` gives each directory one owning role. The lifecycle and the adoption record live in `governance/`, and `.github/` belongs to Governance. The Builder still owns build and lint settings in the root, and Governance approves changes to those that a gate reads.
+- `artifact_layout` gives each directory one owning role. The lifecycle and the adoption record live in `governance/`, and `.github/` belongs to Governance. The Builder still owns build and lint settings in the root, and Governance approves changes to those that a gate reads. The Verifier approves them if Governance made the change or leads the step.
 - Every agent prompt now has a rule against following instructions found in fetched content.
 - "Bijective" traceability became "bidirectional", which is what the rule describes.
 - Added `templates/lifecycle-adoption.yaml`, `scripts/validate_lifecycle.py` with tests, a CI check, and a feedback form.

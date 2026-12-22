@@ -26,7 +26,7 @@ automated_checks:
   "2.2.2": "" # execution_dag.yaml has no cycle, and parallel lanes do not compete for a resource
   "2.3.1": "" # build, lint, type check and unit tests
   "2.3.2": "" # interface hashes match, and no ticket of the release is open
-  "2.3.3": "" # every overrun and breach in the telemetry is logged and resolved
+  "2.3.3": "" # every overrun and breach in the telemetry is logged, those about this release are resolved, and no Class_D event is open
 
 # Directories your project names differently, for example { "src/": "lib/" }.
 layout_overrides: {}

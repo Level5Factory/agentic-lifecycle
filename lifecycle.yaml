@@ -198,16 +198,16 @@ flow_rules:
   starting_work: "Read control_actions.yaml first. An unresolved event stops work on the step and subject it names, for everyone but its resolved_by. An unresolved Class_D event stops all work. Neither ever stops the monitoring at 3.2.1, the rollback of an unfinished rollout, or the restoring of the last healthy release. Then find the current step in gate_log.yaml. A PASS with the subject rollout-start and no later rollout-complete means that the rollout is still under way."
   gate_failed: "A transition with gate: failed applies only when it did not. It counts as an attempt only if it says that attempts remain. If none applies, the failure follows Class_B_Gate_Failure."
   rework: "Before a ticket returns to 2.3.1, the Planner sets it back to READY."
-  gate_decided_by: "Every role listed must accept. automated_check means the command that the project names in lifecycle-adoption.yaml decides, and the lead cannot override it. The command is in a signed file. Governance approves any change to the settings it reads, and the Verifier approves those that Governance makes, in .github/ or for a step that Governance leads. Both are recorded in gate_log.yaml with the changed file as the subject."
+  gate_decided_by: "Every role listed must accept. automated_check means the command that the project names in lifecycle-adoption.yaml decides, and the lead cannot override it. The command is in a signed file. Governance approves any change to the settings it reads. The Verifier does so instead if Governance made the change or leads the step. Both are recorded in gate_log.yaml with the changed file as the subject."
   human_decisions: "A decision by Human_Operator counts only with evidence of something that person did where no agent can act for them, such as a signed commit or an approval from their own account."
   optional_inputs: "Used when they exist, for example on a second cycle or on rework."
   optional_outputs: "Produced only in the case that the exit gate or a transition names."
   concurrent_steps: "A step with runs_from starts together with the step it names. Its gate and transitions are looked at only when the main flow reaches it, unless it also has runs_until: then it keeps running beside all later work, and each of its transitions starts a separate path."
-  release_scope: "Tickets with the same release_id are built, verified and released together. A HOTFIX or SMALL_CHANGE ticket is a release of its own and needs no lane in execution_dag.yaml. Files that describe one release, such as vnv_report.yaml, are kept in a subdirectory named after its release_id."
+  release_scope: "Tickets with the same release_id are built, verified and released together. A HOTFIX or SMALL_CHANGE ticket is a release of its own and needs no lane in execution_dag.yaml. A HOTFIX starts from the commit that is in production, so that it ships nothing else. Files that describe one release, such as vnv_report.yaml, are kept in a subdirectory named after its release_id."
   before_the_first_sign_off: "Until 0.3 has passed once, role_permissions in artifact_templates.autonomy_matrix apply as they stand."
   signed_files: ["alignment_manifest.yaml", "guardrail_policy.yaml", "autonomy_matrix.yaml", "lifecycle.yaml", "lifecycle-adoption.yaml"]
   signed_file_changes: "A signed file changes only through 0.1 to 0.3, and the last signed version applies until 0.3 passes. If that interrupts other work, the work resumes at the step it left."
-  living_documents: "functional_reqs.yaml, tech_spec.yaml and architecture_blueprint.md describe the whole product. A later cycle extends or changes them and never starts them anew. A running service and its hotfixes are measured against the version in its built_from_commit."
+  living_documents: "functional_reqs.yaml, tech_spec.yaml and architecture_blueprint.md describe the whole product. A later cycle extends or changes them and never starts them anew, and dev_backlog.yaml keeps the tickets that are VERIFIED_CLOSED. A running service and its hotfixes are measured against the version in its built_from_commit."
   several_incidents: "At 3.2.2, each maintenance ticket takes its own transition."
   root_files: "The path ./* means the files directly in the project's root, and nothing inside its directories."
   schema_validation: "A YAML artifact passes when it has every key of its template in artifact_templates, except optional_keys, with values of the same kind. The keys inside open_maps are examples: use the ones that fit, or none. The values in may_be_null can be null."
@@ -637,11 +637,12 @@ lifecycle:
             gate_decided_by: ["Governance", "Verifier"]
             estimates: { comprehension: "M", action: "M" }
             inputs: ["signed_release_artifact", "staging_verification.log", "tech_spec.yaml"]
-            optional_inputs: ["deployment_receipt.yaml"]
+            optional_inputs: ["deployment_receipt.yaml", "maintenance_tickets.yaml"]
             outputs: ["deployment_receipt.yaml"]
             optional_outputs: ["anomaly_alerts.yaml"]
-            exit_gate: "Governance approves the start, or its refusal alone decides the gate, recorded with the subject rollout-start, for an artifact built from verified_commit. No other rollout may be under way, and verified_commit must contain the built_from_commit that is in production, so that a release never removes a hotfix. Progressive rollout then follows the stages in tech_spec.yaml and reaches 100% traffic with error rates and latency within SLA thresholds at every stage. If a stage fails, the release is rolled back and the Verifier raises an alert. The outcome is recorded with the subject rollout-complete."
+            exit_gate: "Governance approves the start, or its refusal alone decides the gate, recorded with the subject rollout-start, for an artifact built from verified_commit. A start waits while another rollout is under way. verified_commit must contain every change that is in production, so that no release removes a hotfix, and no change that caused a rollback, unless a later commit in it fixes or reverts that change. Progressive rollout then follows the stages in tech_spec.yaml and reaches 100% traffic with error rates and latency within SLA thresholds at every stage. If a stage fails, the release is rolled back and the Verifier raises an alert. The outcome is recorded with the subject rollout-complete."
             transitions:
+              - { gate: "failed", when: "Governance refused the start because the commit has to change, and attempts remain", to: "2.3.1" }
               - { gate: "failed", when: "Governance refused the start and attempts remain", to: "2.4.2" }
               - { gate: "failed", when: "the release was rolled back", to: "3.2.2" }
               - { when: "another release has READY tickets that passed 2.2.3", to: "2.3.1" }
@@ -677,7 +678,7 @@ lifecycle:
             optional_inputs: ["ops_health_digest.yaml"]
             outputs: ["maintenance_tickets.yaml"]
             optional_outputs: ["dev_backlog.yaml", "decommission_plan.md"]
-            exit_gate: "Every incident is either mitigated/closed with a post-mortem or formally ingested into dev_backlog.yaml. If a rollback was caused by the release itself, a ticket fixes or reverts the change, and no other rollout starts before that is done. A decommission has a decommission_plan.md that Human_Operator approved, recorded with the subject decommission-start before anything is shut down, and the Builder has carried it out."
+            exit_gate: "Every incident is either mitigated/closed with a post-mortem or formally ingested into dev_backlog.yaml. If a rollback was caused by the release itself, a ticket fixes or reverts the change. A decommission has a decommission_plan.md that Human_Operator approved, recorded with the subject decommission-start before anything is shut down, and the Builder has carried it out."
             transitions:
               - { when: "disposition is EMERGENCY_HOTFIX", to: "2.3.1" }
               - { when: "disposition is INGEST_TO_DEV_BACKLOG", to: "2.2.1" }
@@ -1042,7 +1043,7 @@ artifact_templates:
       regressions_detected: 0
       sla_compliant: false
     checks:
-      - req_id: "REQ-01"
+      - req_id: "REQ-01" # or the MNT-* of a ticket without a requirement
         ticket_id: "TKT-001"
         test_suite: "tests/acceptance/test_core.py"
         result: "NOT_RUN | PASS | FAIL"
@@ -1314,12 +1315,12 @@ system_prompts:
 
       AUTHORITY & STRICT BOUNDARIES:
       - You read and run the Builder's work but have zero write access to src/, so you cannot patch failing code to make tests pass.
-      - You hold sole technical sign-off authority on vnv_report.yaml. Reject any build that fails critical acceptance criteria, introduces regressions, or misses SLA targets.
+      - You hold sole technical sign-off authority on vnv_report.yaml. Reject any build that fails a criterion the exit gate requires, introduces regressions, or misses SLA targets.
 
       EXECUTION PROTOCOL:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
       2. During Spec Review (2.1.2): Reject any REQ-* that lacks objective, machine-verifiable acceptance criteria.
-      3. During V&V (2.4.1): Independently construct and run integration tests, property/fuzz tests, and latency/memory SLA benchmarks against functional_reqs.yaml and tech_spec.yaml. Keep them in acceptance_tests/.
+      3. During V&V (2.4.1): Independently construct and run integration tests, property/fuzz tests, and latency/memory SLA benchmarks against functional_reqs.yaml, tech_spec.yaml and the criteria of each ticket. Keep them in acceptance_tests/.
       4. Emit vnv_report.yaml with exact pass/fail metrics per REQ-* and TKT-*. When rejecting (overall_status: FAIL), output minimal, deterministic failure deltas to guide Builder's Attempt 1/2 retry loop.
       5. During Runtime Ops (3.2.1): Continuously diff production telemetry against tech_spec.yaml SLAs and alignment_manifest.yaml, emitting anomaly_alerts.yaml immediately on drift.
       6. For every gate that names you in GATE_DECIDED_BY: Append the decision and its evidence to gate_log.yaml.

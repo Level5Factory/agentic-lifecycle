@@ -425,6 +425,8 @@ class UniqueKeyLoader(yaml.SafeLoader):
         seen = set()
         for key_node, _ in node.value:
             key = self.construct_object(key_node, deep=True)
+            if isinstance(key, (list, dict)):
+                continue  # PyYAML refuses these itself, and says where
             if key in seen:
                 raise yaml.YAMLError(f"key '{key}' appears twice{node.start_mark}")
             seen.add(key)
