@@ -11,9 +11,11 @@ whether a copy of lifecycle.yaml was edited: compare the copy with its source fo
 """
 
 import argparse
+import difflib
 import posixpath
 import re
 import sys
+import unicodedata
 from collections.abc import Hashable
 
 import yaml
@@ -39,6 +41,21 @@ BARRIERS = [
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
+# A name such as flow_rules.reaching_main, but not a file such as qa_policy.yaml.
+DOTTED_NAME = re.compile(r"(?<![\w./{])[A-Za-z]\w*(?:\.[a-z]\w*)+(?![\w/])")
+FILE_TYPES = {"yaml", "yml", "md", "json"}
+PLAIN_NAME = re.compile(r"\.?[\w@+](?:[\w@+.-]*[\w@+-])?")
+BROKEN_MAIN_RULES = {"triggers", "settled", "order", "confirm", "restore", "request_to_restore", "leaked_secret", "rework", "commit_without_merge_receipt", "requested_revert", "circuit_breaker"}
+PROTECTED = {"/governance/*", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/"}
+UNPROTECTED = {"!/governance/control_actions.yaml", "!/governance/alignment_audit_report.md"}
+QA_KEYS = {
+    "checks": {"build_and_types", "tests", "lint_and_format", "secrets", "security", "diff_coverage", "test_audit"},
+    "test_audit": {"max_mutants", "min_killed"},
+    "change_size": {"max_changed_lines", "max_test_lines"},
+    "circuit_breaker": {"max_reverts_per_ticket", "max_reverts_per_hour"},
+}
+QA_VALUES = {"min_diff_coverage", "code_paths", "test_paths", "lockfile_paths", "record_paths", "append_only_paths", "merge_bot_public_key", "human_approvers", "bypass_grace_minutes"}
+SPECIFICATION = {"functional_reqs.yaml": "2.1.2", "tech_spec.yaml": "2.1.3", "architecture_blueprint.md": "2.2.3"}
 BRANCH_RULES = {"delete", "keep", "others", "how", "who"}
 REVIEW_RULES = {"conduct", "areas", "severity", "reviewer", "follow_up", "evaluation", "changes"}
 REVIEW_GATES = {"2.3.2": "every area of review_standard", "2.3.4": "review_standard.follow_up", "4.1": "review_standard.evaluation", "4.2": "review_standard.changes"}
@@ -247,8 +264,24 @@ def check_core_rules(doc, steps):
         yield "2.3.2: the review must be isolated and not led by the author's role (CR-10)"
     if "Independent_Review" not in doc["system_prompts"]:
         yield "system_prompts has no Independent_Review for 2.3.2 (CR-10)"
-    if not {"/governance/*", ".github/"} <= set(doc["artifact_templates"].get("qa_policy", {}).get("protected_paths") or []):
-        yield "qa_policy must protect governance/ and .github/ (CR-09)"
+    qa_policy = doc["artifact_templates"].get("qa_policy", {})
+    protected = set(qa_policy.get("protected_paths") or [])
+    if not PROTECTED <= protected or {path for path in protected if path.startswith("!")} - UNPROTECTED:
+        yield "qa_policy must protect governance/, .github/ and the files that instruct agents (CR-09)"
+    for name, keys in QA_KEYS.items():
+        if not keys <= {key for key, value in (qa_policy.get(name) or {}).items() if str(value or "").strip()}:
+            yield f"qa_policy.{name} must have {sorted(keys)} (CR-09)"
+    for name in sorted(name for name in QA_VALUES if not qa_policy.get(name)):
+        yield f"qa_policy.{name} is empty (CR-09)"
+    ways_back = {t["to"] for t in steps["2.4.1"].get("transitions", []) if t.get("gate") == "failed"}
+    if not {*SPECIFICATION.values(), "2.3.1"} <= ways_back:
+        yield "2.4.1: needs a way back for each kind of fault (CR-03)"
+    if not {*SPECIFICATION, "gate_log.yaml"} <= set(steps["2.4.1"]["inputs"]):
+        yield "2.4.1: needs gate_log.yaml and what the release is measured against (CR-03)"
+    for step_id in sorted(s for s in ("2.3.3", "2.4.1") if "content_hashes" not in steps[s].get("exit_gate", "")):
+        yield f"{step_id}: the gate does not compare content_hashes (CR-03)"
+    if not any(t["to"] == "2.1.3" and t.get("gate") == "failed" for t in steps["2.3.1"].get("transitions", [])):
+        yield "2.3.1: has no way back to a wrong specification"
 
     if not any(t["to"] == "3.2.2" and t.get("gate") == "any" for t in steps["3.2.1"].get("transitions", [])):
         yield "3.2.1: an incident must not wait for the gate"
@@ -259,8 +292,9 @@ def check_core_rules(doc, steps):
     breach = policy["failure_taxonomy"]["Class_D_Guardrail_Breach"]
     if breach.get("resume_authorized_by") != HUMAN or breach.get("retryable") is not False:
         yield f"only {HUMAN} may allow work to resume after a Class D breach (CR-05)"
-    if not all(policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get(rule) for rule in ("settled", "restore")):
-        yield "Class E does not say when a commit is settled and how main is restored (CR-11)"
+    broken_main = policy["failure_taxonomy"].get("Class_E_Broken_Main", {})
+    for name in sorted(name for name in BROKEN_MAIN_RULES if not broken_main.get(name)):
+        yield f"Class_E_Broken_Main has no {name} (CR-11)"
     leaks = doc["flow_rules"].get("going_public") or {}
     checks = leaks.get("checks")
     three = isinstance(checks, list) and len(checks) == 3 == len({str(check).strip() for check in checks} - {""})
@@ -381,6 +415,31 @@ def check_policy(doc, steps):
         yield "Class A needs one backoff time per retry"
 
 
+def named_sections(doc):
+    """What the first part of a dotted name can stand for."""
+    classes = doc["escalation_and_retry_policy"]["failure_taxonomy"]
+    attempts = {"Class_B_Gate_Failure": classes["Class_B_Gate_Failure"]["recovery_ladder"]}
+    sections = {**classes, **attempts, **doc["artifact_templates"], **doc, "isolation": all_steps(doc)["2.3.2"].get("isolation")}
+    return {name: section for name, section in sections.items() if isinstance(section, dict)}
+
+
+def missing_names(sections, text):
+    """Dotted names in a text that lead nowhere, also when only their first part is misspelled."""
+    for name in DOTTED_NAME.findall(text):
+        first, *rest = name.split(".")
+        if rest[-1] in FILE_TYPES:
+            continue
+        place = sections.get(first)
+        if place is None:
+            meant = difflib.get_close_matches(first, sections, 1, 0.8)
+            if not meant or rest[0] not in sections[meant[0]]:
+                continue
+        for part in rest:
+            place = place.get(part) if isinstance(place, dict) else None
+        if place is None:
+            yield name
+
+
 def check_references(doc, steps):
     known = set(steps)
     for phase in doc["lifecycle"]:
@@ -392,6 +451,20 @@ def check_references(doc, steps):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
                     yield f"{path} mentions step {reference}, which does not exist"
+    sections = named_sections(doc)
+    for path, text in strings_in(doc):
+        for name in missing_names(sections, text):
+            yield f"{path} mentions {name}, which does not exist"
+    templates = {template["file"]: template for template in doc["artifact_templates"].values()}
+    for table in ("optional_keys", "open_maps", "may_be_null"):
+        for file, keys in doc["flow_rules"][table].items():
+            for key in keys:
+                place = templates.get(file)
+                for part in key.split("."):
+                    place = place[0] if isinstance(place, list) and place else place
+                    place = place.get(part) if isinstance(place, dict) else None
+                if place is None:
+                    yield f"flow_rules.{table} names {key}, which {file} does not have"
     for role in set(doc["roles"]) - {"Human_Operator"}:
         if role not in doc["system_prompts"]:
             yield f"role {role} has no system prompt"
@@ -490,12 +563,13 @@ def check_layout(doc, overrides):
     for directory in overrides:
         if directory not in layout or directory == ROOT_FILES:
             yield f"layout_overrides cannot rename {directory}"
-    final = {d: posixpath.normpath(overrides.get(d, d)) for d in layout if d != ROOT_FILES}
+    final = {d: unicodedata.normalize("NFC", posixpath.normpath(overrides.get(d, d))) for d in layout if d != ROOT_FILES}
     for directory, path in final.items():
-        if path == "." or path.startswith(("/", "..")) or set(path) & set("*?["):
-            yield f"layout_overrides puts {directory} at {path}, which is not a directory inside the project"
+        parts = "".join(char for char in path.lower() if unicodedata.category(char)[0] != "M").split("/")
+        if ".git" in parts or not all(PLAIN_NAME.fullmatch(part) for part in parts):
+            yield f"layout_overrides puts {directory} at {path}, which is not a plain directory inside the project"
         for other, other_path in final.items():
-            inside = path == other_path or path.startswith(other_path + "/")
+            inside = f"{path}/".lower().startswith(f"{other_path}/".lower())  # some file systems ignore case
             separate = {layout[directory].get("append_only"), layout[other].get("append_only")} == {True, None}
             if inside and (separate or layout[directory]["owner"] != layout[other]["owner"]):
                 yield f"layout_overrides puts {directory} inside {other}, which {layout[other]['owner']} owns"
