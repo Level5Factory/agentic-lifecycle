@@ -292,6 +292,6 @@ The builder decides these, or asks for a rule in the lifecycle:
 
 - **Cost.** Every merge runs all commands twice, before it and on main, and every commit for records once more. Twenty slow faults in MG-12 can keep the only run busy for hours. A limit for all of them together is missing, and so is a look at main in between. Confirming a failure takes six runs, and what comes back after a restore takes a full run and a review each, and one more for its log lines. What was signed for early runs before the bot looks for new orders. A push by hand that waits for a person holds up everything after it, records and reverts too.
 - **Failing requests** are checked again whenever main moves, also when the failure cannot depend on main.
-- **Keys of the report template** for the repository and the pull request are missing until version 3.1.0 of the lifecycle.
+- **Keys of the report template** for the repository and the pull request are missing until the lifecycle has a standard for reviews.
 - **A secret on a branch** keeps failing MG-08 after it was removed. The work has to move to a new branch.
 - **GitHub's list of pushes.** Its documentation does not say for how long entries are kept or how soon they appear. The bot notes them in `state` for that reason. On its free plan, private repositories may have no draft pull requests. A label has to stand in there.
