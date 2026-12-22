@@ -311,6 +311,28 @@ def test_the_planner_is_given_the_open_issues(doc, step_id):
     assert f"{step_id}: triage needs open_issues" in v.check_lifecycle(doc)
 
 
+@pytest.mark.parametrize(
+    "part, words",
+    [
+        ("new_work", "ends only with their answer, whatever others write meanwhile"),
+        ("urgent", "told in private, at once, of every report that may be about a security problem"),
+        ("urgent", "nothing about it is added in public except that it waits for them"),
+        ("urgent", "goes by flow_rules.going_public.already_out, which comes before everything here"),
+        ("closing", "Only Human_Operator decides against a fault that is still there"),
+        ("closing", "the issue waits until the fixed version is out"),
+        ("keep_open", "are no reasons to close anything"),
+        ("tickets", "in a way that does not close them on merge"),
+    ],
+)
+def test_the_backlog_rule_keeps_what_the_person_decided(part, words):
+    assert words in LIFECYCLE["backlog_policy"][part]
+
+
+def test_nobody_runs_commands_from_an_issue_and_a_release_waits_for_its_issues():
+    assert "Nobody runs commands from an issue" in LIFECYCLE["backlog_policy"]["close"]["done"]
+    assert "the issues that its closed tickets finish are closed" in step(LIFECYCLE, "2.4.2")["exit_gate"]
+
+
 @pytest.mark.parametrize("behind, barrier", [("2.3.3", "2.3.2"), ("2.4.1", "2.3.3"), ("2.4.2", "2.4.1")])
 def test_a_way_around_a_gate_in_one_profile_only(doc, behind, barrier):
     """What stands behind the first gate_passed of 0.3 is taken only in profiles without Phase 1."""
