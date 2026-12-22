@@ -26,6 +26,8 @@ jobs:
         lint: checks / lint
         secrets: checks / secrets
         security: checks / security
+      spec: lifecycle.yaml # so that the reviewer can compare a change with it
+      max-lines: "300" # added and deleted ones together, tests and records too; a person merges more
       by-hand: |
         default
         lifecycle.yaml

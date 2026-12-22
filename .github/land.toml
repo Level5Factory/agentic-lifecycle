@@ -1,0 +1,4 @@
+# For merges from an agent's session. The same as in workflows/review-and-merge.yml, because each way has its own settings.
+max_lines = 300
+person = ["default", "lifecycle.yaml", "README.md", "templates/*", "scripts/*", "tests/*"]
+spec = ["lifecycle.yaml"]
