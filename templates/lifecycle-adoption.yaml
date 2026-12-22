@@ -16,11 +16,14 @@ project:
 # full | research | research_and_development | development | development_and_operations
 profile: "full"
 
-# The real model behind each tier in routing_rubric.
+# The real model and effort behind each level in routing_rubric. README.md has values to start with. Levels can
+# share a model. Take out `effort` if a model has no such setting, and a level, except MAX, if the next higher one can
+# do its work. A level of your own also needs `above`, which is L, M or H, each only once, and `use_for`, its kind of work.
 model_map:
-  "Fast / Flash": ""
-  "Standard / Balanced": ""
-  "Frontier / Deep-Reasoning": ""
+  L: { model: "", effort: "" }
+  M: { model: "", effort: "" }
+  H: { model: "", effort: "" }
+  MAX: { model: "", effort: "" }
 
 # The command that decides each gate marked automated_check. It must fail with a non-zero exit.
 # Leave out the steps of phases that your profile does not have, except 2.3.2 and 2.3.3, which every change to main needs.

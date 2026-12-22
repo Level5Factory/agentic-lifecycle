@@ -55,6 +55,7 @@ def check(source, project, ref_line, lifecycle, newline="\n"):
     record = record.replace('  ref: ""', ref_line).replace('  name: ""', '  name: "Example"')
     record = record.replace('human_operator: ""', 'human_operator: "A. Person"')
     record = re.sub(r'^(  ".*": )""', r'\1"make check"', record, flags=re.M)
+    record = record.replace('{ model: "", effort: "" }', '{ model: "some-model", effort: "low" }')
     (governance / "lifecycle-adoption.yaml").write_text(record, newline=newline)
     instead = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": f"url.{source}.insteadOf", "GIT_CONFIG_VALUE_0": SOURCE, "TMPDIR": str(project)}
     done = subprocess.run(["bash", "-c", commands()], cwd=project, env={**os.environ, **instead}, capture_output=True, text=True)
