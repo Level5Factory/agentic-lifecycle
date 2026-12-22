@@ -110,6 +110,15 @@ LIFECYCLE_FAULTS = {
     "2.3.2: the review must": lambda d: put(step(d, "2.3.2")["isolation"], "sees", []),
     "how main is restored (CR-11)": lambda d: failures(d, "Class_E_Broken_Main").update(restore=""),
     "does not say when a commit is settled": lambda d: failures(d, "Class_E_Broken_Main").pop("settled"),
+    "going_public needs three different checks": lambda d: d["flow_rules"]["going_public"]["checks"].pop(),
+    "going_public needs three different": lambda d: put(d["flow_rules"]["going_public"], "checks", ["Read it."] * 3),
+    "going_public needs three": lambda d: d["flow_rules"].pop("going_public"),
+    "going_public needs three different checks and": lambda d: put(d["flow_rules"]["going_public"], "checks", "abc"),
+    "going_public needs": lambda d: d["flow_rules"]["going_public"].update(already_out=""),
+    "shared_runtime_header does not point to": lambda d: put(d["system_prompts"], "shared_runtime_header", "Be careful."),
+    "leaked_secret does not point to": lambda d: failures(d, "Class_E_Broken_Main").pop("leaked_secret"),
+    "human_in_the_loop_triggers does not point to": lambda d: put(d["escalation_and_retry_policy"], "human_in_the_loop_triggers", ["A Class D breach."]),
+    "system_prompts.Builder leaves out the rules": lambda d: put(d["system_prompts"]["Builder"], "template", "Build it."),
     "3.1.1 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.1"),
     "2.4.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "2.1.1")["transitions"][0], "to", "2.4.2"),
     "roll back before anything else (CR-04)": lambda d: d["escalation_and_retry_policy"].pop("before_anything_else"),
@@ -163,6 +172,43 @@ def test_lifecycle_fault_is_named(doc, expected):
     problems = v.check_lifecycle(doc)
     expected = expected.strip()
     assert any(expected in problem for problem in problems), problems
+
+
+@pytest.mark.parametrize("key", LIFECYCLE["flow_rules"]["going_public"])
+def test_every_part_of_the_leak_rule_is_needed(doc, key):
+    del doc["flow_rules"]["going_public"][key]
+    assert any("going_public needs" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("change", [lambda checks: put(checks, 0, ""), lambda checks: checks.append(checks[0])])
+def test_the_leak_rule_needs_three_different_checks(doc, change):
+    change(doc["flow_rules"]["going_public"]["checks"])
+    assert any("going_public needs" in problem for problem in v.check_lifecycle(doc))
+
+
+def test_the_exception_from_the_three_checks_stays_as_narrow_as_it_was_allowed():
+    rule = LIFECYCLE["flow_rules"]["going_public"]["programs"]
+    for words in ("needs the three checks, also when", "The one exception is what a workflow itself posts in a public repository, from a model that was given nothing private", "enough for an automatic review, and for other text once", "finds something or cannot run, nothing of the text is posted"):
+        assert words in rule
+    assert "flow_rules.going_public" in LIFECYCLE["adoption"]["core_rules"]["CR-12"]
+
+
+def test_a_reviewer_points_nobody_in_public_to_a_leak():
+    prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
+    readers = "whether people outside the project can or will read the change"
+    assert readers in prompt and readers in str(step(LIFECYCLE, "2.3.2")["isolation"]["sees"])
+    for words in ("says only that the change waits for Human_Operator stays DISPUTED", "with the status DISPUTED and only_human_operator_closes: true that says only", "Tell the session that started you, and nobody else", "If a program started you, tell nobody"):
+        assert words in prompt
+    broken_main = failures(LIFECYCLE, "Class_E_Broken_Main")
+    assert "counts only once Human_Operator says so" in broken_main["confirm"]
+    assert "never mentions a leak" in broken_main["restore"]
+    review = step(LIFECYCLE, "2.3.2")
+    assert "waits for Human_Operator is DISPUTED from the start, and only that person closes it" in review["exit_gate"]
+    assert review["transitions"][0] == {"gate": "failed", "when": "the only open BLOCKING findings are disputed, and Human_Operator has not decided yet", "to": "2.3.2"}
+    out = LIFECYCLE["flow_rules"]["going_public"]["already_out"]
+    for words in ("tell only Human_Operator", "a draft, and the Planner sets its ticket to BLOCKED", "Only Human_Operator closes a finding about a leak"):
+        assert words in out
+    assert LIFECYCLE["artifact_templates"]["review_report"]["findings"][0]["only_human_operator_closes"] is False
 
 
 @pytest.mark.parametrize("behind, barrier", [("2.3.3", "2.3.2"), ("2.4.1", "2.3.3"), ("2.4.2", "2.4.1")])

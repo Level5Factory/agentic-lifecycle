@@ -24,7 +24,8 @@ RELEASE_TOOLS = {"deploy_production", "publish_release", "retire_service"}
 GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
-CORE_RULES = {f"CR-{number:02}" for number in range(1, 12)}
+CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
+LEAK_RULES = {"covers", "passed", "private", "programs", "already_out"}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
 # Steps that nothing may go around: the step, what lies behind it, and the core rule.
 BARRIERS = [
@@ -240,6 +241,21 @@ def check_core_rules(doc, steps):
         yield f"only {HUMAN} may allow work to resume after a Class D breach (CR-05)"
     if not all(policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get(rule) for rule in ("settled", "restore")):
         yield "Class E does not say when a commit is settled and how main is restored (CR-11)"
+    leaks = doc["flow_rules"].get("going_public") or {}
+    checks = leaks.get("checks")
+    three = isinstance(checks, list) and len(checks) == 3 == len({str(check).strip() for check in checks} - {""})
+    if not three or not all(leaks.get(key) for key in LEAK_RULES):
+        yield f"going_public needs three different checks and {sorted(LEAK_RULES)} (CR-12)"
+    texts = {
+        "shared_runtime_header": doc["system_prompts"].get("shared_runtime_header"),
+        "human_in_the_loop_triggers": policy.get("human_in_the_loop_triggers"),
+        "leaked_secret": policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get("leaked_secret"),
+    }
+    for name in sorted(name for name, text in texts.items() if "flow_rules.going_public" not in str(text)):
+        yield f"{name} does not point to flow_rules.going_public (CR-12)"
+    for role, prompt in doc["system_prompts"].items():
+        if role != "shared_runtime_header" and "{{shared_runtime_header}}" not in prompt["template"]:
+            yield f"system_prompts.{role} leaves out the rules for every agent"
 
 
 def check_artifacts(doc, steps):
