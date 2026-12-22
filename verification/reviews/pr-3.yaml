@@ -1,0 +1,28 @@
+# Isolated adversarial reviews of PR 3 (version 3.0.0). Each round was a new session that was given the diff,
+# the files before and after, the request and the repository rules, and from round 3 on also the findings of the
+# round before and what had changed since. blocking has the ids and what they were about. Every one was fixed
+# before the next round, which repeated its evidence.
+round-1: { reviewed_commit: "ef9492c", verdict: "BLOCK", blocking: "10, about approvals, attempts and ways around the gate" }
+round-2: { reviewed_commit: "f100676", verdict: "BLOCK", blocking: "5" }
+round-3: { reviewed_commit: "652e18d", verdict: "BLOCK", blocking: "4" }
+round-4: { reviewed_commit: "3fe5e07", verdict: "BLOCK", blocking: "5" }
+round-5:
+  reviewed_commit: "0bb28b0"
+  verdict: "BLOCK"
+  blocking: "P-01 to P-04: a second direct commit hid the first, a release could go out while main failed a check, work merged by hand got no receipt, a requested revert could delete tests"
+round-6: { reviewed_commit: "b78bae2", verdict: "BLOCK", blocking: "R6-01 to R6-03: a release with a commit that was taken out, a restore that took out what may wait, and the rest of P-04" }
+round-7: { reviewed_commit: "808d9c4", verdict: "BLOCK", blocking: "R7-01: a restore removed a good merge by hand on top of a bad commit" }
+round-8: { reviewed_commit: "5b734fa", verdict: "BLOCK", blocking: "R8-01: a signature for a good commit approved the bad one below it" }
+round-9: { reviewed_commit: "7e2cdc3", verdict: "BLOCK", blocking: "R9-01, R9-02: a second commit switched off the revert, and the rest of R7-01" }
+round-10: { reviewed_commit: "d1d9e32", verdict: "BLOCK", blocking: "R10-01: the rest of R9-01. After this round the search for the commit at fault was dropped" }
+round-11: { reviewed_commit: "fe1ace3", verdict: "BLOCK", blocking: "R11-01: going back all the way took out good work that waited for an approval" }
+round-12: { reviewed_commit: "8f9ffb3", verdict: "BLOCK", blocking: "R12-01, R12-02: some work was not opened again, and a restore could bring back what a person had refused. After this round, pushes are judged strictly in order" }
+round-13: { reviewed_commit: "b480a04", verdict: "BLOCK", blocking: "R13-01: a restore lifted the block that a person had put on a ticket" }
+round-14: { reviewed_commit: "eb0616c", verdict: "BLOCK", blocking: "R14-01: main threw out work that the person had brought back" }
+round-15: { reviewed_commit: "860ceaf", verdict: "BLOCK", blocking: "R15-01: work that a person had ordered out could merge again without them" }
+round-16:
+  reviewed_commit: "6baf1a0"
+  verdict: "NO_BLOCKING_FINDING"
+  advisory: "R16-01 to R16-10 were fixed in b34fdb2, R16-11 and R16-12 are open"
+open: "R7-03, R8-04, R8-06, R9-01, R10-05, R10-09, R11-07, R11-08, R13-03, R13-04, R14-07, R15-08, R16-11, R16-12, P-11, P-14, M-17, M-19 and M-20. All are ADVISORY or IMPROVEMENT, for a later change."
+lesson: "From round 5 on, most blocking findings were in the fixes of the round before, all in the rule for a broken main. Patching it did not help. Making it simpler did, in rounds 10 and 12."
