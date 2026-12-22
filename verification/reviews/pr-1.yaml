@@ -106,3 +106,8 @@ round-11: # what changed since round 10, with its open findings
   blocking:
     H-01: "A repair of a rolled-back release was measured against a frozen specification, so a corrected one could never pass. FIXED: every release is measured against the version in its own commit."
   advisory: "G-01, G-02 and G-04 to G-07 are fixed. H-02 to H-08 fixed too."
+round-12: # what changed since round 11, with its open findings
+  reviewed_commit: "12e4b4038f24bb4b57e78130356ed6b4be956707"
+  verdict: "NO_BLOCKING_FINDING"
+  blocking: {}
+  advisory: "H-01 and H-03 to H-08 are fixed, H-02 in part. J-01 to J-10 are open, listed in the pull request, for a later change."
