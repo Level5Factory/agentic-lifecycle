@@ -1,6 +1,6 @@
 # For prompteng: goes in the root of your project. README.md of the lifecycle says how to use it.
 library = "governance/prompts"
-budget = 40000 # characters; the longest, for a broken main at 4.2, has about 36,000
+budget = 45000 # characters; enough for the longest, a broken main at 4.2
 
 [context]
 stage = "ACTIVE_NODE"
