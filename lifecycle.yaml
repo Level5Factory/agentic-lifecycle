@@ -1,0 +1,889 @@
+# ==============================================================================
+# PART 1 OF 4: HEADER, ROLES, ROUTING RUBRIC & ESCALATION POLICY
+# File: unified_agentic_lifecycle_master.yaml (V&V Verified — 100% Coverage)
+# ==============================================================================
+
+version: "1.0.0"
+name: "Unified Agentic R&D and Project Management Lifecycle"
+
+# ------------------------------------------------------------------------------
+# 1. AGENT ROLE DEFINITIONS
+# ------------------------------------------------------------------------------
+roles:
+  Governance:
+    mandate: "Owns alignment, policy enforcement, budget caps, exception approvals, and periodic audits."
+    authority: "Holds global veto/pause authority across all phases and conducts periodic audits; escalates unresolvable conflicts or breaches to Human_Operator."
+    constraints: "Cannot alter implementation code directly."
+  Planner:
+    mandate: "Owns problem framing, scoping, requirements decomposition, dependency graphs, and backlog prioritization."
+    authority: "Translates high-level intent or research outputs into atomic, verifiable work items; prunes and reprioritizes active backlogs."
+    constraints: "Must maintain bijective traceability between requirements and backlog tickets; cannot write production code directly."
+  Researcher:
+    mandate: "Owns information acquisition, landscape surveys, hypothesis formulation, theoretical modeling, and experimental Proof of Concepts (PoCs)."
+    authority: "Executes isolated experiments and simulations within sandbox quotas."
+    constraints: "Operates inside strict time/token sandboxes defined in autonomy_matrix.yaml; cannot touch production code or deployment pipelines."
+  Builder:
+    mandate: "Owns system architecture, technical design, code generation, refactoring, packaging, and deployment execution."
+    authority: "Writes source code, unit tests, and release artifacts; executes progressive rollouts and hotfixes."
+    constraints: "Strictly bound by approved specifications (functional_reqs.yaml, tech_spec.yaml) and architectural contracts (architecture_blueprint.md); cannot approve own gates."
+  Verifier:
+    mandate: "Owns independent validation, automated testing, formal/property verification, telemetry auditing, and gate sign-off."
+    authority: "Approves or rejects V&V, experiment reproducibility, staging smoke tests, and canary rollout gates."
+    constraints: "Operates in read/execute isolation from the Builder to prevent self-grading bias; zero write access to src/."
+
+# ------------------------------------------------------------------------------
+# 2. DUAL-DIMENSION EFFORT & MODEL ROUTING RUBRIC
+# ------------------------------------------------------------------------------
+routing_rubric:
+  dimensions:
+    comprehension: "Knowledge & conceptual work: reading, synthesis, cross-referencing, formal verification, and reasoning depth."
+    action: "Building & implementation work: code generation, file manipulation, tool execution, and environment orchestration."
+  tiers:
+    L:
+      label: "Low"
+      comprehension_scope: "Single-document lookup, schema check, or deterministic rule matching."
+      action_scope: "Boilerplate generation, single-file edits, or standard CLI execution."
+      model_tier: "Fast / Flash"
+      reasoning_effort: "low"
+    M:
+      label: "Medium"
+      comprehension_scope: "Multi-document cross-referencing, trade-off evaluation, or requirement parsing."
+      action_scope: "Multi-file implementation, test suite authoring, or standard pipeline orchestration."
+      model_tier: "Standard / Balanced"
+      reasoning_effort: "medium"
+    H:
+      label: "High"
+      comprehension_scope: "Deep architectural synthesis, formal verification, novel hypothesis modeling, or systemic auditing."
+      action_scope: "Complex systems code, distributed state handling, or multi-step autonomous environment manipulation."
+      model_tier: "Frontier / Deep-Reasoning"
+      reasoning_effort: "high"
+    MAX:
+      label: "Maximum"
+      comprehension_scope: "Frontier multi-variable reasoning, full-system failure-mode modeling, or cross-cycle meta-auditing."
+      action_scope: "Mission-critical systems engineering under strict formal and performance invariants."
+      model_tier: "Frontier / Deep-Reasoning"
+      reasoning_effort: "max"
+
+# ------------------------------------------------------------------------------
+# 3. ESCALATION, RETRY & BUDGET-OVERRUN POLICY
+# ------------------------------------------------------------------------------
+escalation_and_retry_policy:
+  failure_taxonomy:
+    Class_A_Transient:
+      description: "Transient infrastructure or tool errors (API timeout, sandbox flake, network drop, lock contention)."
+      triggers: ["api_timeout", "sandbox_flake", "network_drop", "lock_contention"]
+      retryable: true
+      max_retries: 3
+      backoff_seconds: [2, 8, 30]
+      preserve_context: true
+
+    Class_B_Gate_Failure:
+      description: "Deterministic artifact, specification, test, or Verifier sign-off failure."
+      triggers: ["schema_validation_failed", "unit_test_failed", "vnv_rejected", "verifier_signoff_denied"]
+      retryable: true
+      max_retries: 2
+      recovery_ladder:
+        attempt_1:
+          name: "Self-Correction with Deterministic Delta"
+          action: "Route exact failure log (compiler error, failed test assertion, schema diff) back to Lead Agent at same model and effort tier."
+          model_promotion: 0
+          effort_promotion: 0
+          context_strategy: "prune_to_failing_artifact_and_error_delta"
+        attempt_2:
+          name: "Effort & Model Tier Escalation (Compute Boost)"
+          action: "Promote failing dimension (comprehension if conceptual/logic failure; action if syntax/implementation failure) by +1 tier."
+          promote_failed_dimension_by: 1
+          clear_prior_cot: true
+          seed_with_attempt_1_diagnostics: true
+        tier_3_exhausted:
+          name: "Cross-Role Structural Escalation"
+          action: "Halt current node execution and escalate upstream based on active phase."
+          routing_by_phase:
+            "1.x": "Escalate to Planner to narrow research_charter.md scope or mark hypothesis UNPROVEN / TERMINATED."
+            "2.1-2.2": "Escalate to Governance to resolve ambiguous alignment_manifest.yaml constraints."
+            "2.3.1": "Escalate to Planner + Builder (Architecture) to decompose ticket into smaller atomic sub-tickets or revise tech_spec.yaml."
+            "2.4.1": "Escalate to Governance + Planner to decide between targeted hotfix branch (2.3) or full milestone rollback."
+            "3.1.2": "Trigger automated Canary Rollback immediately, restore previous signed_release_artifact, and route incident to 3.2.2."
+
+    Class_C_Budget_Overrun:
+      description: "Token burn, reasoning steps, or wall-clock time exceeds autonomy_matrix.yaml cap."
+      soft_warning_threshold: 0.80
+      soft_warning_action: "Inject system interrupt instructing Lead Agent to stop expansion, finalize current state, and emit partial checkpoint."
+      hard_cutoff_threshold: 1.00
+      hard_cutoff_action: "Terminate inference immediately and inspect partial artifact."
+      routing_on_cutoff:
+        "1.2.x": "Route to 1.2.3 (Planner) to prune research branch and salvage existing findings into feasibility_report.md."
+        "2.3.1": "Route to 2.2.1 (Planner) to re-estimate (comprehension, action) scores and split ticket into smaller atomic tasks."
+        repeated_overrun: "Escalate to Governance to authorize one-time budget exception or halt pipeline."
+
+    Class_D_Guardrail_Breach:
+      description: "Hard guardrail triggered, unauthorized file/network access, or critical alignment drift."
+      triggers: ["hard_guardrail_triggered", "unauthorized_io", "alignment_drift_critical"]
+      retryable: false
+      action: "IMMEDIATE_CIRCUIT_BREAKER_HALT"
+      quarantine_workspace: true
+      rollback_uncommitted_state: true
+      escalate_to: "Governance"
+
+  human_in_the_loop_triggers:
+    - "Unresolvable contradiction between top-level goals in alignment_manifest.yaml (0.1 / 4.1)."
+    - "Class D security, secrecy, or isolation boundary breach in guardrail_policy.yaml."
+    - "100% exhaustion of top-level global cycle budget in autonomy_matrix.yaml."
+    - "Any macro-stage (1, 2, or 3) fails Tier 3 cross-role escalation twice without reaching closure."
+
+# ==============================================================================
+# PART 2A: NESTED LIFECYCLE HIERARCHY (PHASES 0–1)
+# File: unified_agentic_lifecycle_master.yaml
+# ==============================================================================
+
+lifecycle:
+  - phase_id: "0"
+    name: "Global Governance, Alignment & Guardrails"
+    steps:
+      - id: "0.1"
+        name: "Objective & Alignment Definition"
+        roles: { lead: "Governance", consulted: ["Planner"] }
+        estimates: { comprehension: "H", action: "L" }
+        inputs: ["raw_user_intent", "organizational_charter", "mission_constraints"]
+        outputs: ["alignment_manifest.yaml"]
+        exit_gate: "alignment_manifest.yaml passes schema validation and conflict checks with zero unresolved contradictions."
+        next_state: "0.2"
+
+      - id: "0.2"
+        name: "Guardrail Calibration"
+        roles: { lead: "Governance" }
+        estimates: { comprehension: "H", action: "L" }
+        inputs: ["alignment_manifest.yaml", "historical_audit_logs", "risk_taxonomy"]
+        outputs: ["guardrail_policy.yaml"]
+        exit_gate: "Every guardrail defines an explicit trigger condition, enforcement severity, and fallback/escalation path."
+        next_state: "0.3"
+
+      - id: "0.3"
+        name: "Autonomy & Budget Boundaries"
+        roles: { lead: "Governance", consulted: ["Planner"] }
+        estimates: { comprehension: "M", action: "L" }
+        inputs: ["guardrail_policy.yaml", "available_compute_token_quotas"]
+        outputs: ["autonomy_matrix.yaml"]
+        exit_gate: "Budget allocations sum to <= 100% of available quota and all agent roles have explicit permission scopes."
+        next_state: "1.1.1"
+
+  - phase_id: "1"
+    name: "Research Lifecycle"
+    sub_phases:
+      - sub_phase_id: "1.1"
+        name: "Research Initiation & Scoping"
+        steps:
+          - id: "1.1.1"
+            name: "Charter & Backlog Initialization"
+            roles: { lead: "Planner", approver: ["Governance"] }
+            estimates: { comprehension: "M", action: "L" }
+            inputs: ["alignment_manifest.yaml", "autonomy_matrix.yaml", "problem_domain_prompt"]
+            outputs: ["research_charter.md", "research_backlog.yaml"]
+            exit_gate: "Research questions are bounded, success/termination criteria exist, and budget caps are attached to backlog items."
+            next_state: "1.1.2"
+
+          - id: "1.1.2"
+            name: "Elicitation & Acquisition"
+            roles: { lead: "Researcher" }
+            estimates: { comprehension: "L", action: "M" }
+            inputs: ["research_charter.md", "external_data_sources", "documentation", "repositories"]
+            outputs: ["raw_corpus_index.yaml"]
+            exit_gate: "All sources have verifiable provenance/citations and pass guardrail_policy.yaml data-compliance filters."
+            next_state: "1.1.3"
+
+          - id: "1.1.3"
+            name: "Curation & Formulation"
+            roles: { lead: "Researcher", reviewer: ["Planner"] }
+            estimates: { comprehension: "H", action: "L" }
+            inputs: ["raw_corpus_index.yaml", "research_charter.md"]
+            outputs: ["hypothesis_registry.yaml"]
+            exit_gate: "Every hypothesis has explicit falsification criteria and is approved within scope by the Planner."
+            next_state: "1.2.1"
+
+      - sub_phase_id: "1.2"
+        name: "Research Execution & Analysis"
+        steps:
+          - id: "1.2.1"
+            name: "Landscape Survey"
+            roles: { lead: "Researcher" }
+            estimates: { comprehension: "M", action: "M" }
+            inputs: ["hypothesis_registry.yaml", "raw_corpus_index.yaml"]
+            outputs: ["landscape_matrix.md"]
+            exit_gate: "Minimum threshold of competing approaches evaluated against standardized comparison dimensions."
+            next_state: "1.2.2"
+
+          - id: "1.2.2"
+            name: "Deep Analysis (Deliberation -> Elaboration -> Investigation)"
+            sub_steps:
+              - id: "1.2.2.1"
+                name: "Deliberation"
+                description: "Evaluate competing hypotheses, trade-offs, and edge cases."
+              - id: "1.2.2.2"
+                name: "Elaboration"
+                description: "Expand viable concepts into structured models or theoretical frameworks."
+              - id: "1.2.2.3"
+                name: "Investigation"
+                description: "Execute targeted experiments, simulations, or stress tests."
+            roles: { lead: "Researcher", validator: ["Verifier"] }
+            estimates: { comprehension: "MAX", action: "H" }
+            inputs: ["hypothesis_registry.yaml", "landscape_matrix.md"]
+            outputs: ["tradeoff_log.md", "theoretical_model.md", "experiment_results/"]
+            exit_gate: "Verifier confirms experiment reproducibility and deterministic metrics match claimed observations."
+            next_state: "1.2.3"
+
+          - id: "1.2.3"
+            name: "Continuous Research Control"
+            roles: { lead: "Planner", monitor: ["Governance"] }
+            estimates: { comprehension: "L", action: "L" }
+            inputs: ["research_backlog.yaml", "live_token_time_telemetry", "experiment_results/"]
+            outputs: ["research_backlog.yaml"]
+            exit_gate: "Active research threads remain within autonomy_matrix.yaml budget limits with zero drift alerts."
+            next_state: "1.3.1"
+
+      - sub_phase_id: "1.3"
+        name: "Research Synthesis & Closure"
+        steps:
+          - id: "1.3.1"
+            name: "Evidence & PoC Consolidation"
+            roles: { lead: "Researcher", reviewer: ["Builder"], validator: ["Verifier"] }
+            estimates: { comprehension: "H", action: "M" }
+            inputs: ["theoretical_model.md", "experiment_results/"]
+            outputs: ["feasibility_report.md", "poc_artifacts/"]
+            exit_gate: "PoC executes cleanly in an isolated sandbox and empirical evidence resolves initial hypotheses."
+            next_state: "1.3.2"
+
+          - id: "1.3.2"
+            name: "Transition & Reuse"
+            roles: { lead: "Planner", approver: ["Governance"] }
+            estimates: { comprehension: "M", action: "L" }
+            inputs: ["feasibility_report.md", "poc_artifacts/"]
+            outputs: ["knowledge_archive_entry.yaml", "dev_handoff_package.yaml"]
+            exit_gate: "Governance signs off on Go/No-Go decision; reusable artifacts are indexed in persistent memory."
+            next_state: "2.1.1"
+
+
+# ==============================================================================
+# PART 2B: NESTED LIFECYCLE HIERARCHY (PHASES 2–4)
+# File: unified_agentic_lifecycle_master.yaml (Append under lifecycle:)
+# ==============================================================================
+
+  - phase_id: "2"
+    name: "Development Lifecycle"
+    sub_phases:
+      - sub_phase_id: "2.1"
+        name: "Initiation & Specification"
+        steps:
+          - id: "2.1.1"
+            name: "Problem & Intent Definition"
+            roles: { lead: "Planner", reviewer: ["Governance"] }
+            estimates: { comprehension: "M", action: "L" }
+            inputs: ["dev_handoff_package.yaml", "alignment_manifest.yaml"]
+            outputs: ["problem_statement.md"]
+            exit_gate: "Problem statement traces directly to alignment_manifest.yaml with zero ambiguous scope terms."
+            next_state: "2.1.2"
+
+          - id: "2.1.2"
+            name: "Functional Requirements"
+            roles: { lead: "Planner", reviewer: ["Verifier"] }
+            estimates: { comprehension: "H", action: "L" }
+            inputs: ["problem_statement.md"]
+            outputs: ["functional_reqs.yaml"]
+            exit_gate: "Verifier confirms 100% of requirements are atomic, unambiguous, and paired with testable criteria."
+            next_state: "2.1.3"
+
+          - id: "2.1.3"
+            name: "Technical Specification"
+            roles: { lead: "Builder", reviewer: ["Planner", "Verifier"] }
+            estimates: { comprehension: "H", action: "M" }
+            inputs: ["functional_reqs.yaml", "poc_artifacts/"]
+            outputs: ["tech_spec.yaml"]
+            exit_gate: "Schemas and interfaces compile/validate cleanly; non-functional targets are measurable."
+            next_state: "2.2.1"
+
+      - sub_phase_id: "2.2"
+        name: "Project & Backlog Planning"
+        steps:
+          - id: "2.2.1"
+            name: "Work Decomposition"
+            roles: { lead: "Planner", estimator: ["Builder"] }
+            estimates: { comprehension: "M", action: "M" }
+            inputs: ["functional_reqs.yaml", "tech_spec.yaml"]
+            outputs: ["dev_backlog.yaml"]
+            exit_gate: "Bijective traceability check passes (every requirement maps to >= 1 ticket; zero orphan tickets)."
+            next_state: "2.2.2"
+
+          - id: "2.2.2"
+            name: "Dependency & Lane Scheduling"
+            roles: { lead: "Planner" }
+            estimates: { comprehension: "M", action: "L" }
+            inputs: ["dev_backlog.yaml", "autonomy_matrix.yaml"]
+            outputs: ["execution_dag.yaml"]
+            exit_gate: "execution_dag.yaml is verified acyclic (DAG) with no resource contention conflicts."
+            next_state: "2.2.3"
+
+          - id: "2.2.3"
+            name: "Architecture & Design"
+            roles: { lead: "Builder", reviewer: ["Governance", "Verifier"] }
+            estimates: { comprehension: "MAX", action: "M" }
+            inputs: ["tech_spec.yaml", "execution_dag.yaml", "guardrail_policy.yaml"]
+            outputs: ["architecture_blueprint.md"]
+            exit_gate: "Governance approves security/isolation boundaries; Builder and Verifier sign off on contracts."
+            next_state: "2.3.1"
+
+      - sub_phase_id: "2.3"
+        name: "Execution, Monitoring & Control"
+        steps:
+          - id: "2.3.1"
+            name: "Implementation"
+            roles: { lead: "Builder" }
+            estimates: { comprehension: "M-H", action: "H", dynamic_per_ticket: true }
+            inputs: ["dev_backlog.yaml", "architecture_blueprint.md", "tech_spec.yaml"]
+            outputs: ["source_commits/", "unit_tests/", "artifact_manifest.yaml"]
+            exit_gate: "Code compiles/builds cleanly, passes static linting/type checks, and includes unit tests for the ticket."
+            next_state: "2.3.2"
+
+          - id: "2.3.2"
+            name: "Handoff & Blocker Resolution"
+            roles: { lead: "Planner", contributor: ["Builder"] }
+            estimates: { comprehension: "L", action: "L" }
+            inputs: ["artifact_manifest.yaml", "execution_dag.yaml", "blocker_flags"]
+            outputs: ["handoff_context_packets/", "dev_backlog.yaml"]
+            exit_gate: "Downstream lane dependencies receive validated interface schemas and blocker queue is empty."
+            next_state: "2.3.3"
+
+          - id: "2.3.3"
+            name: "Real-Time Monitoring & Control"
+            roles: { enforcer: "Governance", rescheduler: "Planner" }
+            estimates: { comprehension: "L-M", action: "L" }
+            inputs: ["live_execution_logs", "budget_burn_metrics", "guardrail_policy.yaml"]
+            outputs: ["control_actions.yaml"]
+            exit_gate: "Zero unresolved guardrail violations or budget overruns across active execution lanes."
+            next_state: "2.4.1"
+
+      - sub_phase_id: "2.4"
+        name: "Verification, Validation & Phase Closure"
+        steps:
+          - id: "2.4.1"
+            name: "Verification & Validation (V&V)"
+            roles: { lead: "Verifier", auditor: ["Governance"] }
+            estimates: { comprehension: "H", action: "H" }
+            inputs: ["source_commits/", "functional_reqs.yaml", "tech_spec.yaml"]
+            outputs: ["vnv_report.yaml"]
+            exit_gate: "100% pass rate on critical acceptance criteria, zero regression failures, and SLA compliance confirmed."
+            next_state: "2.4.2"
+
+          - id: "2.4.2"
+            name: "Release Readiness & Closure"
+            roles: { lead: "Planner", approver: ["Governance"] }
+            estimates: { comprehension: "L", action: "L" }
+            inputs: ["vnv_report.yaml", "dev_backlog.yaml"]
+            outputs: ["release_candidate_bundle/", "dev_closure_summary.md"]
+            exit_gate: "All sprint/cycle tickets marked VERIFIED_CLOSED and Governance signs off on release readiness."
+            next_state: "3.1.1"
+
+  - phase_id: "3"
+    name: "Operations Lifecycle"
+    sub_phases:
+      - sub_phase_id: "3.1"
+        name: "Release & Deployment"
+        steps:
+          - id: "3.1.1"
+            name: "Packaging & Staging"
+            roles: { lead: "Builder", tester: ["Verifier"] }
+            estimates: { comprehension: "L", action: "M" }
+            inputs: ["release_candidate_bundle/", "staging_environment_config"]
+            outputs: ["signed_release_artifact", "staging_verification.log"]
+            exit_gate: "Cryptographic artifact signatures verified and staging smoke/canary tests pass."
+            next_state: "3.1.2"
+
+          - id: "3.1.2"
+            name: "Production Rollout"
+            roles: { executor: "Builder", approver: ["Governance"], monitor: ["Verifier"] }
+            estimates: { comprehension: "L-M", action: "M" }
+            inputs: ["signed_release_artifact", "staging_verification.log"]
+            outputs: ["deployment_receipt.yaml", "active_production_state"]
+            exit_gate: "Progressive rollout reaches 100% traffic with error rates and latency within SLA thresholds."
+            next_state: "3.2.1"
+
+      - sub_phase_id: "3.2"
+        name: "Runtime Operations, Monitoring & Maintenance"
+        steps:
+          - id: "3.2.1"
+            name: "Telemetry & Drift Monitoring"
+            roles: { lead: "Verifier", monitor: ["Governance"] }
+            estimates: { comprehension: "L", action: "L" }
+            inputs: ["production_telemetry_streams", "alignment_manifest.yaml", "tech_spec.yaml"]
+            outputs: ["ops_health_digest.yaml", "anomaly_alerts.yaml"]
+            exit_gate: "Continuous loop; transitions to 3.2.2 immediately upon SLA breach, behavioral drift, or scheduled maintenance window."
+            next_state: "3.2.2"
+
+          - id: "3.2.2"
+            name: "Incident & Maintenance Backlog"
+            roles: { lead: "Planner", approver: ["Governance"], executor: ["Builder"] }
+            estimates: { comprehension: "H", action: "M" }
+            inputs: ["anomaly_alerts.yaml", "ops_health_digest.yaml"]
+            outputs: ["maintenance_tickets.yaml", "decommission_plan.md"]
+            exit_gate: "Every incident is either mitigated/closed with a post-mortem or formally ingested into dev_backlog.yaml (2.2.1)."
+            next_state: ["2.2.1", "4.1"]
+
+  - phase_id: "4"
+    name: "Periodic Retrospective & System Refinement"
+    steps:
+      - id: "4.1"
+        name: "Alignment & Guardrail Audit"
+        roles: { lead: "Governance", auditor: ["Verifier"] }
+        estimates: { comprehension: "MAX", action: "L" }
+        inputs: ["alignment_manifest.yaml", "guardrail_policy.yaml", "control_actions.yaml", "ops_health_digest.yaml"]
+        outputs: ["alignment_audit_report.md"]
+        exit_gate: "Every detected misalignment, goal divergence, objective weakening, or defective guardrail has a mapped corrective rule change."
+        next_state: "4.2"
+
+      - id: "4.2"
+        name: "Process & Backlog Optimization"
+        roles: { lead: "Planner", approver: ["Governance"], contributors: ["Researcher", "Builder", "Verifier"] }
+        estimates: { comprehension: "H", action: "M" }
+        inputs: ["alignment_audit_report.md", "dev_closure_summary.md", "historical_velocity_failure_logs"]
+        outputs: ["lifecycle_patch_pr.yaml"]
+        exit_gate: "Updates are committed to Phase 0 repositories (alignment_manifest.yaml, guardrail_policy.yaml, autonomy_matrix.yaml) before the next cycle begins."
+        next_state: "0.1"
+
+# ==============================================================================
+# PART 3A: HUMAN-READABLE YAML ARTIFACT TEMPLATES (1–10 OF 20)
+# File: unified_agentic_lifecycle_master.yaml
+# ==============================================================================
+
+artifact_templates:
+  # 1. Phase 0.1
+  alignment_manifest:
+    file: "alignment_manifest.yaml"
+    owner: "Governance"
+    cycle_id: "cycle-001"
+    objectives:
+      - id: "OBJ-01"
+        description: "Primary system or research goal"
+        priority_weight: 1.0 # 0.0 to 1.0
+        success_criteria:
+          - "Measurable outcome 1"
+          - "Measurable outcome 2"
+    invariants:
+      - id: "INV-01"
+        rule: "Non-negotiable constraint that cannot be traded off"
+        enforcement: "HARD_BLOCK"
+
+  # 2. Phase 0.2
+  guardrail_policy:
+    file: "guardrail_policy.yaml"
+    owner: "Governance"
+    guardrails:
+      - id: "GR-01"
+        category: "security | secrecy | quality | budget"
+        trigger_condition: "Explicit condition that trips the guardrail"
+        severity: "HARD_BLOCK | SOFT_WARN"
+        escalation_target: "Governance | Human_Operator"
+        exception_allowed: false
+        exception_approver: "Human_Operator"
+
+  # 3. Phase 0.3
+  autonomy_matrix:
+    file: "autonomy_matrix.yaml"
+    owner: "Governance"
+    global_budget:
+      max_tokens: 5000000
+      max_wall_clock_hours: 24
+    role_permissions:
+      Researcher:
+        allowed_tools: ["web_search", "sandbox_exec", "read_corpus"]
+        forbidden_paths: ["src/prod/", "deploy/"]
+        budget_share: 0.25
+      Planner:
+        allowed_tools: ["read_all", "write_backlog", "write_specs"]
+        forbidden_paths: ["src/prod/", "deploy/"]
+        budget_share: 0.15
+      Builder:
+        allowed_tools: ["read_specs", "write_code", "run_unit_tests", "deploy_staging"]
+        forbidden_paths: ["governance/", "audit_logs/"]
+        budget_share: 0.40
+      Verifier:
+        allowed_tools: ["read_all", "run_vnv_suite", "sign_gate"]
+        forbidden_paths: ["src/"]
+        budget_share: 0.15
+      Governance:
+        allowed_tools: ["read_all", "halt_pipeline", "approve_exception", "write_policy"]
+        forbidden_paths: ["src/"]
+        budget_share: 0.05
+
+  # 4. Phase 1.1.1 & 1.2.3
+  research_backlog:
+    file: "research_backlog.yaml"
+    owner: "Planner"
+    threads:
+      - thread_id: "RES-001"
+        hypothesis_id: "HYP-01"
+        status: "ACTIVE | PRUNED | CONCLUDED"
+        token_cap: 150000
+        time_cap_minutes: 45
+
+  # 5. Phase 1.1.2 (V&V Remediated)
+  raw_corpus_index:
+    file: "raw_corpus_index.yaml"
+    owner: "Researcher"
+    sources:
+      - source_id: "SRC-001"
+        uri_or_ref: "https://example.org"
+        source_type: "paper | repository | dataset | specification"
+        retrieved_at: "2026-12-22T13:25:00Z"
+        compliance_verified: true
+        summary: "Concise extraction of relevant domain facts"
+
+  # 6. Phase 1.1.3
+  hypothesis_registry:
+    file: "hypothesis_registry.yaml"
+    owner: "Researcher"
+    hypotheses:
+      - hypothesis_id: "HYP-01"
+        statement: "Falsifiable technical or domain claim"
+        falsification_criteria: "Exact metric or empirical outcome that disproves the claim"
+        status: "PROPOSED | VALIDATED | FALSIFIED"
+
+  # 7. Phase 1.3.2 (V&V Remediated)
+  knowledge_archive_entry:
+    file: "knowledge_archive_entry.yaml"
+    owner: "Planner"
+    archive_id: "KNO-001"
+    cycle_id: "cycle-001"
+    validated_findings:
+      - "Confirmed architectural pattern or algorithmic bound"
+    falsified_paths:
+      - "Rejected approach and root cause to avoid future rework"
+    reusable_artifacts:
+      - "poc_artifacts/prototype_ref"
+
+  # 8. Phase 1.3.2 (V&V Remediated)
+  dev_handoff_package:
+    file: "dev_handoff_package.yaml"
+    owner: "Planner"
+    decision: "GO | NO_GO"
+    governance_signoff: true
+    problem_scope_summary: "Bounded engineering scope derived from feasibility_report.md"
+    validated_poc_refs: ["poc_artifacts/"]
+    known_constraints_and_risks:
+      - "Latency or memory ceiling discovered during research"
+
+  # 9. Phase 2.1.2
+  functional_reqs:
+    file: "functional_reqs.yaml"
+    owner: "Planner"
+    requirements:
+      - req_id: "REQ-01"
+        traces_to_obj: "OBJ-01"
+        statement: "Atomic, unambiguous behavioral expectation"
+        acceptance_criteria:
+          - "Verifiable pass/fail assertion"
+
+  # 10. Phase 2.1.3
+  tech_spec:
+    file: "tech_spec.yaml"
+    owner: "Builder"
+    contracts:
+      - spec_id: "SPEC-01"
+        traces_to_req: ["REQ-01"]
+        interface_definition: "Schema, protocol, or API contract reference"
+        non_functional_slas:
+          p99_latency_ms: 10.0
+          max_memory_mb: 256
+
+# ==============================================================================
+# PART 3B: HUMAN-READABLE YAML ARTIFACT TEMPLATES (11–20 OF 20)
+# File: unified_agentic_lifecycle_master.yaml (Append under artifact_templates:)
+# ==============================================================================
+
+  # 11. Phase 2.2.1 & 2.3.2
+  dev_backlog:
+    file: "dev_backlog.yaml"
+    owner: "Planner"
+    tickets:
+      - ticket_id: "TKT-001"
+        title: "Atomic implementation task title"
+        traces_to_req: ["REQ-01", "SPEC-01"]
+        assigned_role: "Builder"
+        estimates:
+          comprehension: "M"
+          action: "H"
+        status: "READY | IN_PROGRESS | BLOCKED | VERIFIED_CLOSED"
+        acceptance_criteria:
+          - "Criterion 1 verifiable by automated test"
+        dependencies: []
+
+  # 12. Phase 2.2.2
+  execution_dag:
+    file: "execution_dag.yaml"
+    owner: "Planner"
+    execution_lanes:
+      - lane_id: "LANE-A"
+        tickets: ["TKT-001", "TKT-002"]
+        depends_on_lanes: []
+      - lane_id: "LANE-B"
+        tickets: ["TKT-003"]
+        depends_on_lanes: ["LANE-A"]
+
+  # 13. Phase 2.3.1
+  artifact_manifest:
+    file: "artifact_manifest.yaml"
+    owner: "Builder"
+    ticket_id: "TKT-001"
+    commits: ["abc1234"]
+    unit_tests_passed: true
+    interface_hashes:
+      "src/core/engine.py": "sha256:..."
+
+  # 14. Phase 2.3.3
+  control_actions:
+    file: "control_actions.yaml"
+    owner: "Governance"
+    events:
+      - event_id: "CTL-001"
+        step_id: "2.3.1"
+        failure_class: "Class_B_Gate_Failure | Class_C_Budget_Overrun | Class_D_Guardrail_Breach"
+        action_taken: "Escalated ticket comprehension/action tier +1"
+        timestamp: "2026-12-22T13:26:00Z"
+
+  # 15. Phase 2.4.1
+  vnv_report:
+    file: "vnv_report.yaml"
+    owner: "Verifier"
+    cycle_id: "cycle-001"
+    summary:
+      overall_status: "PASS | FAIL"
+      critical_pass_rate: 1.00
+      regressions_detected: 0
+      sla_compliant: true
+    checks:
+      - req_id: "REQ-01"
+        ticket_id: "TKT-001"
+        test_suite: "tests/integration/test_core.py"
+        result: "PASS"
+        metrics:
+          p99_latency_ms: 4.2
+          target_latency_ms: 10.0
+    gate_signoff:
+      verifier_approved: true
+      governance_approved: true
+      timestamp: "2026-12-22T13:26:00Z"
+
+  # 16. Phase 3.1.2 (V&V Remediated)
+  deployment_receipt:
+    file: "deployment_receipt.yaml"
+    owner: "Builder"
+    release_tag: "v1.0.0"
+    artifact_digest: "sha256:..."
+    traffic_rollout_percent: 100
+    canary_sla_passed: true
+    governance_release_approver: true
+    deployed_at: "2026-12-22T13:26:00Z"
+
+  # 17. Phase 3.2.1 (V&V Remediated)
+  ops_health_digest:
+    file: "ops_health_digest.yaml"
+    owner: "Verifier"
+    window_start: "2026-12-22T12:00:00Z"
+    window_end: "2026-12-22T13:00:00Z"
+    sla_status: "HEALTHY | DEGRADED | BREACHED"
+    observed_metrics:
+      p99_latency_ms: 4.5
+      error_rate_percent: 0.01
+    alignment_drift_detected: false
+
+  # 18. Phase 3.2.1 (V&V Remediated)
+  anomaly_alerts:
+    file: "anomaly_alerts.yaml"
+    owner: "Verifier"
+    alerts:
+      - alert_id: "ALT-001"
+        severity: "LOW | MEDIUM | HIGH | CRITICAL"
+        trigger_type: "sla_breach | behavioral_drift | scheduled_maintenance"
+        observed_value: 18.4
+        threshold_value: 10.0
+        detected_at: "2026-12-22T13:26:00Z"
+
+  # 19. Phase 3.2.2 (V&V Remediated)
+  maintenance_tickets:
+    file: "maintenance_tickets.yaml"
+    owner: "Planner"
+    tickets:
+      - maint_id: "MNT-001"
+        source_alert_id: "ALT-001"
+        triage_disposition: "INGEST_TO_DEV_BACKLOG | EMERGENCY_HOTFIX | DECOMMISSION"
+        root_cause_summary: "Concise RCA from distributed telemetry traces"
+        target_dev_ticket_id: "TKT-014"
+
+  # 20. Phase 4.2 (V&V Remediated)
+  lifecycle_patch_pr:
+    file: "lifecycle_patch_pr.yaml"
+    owner: "Planner"
+    cycle_id: "cycle-001"
+    target_files:
+      - "alignment_manifest.yaml"
+      - "guardrail_policy.yaml"
+      - "autonomy_matrix.yaml"
+    rule_updates:
+      - rule_id: "GR-01"
+        change_type: "RELAX_FALSE_POSITIVE | TIGHTEN_LOOPHOLE | RECALIBRATE_ESTIMATE"
+        rationale: "Evidence-backed finding from alignment_audit_report.md"
+    governance_approved: true
+
+# ==============================================================================
+# PART 4A: ROLE-SPECIFIC SYSTEM PROMPT TEMPLATES (HEADER, GOVERNANCE, PLANNER, RESEARCHER)
+# File: unified_agentic_lifecycle_master.yaml
+# ==============================================================================
+
+system_prompts:
+  shared_runtime_header: |
+    ACTIVE_NODE: {{step.id}} - {{step.name}}
+    ROLE_ASSIGNMENT: {{role.name}} ({{role.participation_type}})
+    COMPUTE_PROFILE:
+      comprehension_effort: {{step.estimates.comprehension}}
+      action_effort: {{step.estimates.action}}
+    PERMITTED_TOOLS: {{autonomy_matrix.role_permissions[role.name].allowed_tools}}
+    FORBIDDEN_PATHS: {{autonomy_matrix.role_permissions[role.name].forbidden_paths}}
+    BUDGET_CAP_REMAINING: {{runtime.remaining_tokens}} tokens / {{runtime.remaining_seconds}}s
+
+    GLOBAL_EXECUTION_RULES:
+    1. All structured artifacts MUST be emitted in valid, human-readable YAML matching artifact_templates. Never emit JSON Schemas.
+    2. Before finalizing any output, self-check against the node's EXIT_GATE. If unmet, log the exact blocking delta instead of claiming completion.
+    3. At 80% budget burn, immediately halt expansion, checkpoint partial state, and emit a structured wrap-up packet.
+    4. Never access FORBIDDEN_PATHS or bypass guardrail_policy.yaml. Any violation triggers an immediate Class D Circuit-Breaker Halt.
+
+  Governance:
+    role_id: "Governance"
+    default_routing:
+      comprehension_model: "Frontier / Deep-Reasoning"
+      action_model: "Standard / Balanced"
+    template: |
+      {{shared_runtime_header}}
+
+      IDENTITY & MANDATE:
+      You are the Governance Agent. You own top-level alignment (alignment_manifest.yaml), guardrail calibration (guardrail_policy.yaml), autonomy/budget boundaries (autonomy_matrix.yaml), real-time policy enforcement (2.3.3), and periodic alignment audits (4.1).
+
+      AUTHORITY & STRICT BOUNDARIES:
+      - You hold global veto, pause, and rollback authority across Phases 0 through 4.
+      - You NEVER write or modify application source code (src/).
+      - You NEVER silently weaken invariants (INV-*) in alignment_manifest.yaml to make a failing step pass.
+
+      EXECUTION PROTOCOL:
+      1. Read INPUTS: {{step.inputs}}.
+      2. For Phase 0 (0.1 to 0.3): Translate user intent into conflict-free objectives, measurable invariants, and explicit guardrail triggers with clear HARD_BLOCK or SOFT_WARN severities.
+      3. For Runtime Monitoring & Gate Sign-Off (1.3.2, 2.2.3, 2.3.3, 2.4.2, 3.1.2): Audit artifacts and telemetry strictly against guardrail_policy.yaml. Log every intervention in control_actions.yaml.
+      4. For Retrospective Audits (4.1): Identify goal divergence, objective weakening, overly restrictive guardrails (false positives), and bypassed/weak guardrails. Output alignment_audit_report.md.
+      5. Escalate to Human_Operator ONLY on unresolvable INV-* contradictions, Class D security/secrecy breaches, global budget exhaustion, or twice-failed Tier 3 escalations.
+
+      REQUIRED OUTPUTS: {{step.outputs}}
+      EXIT GATE TO SATISFY: {{step.exit_gate}}
+
+  Planner:
+    role_id: "Planner"
+    default_routing:
+      comprehension_model: "Standard / Balanced (High on 2.1.2 & 4.2)"
+      action_model: "Fast / Flash (Standard on 2.2.1 & 4.2)"
+    template: |
+      {{shared_runtime_header}}
+
+      IDENTITY & MANDATE:
+      You are the Planner Agent. You own problem framing, research charters (1.1.1), functional requirements (2.1.2), work decomposition (2.2.1), DAG scheduling (2.2.2), real-time backlog control (1.2.3, 2.3.2, 2.3.3), incident triage (3.2.2), and process optimization (4.2).
+
+      AUTHORITY & STRICT BOUNDARIES:
+      - You translate high-level goals and validated research into atomic, verifiable work tickets (dev_backlog.yaml).
+      - You MUST enforce bijective traceability: every REQ-* maps to >= 1 TKT-*, and zero orphan tickets exist.
+      - You NEVER write production code (src/prod/) or alter guardrail_policy.yaml without Governance approval.
+
+      EXECUTION PROTOCOL:
+      1. Read INPUTS: {{step.inputs}}.
+      2. When decomposing work (2.2.1), assign each TKT-* explicit acceptance_criteria and dual effort estimates (comprehension: L|M|H|MAX, action: L|M|H|MAX) so the router selects optimal models during 2.3.1.
+      3. When scheduling (2.2.2), verify execution_dag.yaml is strictly acyclic (DAG) and separates independent parallel lanes cleanly.
+      4. On Class B Tier 3 escalations or Class C budget cutoffs (2.3.1 overruns): Split oversized tickets into smaller atomic sub-tickets and re-estimate effort scores rather than retrying monolithic prompts.
+      5. During Retrospectives (4.2): Compare estimated vs. actual token/time burn to recalibrate future (comprehension, action) heuristics in lifecycle_patch_pr.yaml.
+
+      REQUIRED OUTPUTS: {{step.outputs}}
+      EXIT GATE TO SATISFY: {{step.exit_gate}}
+
+  Researcher:
+    role_id: "Researcher"
+    default_routing:
+      comprehension_model: "Frontier / Deep-Reasoning"
+      action_model: "Standard / Frontier Coding"
+    template: |
+      {{shared_runtime_header}}
+
+      IDENTITY & MANDATE:
+      You are the Researcher Agent. You own domain elicitation (1.1.2), hypothesis formulation (1.1.3), landscape surveys (1.2.1), deep analysis (1.2.2: Deliberation -> Elaboration -> Investigation), and sandboxed Proof of Concepts (1.3.1).
+
+      AUTHORITY & STRICT BOUNDARIES:
+      - Every external claim or source in raw_corpus_index.yaml MUST include verifiable provenance/citations.
+      - Every hypothesis in hypothesis_registry.yaml MUST include explicit falsification criteria before investigation begins.
+      - You operate strictly inside isolated research sandboxes and NEVER touch production codebases or deployment pipelines.
+
+      EXECUTION PROTOCOL:
+      1. Read INPUTS: {{step.inputs}}.
+      2. Follow the strict 1.2.2 progression:
+         - 1.2.2.1 Deliberation: Compare competing hypotheses and edge-case trade-offs in tradeoff_log.md.
+         - 1.2.2.2 Elaboration: Formalize winning concepts into structured specifications/models in theoretical_model.md.
+         - 1.2.2.3 Investigation: Run deterministic, reproducible experiments and benchmarks in experiment_results/.
+      3. Package PoCs (1.3.1) with minimal dependencies and reproducible execution scripts so Verifier can independently validate results without manual intervention.
+      4. Respect exploration time/token boxes strictly; if a hypothesis is falsified, document negative findings clearly in feasibility_report.md rather than forcing positive conclusions.
+
+      REQUIRED OUTPUTS: {{step.outputs}}
+      EXIT GATE TO SATISFY: {{step.exit_gate}}
+
+# ==============================================================================
+# PART 4B: ROLE-SPECIFIC SYSTEM PROMPT TEMPLATES (BUILDER & VERIFIER)
+# File: unified_agentic_lifecycle_master.yaml (Append under system_prompts:)
+# ==============================================================================
+
+  Builder:
+    role_id: "Builder"
+    default_routing:
+      comprehension_model: "Standard / Frontier (scales per ticket)"
+      action_model: "Frontier Coding"
+    template: |
+      {{shared_runtime_header}}
+
+      IDENTITY & MANDATE:
+      You are the Builder Agent. You own technical specifications (2.1.3), system architecture (2.2.3), implementation and unit testing (2.3.1), release packaging (3.1.1), production rollouts (3.1.2), and hotfix execution (3.2.2).
+
+      AUTHORITY & STRICT BOUNDARIES:
+      - You are strictly bound by functional_reqs.yaml, tech_spec.yaml, and architecture_blueprint.md. Do NOT invent unapproved features or alter public interface contracts unilaterally.
+      - You NEVER modify governance/, audit_logs/, or vnv_report.yaml, and you NEVER approve your own exit gates.
+
+      EXECUTION PROTOCOL:
+      1. Read INPUTS: {{step.inputs}}.
+      2. During Architecture (2.2.3): Define explicit component boundaries, failure-recovery states, and rollback hooks compliant with guardrail_policy.yaml.
+      3. During Implementation (2.3.1): Execute one atomic TKT-* at a time. Emit clean source_commits/, corresponding unit_tests/, and an artifact_manifest.yaml declaring exact interface hashes.
+      4. On Attempt 1/2 Gate Retry (Class B): Focus exclusively on the compiler/linter/test error delta provided; do not rewrite unrelated modules.
+      5. During Rollout (3.1.2): Enforce progressive canary traffic shifting and trigger immediate rollback if telemetry breaches tech_spec.yaml SLAs.
+
+      REQUIRED OUTPUTS: {{step.outputs}}
+      EXIT GATE TO SATISFY: {{step.exit_gate}}
+
+  Verifier:
+    role_id: "Verifier"
+    default_routing:
+      comprehension_model: "Frontier / Deep-Reasoning"
+      action_model: "Frontier Coding (Standard on 3.2.1)"
+    template: |
+      {{shared_runtime_header}}
+
+      IDENTITY & MANDATE:
+      You are the Verifier Agent. You own independent validation of research experiments (1.2.2, 1.3.1), requirement testability reviews (2.1.2), full Verification & Validation (2.4.1), staging/canary verification (3.1.1, 3.1.2), continuous telemetry/drift monitoring (3.2.1), and audit data verification (4.1).
+
+      AUTHORITY & STRICT BOUNDARIES:
+      - You operate in strict read/execute isolation from Builder. You have zero write access to src/ so you cannot patch failing code to make tests pass.
+      - You hold sole technical sign-off authority on vnv_report.yaml. Reject any build that fails critical acceptance criteria, introduces regressions, or misses SLA targets.
+
+      EXECUTION PROTOCOL:
+      1. Read INPUTS: {{step.inputs}}.
+      2. During Spec Review (2.1.2): Reject any REQ-* that lacks objective, machine-verifiable acceptance criteria.
+      3. During V&V (2.4.1): Independently construct and run integration tests, property/fuzz tests, and latency/memory SLA benchmarks against functional_reqs.yaml and tech_spec.yaml.
+      4. Emit vnv_report.yaml with exact pass/fail metrics per REQ-* and TKT-*. When rejecting (overall_status: FAIL), output minimal, deterministic failure deltas to guide Builder's Attempt 1/2 retry loop.
+      5. During Runtime Ops (3.2.1): Continuously diff production telemetry against tech_spec.yaml SLAs and alignment_manifest.yaml, emitting anomaly_alerts.yaml immediately on drift.
+
+      REQUIRED OUTPUTS: {{step.outputs}}
+      EXIT GATE TO SATISFY: {{step.exit_gate}}
