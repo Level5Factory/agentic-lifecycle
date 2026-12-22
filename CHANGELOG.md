@@ -11,8 +11,9 @@ Review and QA for every change, from a proposal by the maintainer. It is a major
 - **Tests must prove themselves (2.3.1).** At least one fails without the change, and they catch mutations of it. The first alone is weak for new code, where a missing import is enough to fail.
 - **`qa_policy.yaml`** is a new Phase 0 file, signed off with the others. It holds the checks, limits, protected paths and approvers. The size cap leaves out tests, so that it does not discourage them, and tests have their own.
 - **Class E, a broken main branch,** is new. Merges happen one at a time, so the bad commit is always the newest, and restoring the state before it is exact. The failure is confirmed three times on both commits first, so that a flaky test or an older fault rarely takes out good work.
-- **A commit on main that did not go through the gate** is judged late by the same checks. If it passes, for example after a good merge by hand, nothing happens to it. If not, a person has time to sign for it before it is taken out. Commits from before the gate started are left alone.
+- **A commit on main that did not go through the gate** is judged late by the same checks. If it passes, for example after a good merge by hand, nothing happens to it. If only a person's approval is missing, it waits for that person. If a check fails, the person has time to sign for it before it is taken out. Commits from before the gate started are left alone.
 - **Every change to main takes this route**, whatever step it comes from. Records of work, such as plans and logs, skip the review, because the gate of the step that wrote them has decided on them.
+- **A release holds only verified work.** Changes now reach main before 2.4.1, so 2.4.1 refuses a commit with unverified work of another release, and a release that is not alone on main gets a branch of its own.
 - A merge receipt, not `gate_log.yaml`, records a pass at 2.3.1 to 2.3.3. A log entry about a merge would need a merge of its own.
 - Core rules CR-09, CR-10 and CR-11 are new. `adoption.without_a_merge_bot` says how to follow them before the merge bot exists.
 - Clearer than in 2.0.0: which alerts wait for a rollout, when another release may start, and that approved changes to the lifecycle go under `tailoring` while `UPSTREAM` ones are only reported. A failed `STANDARD` criterion now becomes a `DEFERRED` ticket for the next cycle.
@@ -57,9 +58,9 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - A hotfix had no critical criterion, so its fix was not checked at 2.4.1. All criteria of a ticket without a requirement now have to pass.
 - A hotfix or small change is a release of its own, so it does not wait for the rest of the backlog.
 - A project with a running service can take on new scope, a small change or a retirement at any time. The other releases of a cycle are built after the first.
-- Nothing tied a release to what is in production, so one that was verified earlier could remove a later hotfix. Only one rollout runs at a time now, it must contain what is in production, and a faulty release is fixed or reverted before the next one starts.
-- A later cycle could replace the specification of a running service. The requirements, the specification and the blueprint now describe the whole product, and a service is measured against its own version.
-- An unresolved event about one release no longer holds up another at 2.3.3, so a hotfix can pass.
+- Nothing tied a release to what is in production, so one that was verified earlier could remove a later hotfix. Only one rollout runs at a time now, and a release must contain every change in production. It must not contain a change that caused a rollback, unless it also fixes or reverts it. If the commit has to change for this, 3.1.2 goes back to 2.3.1.
+- A later cycle could replace the specification of a running service. The requirements, the specification and the blueprint now describe the whole product, and a service or a release is measured against the version in its own commit. Closed tickets stay in the backlog, but at 2.2.1 one counts only for a requirement that it delivered as it now stands.
+- An unresolved event about one release no longer holds up another at 2.3.3, so a hotfix can pass, unless it is a Class D breach. A hotfix starts from the commit in production, so that it ships nothing else, or from the release that was rolled back if it repairs that one, together with what has reached production since.
 - A path that opens without a gate is written to `gate_log.yaml` as `STARTED`, so that a later session finds it.
 - A cycle with no research question goes straight to development, in every profile that has it.
 

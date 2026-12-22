@@ -89,3 +89,36 @@ entries:
     reason: "One of the 6 findings of round 7 was fixed only in part"
     evidence: ["verification/reviews/pr-1.yaml#round-8"]
     decided_at: "2026-12-22T10:29:55Z"
+  - gate_id: "GATE-009"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "0ad21929c5a58a2dde0f12f959df37cb68ace4e7"
+    attempt: 9
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "The changelog described a rule that round 8 had replaced"
+    evidence: ["verification/reviews/pr-1.yaml#round-9"]
+    decided_at: "2026-12-22T10:42:00Z"
+  - gate_id: "GATE-010"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "852f39a7fd9329469243e1c4f32e469b444aa8a4"
+    attempt: 10
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "One fix of round 9 made the gate of 2.2.1 impossible to pass, and the security check failed on scripts/validate_lifecycle.py"
+    evidence: ["verification/reviews/pr-1.yaml#round-10"]
+    decided_at: "2026-12-22T10:53:43Z"
+  - gate_id: "GATE-011"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "4005b0be1a7f6ba53fcbe50afcca7a78da6f1f38"
+    attempt: 11
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "One fix of round 10 left no way to correct a wrong specification while repairing a rolled-back release"
+    evidence: ["verification/reviews/pr-1.yaml#round-11"]
+    decided_at: "2026-12-22T10:58:33Z"
