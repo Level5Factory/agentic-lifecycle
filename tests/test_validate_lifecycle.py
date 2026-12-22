@@ -164,6 +164,19 @@ def test_lifecycle_fault_is_named(doc, expected):
     assert any(expected in problem for problem in problems), problems
 
 
+@pytest.mark.parametrize("behind, barrier", [("2.3.3", "2.3.2"), ("2.4.1", "2.3.3"), ("2.4.2", "2.4.1")])
+def test_a_way_around_a_gate_in_one_profile_only(doc, behind, barrier):
+    """What stands behind the first gate_passed of 0.3 is taken only in profiles without Phase 1."""
+    step(doc, "0.3")["transitions"].insert(-1, {"when": "the change is urgent", "to": behind})
+    assert any(f"{behind} can be reached without passing {barrier} " in problem for problem in v.check_lifecycle(doc))
+
+
+def test_a_way_around_a_gate_shows_without_any_profile(doc):
+    doc["adoption"]["profiles"] = {}
+    step(doc, "2.1.1")["transitions"].insert(0, {"when": "the change is urgent", "to": "2.4.2"})
+    assert any("2.4.2 can be reached without passing 2.4.1 " in problem for problem in v.check_lifecycle(doc))
+
+
 def test_a_step_may_have_only_unconditional_exits(doc):
     for transition in step(doc, "3.2.1")["transitions"]:
         transition["gate"] = "any"
