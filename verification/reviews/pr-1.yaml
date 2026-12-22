@@ -131,3 +131,10 @@ round-14: # the automatic review, of the whole change
     AR-05: "2.4.1 asked for every CRITICAL criterion of the product, so the first of two releases could not pass (J-04, ADVISORY in round 12). FIXED: the requirements that the release delivers count, and what earlier releases delivered must not regress."
     AR-06: "The pull request changed the workflow that reviews it without an approval on record, and said that it merges after a review although README.md left that to a person. FIXED: the line is gone, and README.md now says what the maintainer decided on 2026-12-22: a change merges after its review, except for CI workflows, lockfiles and AGENTS.md."
   advisory: "AR-07, a wildcard as a directory name in layout_overrides: fixed, with a test. AR-08, audit_logs/ and verification/ are missing in the by-hand list: open, because it changes a CI workflow. AR-09, links to a private thread in the description: they lead nowhere without access, and stay."
+round-15: # an isolated session, of what changed since round 12, with the findings of round 14, and of the whole
+  reviewed_commit: "a07e4d37f647a85a6fbdfe2be27d96f0a5810f38"
+  verdict: "NO_BLOCKING_FINDING"
+  blocking: {}
+  report: "https://github.com/Level5Factory/agentic-lifecycle/pull/1#issuecomment-7953632167"
+  advisory: "V15-05 to V15-07, about README.md, are fixed in 3.0.0, except that the merge workflow still lists files for a person. V15-01 to V15-04 and V15-08 to V15-11 are open, for a later change."
+merged: "8dce9fb3a881fd1ddbcadd695b5974ba02521216"

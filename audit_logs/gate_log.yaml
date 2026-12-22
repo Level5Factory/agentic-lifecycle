@@ -157,3 +157,14 @@ entries:
     reason: "3 BLOCKING findings in the automatic review: a specification that can be loosened unnoticed, a first release that cannot pass 2.4.1, and an unapproved change to a workflow. On 2026-12-22 the maintainer decided that changes merge after their review, so from here on a person decides only on CI workflows, lockfiles and AGENTS.md"
     evidence: ["verification/reviews/pr-1.yaml#round-14", "https://github.com/Level5Factory/agentic-lifecycle/pull/1"]
     decided_at: "2026-12-22T13:46:00Z"
+  - gate_id: "GATE-015"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "a07e4d37f647a85a6fbdfe2be27d96f0a5810f38"
+    attempt: 15
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 8dce9fb under the maintainer's decision that changes merge after their review. The session that wrote the change also merged it, which 3.0.0 no longer allows"
+    evidence: ["verification/reviews/pr-1.yaml#round-15", "https://github.com/Level5Factory/agentic-lifecycle/pull/1#issuecomment-7953632167"]
+    decided_at: "2026-12-22T13:57:45Z"

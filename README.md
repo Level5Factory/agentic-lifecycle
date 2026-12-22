@@ -98,7 +98,7 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
 4. Has the change reviewed in a separate session that sees only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
-5. Merges it once that review and every check have passed for exactly the commit that is merged. No agent merges on its own judgment. A change to a CI workflow, a lockfile or `AGENTS.md` also waits for the maintainer.
+5. Has a session that neither wrote nor reviewed the change merge exactly the commit for which that review and every check have passed. This is the maintainer's decision of 2026-12-22, and stands in for the signature that `CR-02` asks for. A change to a CI workflow, a lockfile or `AGENTS.md`, one over the size cap, and one that removes tests still wait for the maintainer.
 
 | Version part | Raised when |
 | --- | --- |
