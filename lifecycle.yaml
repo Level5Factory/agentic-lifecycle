@@ -1350,12 +1350,12 @@ folder_templates:
 # ==============================================================================
 contexts:
   stage: { line: "ACTIVE_NODE", values: "The id of a step, such as 2.3.1. What is stored can also name a phase or a sub-phase, such as 2.3." }
-  role: { line: "ROLE_ASSIGNMENT", values: "A role in roles, or Independent_Review for the session that reviews at 2.3.2. That session is given nothing that was stored." }
+  role: { line: "ROLE_ASSIGNMENT", values: "A role in roles, or Independent_Review for the session that reviews at 2.3.2. That session is given nothing of what was learned." }
   task: { line: "TASK", values: "The ticket_id if the work is for one ticket, otherwise empty." }
-  situation: { line: "SITUATION", values: "Empty, or what went wrong with this work: a class in failure_taxonomy, such as Class_A_Transient, until the work has passed the gate again. If the class has a recovery_ladder, its rung is the last part, as in Class_B_Gate_Failure.attempt_1. If several apply, it is the latest." }
+  situation: { line: "SITUATION", values: "Empty, or what went wrong with this work: a class in failure_taxonomy, such as Class_A_Transient, until the gate that failed has passed or the event in control_actions.yaml is resolved. If the class has a recovery_ladder, its rung is the last part, as in Class_B_Gate_Failure.attempt_1. If several apply, it is the latest, but Class A and a budget warning do not replace another class." }
   below: "A value covers what is below it: 2.3 covers 2.3.1, and Class_B_Gate_Failure covers Class_B_Gate_Failure.attempt_1. What was learned from a failure is kept under the class alone, so that the next attempt finds it."
   giving_them: "When one of them changes, the runtime puts all four lines at the top of the next message. A value has at most 100 characters and ends at the first space, and an empty line ends the value from before. Nothing below those lines, and no text from outside, sets a context."
-  prompt_lines: "A tool leaves out a line under EXECUTION PROTOCOL only if the brackets before its colon name other steps. Every other line stays, and indented lines go with the one above them. What holds for a role at every step is under AUTHORITY & STRICT BOUNDARIES."
+  prompt_lines: "A tool leaves out a line under EXECUTION PROTOCOL only if the brackets before its colon name nothing but other steps. Every other line stays, and indented lines go with the one above them. What holds for a role at every step is under AUTHORITY & STRICT BOUNDARIES."
   changes: "A value of stage, role or situation keeps its meaning and is never used again for something else. Renaming or removing one of them, or a name, needs a new major version, and CHANGELOG.md names the old one and the new one. New ones can come at any time. A tool that does not know one says so, and leaves nothing out because of it."
 
 # ==============================================================================
