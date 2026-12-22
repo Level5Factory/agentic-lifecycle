@@ -20,17 +20,18 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
 ## Follow it in your project
 
-1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise. A version that ends in `-dev` is unfinished and still changes: take the one before it.
+1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise. A version that ends in `-dev` is unfinished and still changes: take the one before it, and follow its README.
 
    ```sh
    mkdir -p governance && cd governance
    REF=<a commit on main, or a version tag>
    BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
    curl -fsSLO "$BASE/lifecycle.yaml"
-   [ -e lifecycle-adoption.yaml ] || curl -fsSLO "$BASE/templates/lifecycle-adoption.yaml"
+   for f in lifecycle-adoption.yaml models.toml agent.md; do [ -e "$f" ] || curl -fsSLO "$BASE/templates/$f"; done
+   curl -fsSLO https://raw.githubusercontent.com/Level5Factory/common-agent-infrastructure-operations/111bb05b59d04dca31cad6526502ed8442172b4c/tools/models.py
    ```
 
-2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, the real model behind each model tier, and the command that decides each automated gate.
+2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, the real model and effort behind each level ([values to start with, and how agents get their model](#which-model-does-what)), and the command that decides each automated gate.
 
    | Profile | Use it for | Phases |
    | --- | --- | --- |
@@ -66,6 +67,13 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    where files go, and `escalation_and_retry_policy` says what to do when a gate fails.
    If you review at 2.3.2, read only what you were given. Without a merge bot, see `adoption.without_a_merge_bot`.
    Keep to the role you were given, and never decide the gate of a step you lead.
+   Before you start an agent or a session for a step, also for your own next step, ask which model and effort it gets:
+   `python3 governance/models.py STEP TICKET --role ROLE --settings governance/models.toml`. In place of TICKET, name
+   every ticket that the step works on, with spaces between them, and for an issue without a ticket its two levels,
+   such as H,M. If its own work failed before, add `--after` and the situation, such as Class_B_Gate_Failure.attempt_2,
+   and `--failed` with the part that was wrong, comprehension or action. If it decides what follows a failure, or merges
+   without a merge bot, add `--decides`. The rules are in `routing_rubric.model_selection`. Never change the model of a
+   conversation that is under way. An issue that you open shows its two levels.
    ```
 
 5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`).
@@ -91,6 +99,35 @@ A free agent finishes what is furthest along and takes the next piece, without a
 The Planner closes an issue at once when it is done, a duplicate, obsolete or not wanted, and says why. At every retrospective they go through the issues that have no ticket and wait for nothing, as far as the budget goes. A fault that is still there is never closed to make the list shorter. Only you can decide against such a fault, or against something that you or a member of the project asked for. You are asked as one list in each retrospective, and only about those that the Planner would close, that nobody can repeat, or whose ticket you cancelled. Of anything that may be a security problem or a leak you hear at once and in private.
 
 The rule is `backlog_policy`. [`specs/issue-list.md`](specs/issue-list.md) describes a tool that finds the issues to look at. It does not exist yet.
+
+### Which model does what
+
+Every step, issue and ticket has two levels, `comprehension` for working out what to do and `action` for doing it, and each is `L`, `M`, `H` or `MAX`. So a strong model can think through a hard idea, and a small one can implement it if that part is simple. Whoever decides a gate gets at least `H`. The rules are in `routing_rubric.model_selection`.
+
+A level says how hard the work is, not which model does it. Your adoption record says that, so it fits a vendor with one line of models as well as one with six, or a mix of several. Values to start with:
+
+| Level | Four models | Three models | Two models | One model | Claude, for example, in December 2026 |
+| --- | --- | --- | --- | --- | --- |
+| `L` | smallest | smallest | small | lowest effort | `haiku`, effort `low` |
+| `M` | second | middle | small, more effort | low effort | `opus`, effort `medium` |
+| `H` | third | largest | large | high effort | `opus`, effort `high` |
+| `MAX` | largest | largest, more effort | large, more effort | highest effort that still helps | `opus`, effort `xhigh` |
+
+If two levels would get the same, leave out the lower one. If you want more than four, add your own. More models do not always cost less, though. Claude has four lines of them, and the example uses two. In [Anthropic's own measurements](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence) of the versions before, `opus` at `medium` solved about 5 in 100 more coding tasks than `sonnet` at `high`, for about twice the cost. So `sonnet` at `high` is the first thing to try for `M`. At `low`, `opus` found far fewer of the faults hidden in a code base than at `medium`.
+
+Nobody has shown yet what this saves in a real project, so measure it: `run_with` in the backlog records what did the work, and the retrospective compares what an accepted ticket cost.
+
+**Issues** show their two levels where your platform has room for them. On GitHub, for example, these are labels: `for l in L M H MAX; do gh label create "comprehension: $l"; gh label create "action: $l"; done`
+
+**Agents** get their model when they are started, and [`models.py`](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/111bb05b59d04dca31cad6526502ed8442172b4c/docs/models.md) says which one, from these rules and your record. It asks no model itself, and needs Python 3.11 or later and PyYAML. Put your vendor's name into `governance/models.toml`, and try it from the root of your project:
+
+```sh
+python3 governance/models.py 2.3.1 H,M --role Builder --settings governance/models.toml
+```
+
+It cannot apply what you write under `tailoring`. So if that changes the levels of a step, its roles or who decides its gate, write that into `governance/models.toml` too, and say so in the entry, because the answers for that step show it as `not taken into account`.
+
+If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
 
 ### Before anything becomes public
 

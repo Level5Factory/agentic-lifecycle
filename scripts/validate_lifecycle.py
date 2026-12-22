@@ -26,7 +26,7 @@ REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
 CLOSE_REASONS = {"done", "duplicate", "obsolete", "not_wanted"}
-BACKLOG_RULES = {"new_work", "next_piece", "claim", "keep_going", "urgent", "scope", "triage", "closing", "keep_open", "tickets", "reopen", "measure"}
+BACKLOG_RULES = {"new_work", "next_piece", "claim", "keep_going", "urgent", "scope", "triage", "levels", "closing", "keep_open", "tickets", "reopen", "measure"}
 TRIAGE_STEPS = {"1.1.1", "2.1.1", "4.2"}
 LEAK_RULES = {"covers", "passed", "private", "programs", "already_out"}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
@@ -143,6 +143,15 @@ def check_steps(doc, steps):
 
         if "runs_from" in step and step["runs_from"] not in steps:
             yield f"{step_id}: runs_from names unknown step {step['runs_from']}"
+
+    rules = doc["routing_rubric"]["model_selection"]
+    if rules["deciders_at_least"] not in tiers:
+        yield f"deciders_at_least names the level {rules['deciders_at_least']}, which is not a tier"
+    raised = rules["raised_by_task"]
+    if set(raised) != {"by_comprehension", "by_either_level"} or not all(raised.values()):
+        yield "raised_by_task needs steps under by_comprehension and by_either_level, and nothing else"
+    for step_id in sorted({step_id for named in raised.values() for step_id in named} - set(steps)):
+        yield f"raised_by_task names unknown step {step_id}"
 
 
 def next_steps(step, inside, end):
@@ -374,7 +383,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "contexts", "system_prompts"):
+    for section in ("roles", "routing_rubric", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "contexts", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -481,9 +490,24 @@ def check_adoption(doc, record):
     if text_in(record.get("project"), "human_operator").lower() in {role.lower() for role in doc["roles"]}:
         yield "project.human_operator must name a person, not a role"
 
-    for tier in sorted({t["model_tier"] for t in doc["routing_rubric"]["tiers"].values()}):
-        if not text_in(record.get("model_map"), tier):
-            yield f"model_map has no model for '{tier}'"
+    levels, models = list(doc["routing_rubric"]["tiers"]), record.get("model_map")
+    models = models if isinstance(models, dict) else {}
+    if levels[-1] not in models:
+        yield f"model_map needs a model for level {levels[-1]}"
+    for level, chosen in models.items():
+        effort = chosen.get("effort", "none") if isinstance(chosen, dict) else None
+        if type(effort) not in (str, int, float) or not str(effort).strip() or not text_in(chosen, "model"):
+            yield f"model_map has no model for level {level}, or an effort that is not a word or a number"
+            continue
+        if "vendor" in chosen and not text_in(chosen, "vendor"):
+            yield f"model_map has a vendor without a name in level {level}"
+        for key in sorted(set(chosen) - {"model", "effort", "vendor", "above", "use_for"}):
+            yield f"model_map has an unknown key {key} in level {level}"
+        if level not in levels and (text_in(chosen, "above") not in levels[:-1] or not text_in(chosen, "use_for")):
+            yield f"model_map has '{level}', which is not one of {', '.join(levels)}, without use_for or the one below {levels[-1]} that it is above"
+    places = [text_in(models[level], "above") for level in models if level not in levels and isinstance(models[level], dict)]
+    if len(set(places)) < len(places):
+        yield "model_map has two levels of its own above the same one"
 
     profile = doc["adoption"]["profiles"].get(str(record.get("profile")))
     if profile is None:
@@ -498,8 +522,8 @@ def check_adoption(doc, record):
 
     for number, change in enumerate(record.get("tailoring") or [], start=1):
         for key in ("target", "change", "reason"):
-            if not change.get(key):
-                yield f"tailoring entry {number} has no {key}"
+            if not text_in(change, key):
+                yield f"tailoring entry {number} has no {key}, or one that is not text"
         named = re.findall(r"cr-\d+", str(change.get("target")).lower())
         if named or "core_rules" in str(change.get("target")):
             yield f"tailoring entry {number} changes a core rule, which every project keeps"
