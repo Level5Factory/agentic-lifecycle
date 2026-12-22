@@ -227,10 +227,16 @@ def test_the_reviewer_is_given_the_standard(doc, name):
     assert f"system_prompts.Independent_Review is not given review_standard.{name}" in v.check_lifecycle(doc)
 
 
-@pytest.mark.parametrize("step_id", ["2.3.2", "2.3.4", "4.1", "4.2"])
-def test_the_gates_ask_for_the_review_standard(doc, step_id):
-    step(doc, step_id)["exit_gate"] = "It is done. The open issues were dealt with as backlog_policy.triage says."
-    assert f"{step_id}: the gate does not refer to review_standard" in v.check_lifecycle(doc)
+@pytest.mark.parametrize("step_id, rule", [("2.3.2", "every area of review_standard"), ("2.3.4", "follow_up"), ("4.1", "evaluation"), ("4.2", "changes")])
+def test_the_gates_ask_for_the_review_standard(doc, step_id, rule):
+    step(doc, step_id)["exit_gate"] = step(doc, step_id)["exit_gate"].replace(rule, "something")
+    assert any(f"{step_id}: the gate does not ask for" in problem and rule in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("policy", ["guardrail_policy.yaml", "qa_policy.yaml"])
+def test_the_reviewer_is_given_the_policies(doc, policy):
+    step(doc, "2.3.2")["inputs"].remove(policy)
+    assert "2.3.2: the reviewer is not given guardrail_policy.yaml and qa_policy.yaml" in v.check_lifecycle(doc)
 
 
 @pytest.mark.parametrize("name", LIFECYCLE["contexts"])

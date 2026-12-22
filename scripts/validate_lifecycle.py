@@ -40,7 +40,7 @@ BARRIERS = [
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
 REVIEW_RULES = {"conduct", "areas", "severity", "reviewer", "follow_up", "evaluation", "changes"}
-REVIEW_STEPS = {"2.3.2", "2.3.4", "4.1", "4.2"}
+REVIEW_GATES = {"2.3.2": "every area of review_standard", "2.3.4": "review_standard.follow_up", "4.1": "review_standard.evaluation", "4.2": "review_standard.changes"}
 REVIEW_AREAS = {"correctness", "corner_cases", "tests", "quality", "performance", "security", "secrecy", "governance", "improvements"}
 CONTEXTS = ("stage", "role", "task", "situation")
 CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
@@ -415,8 +415,11 @@ def check_review_standard(doc, steps):
     finding = doc["artifact_templates"]["review_report"]["findings"][0]
     if set(finding["severity"].split(" | ")) != set(standard.get("severity") or {}):
         yield "review_report and review_standard.severity name different severities"
-    for step_id in sorted(s for s in REVIEW_STEPS if "review_standard" not in steps.get(s, {}).get("exit_gate", "")):
-        yield f"{step_id}: the gate does not refer to review_standard"
+    for step_id, rule in REVIEW_GATES.items():
+        if rule not in steps.get(step_id, {}).get("exit_gate", ""):
+            yield f"{step_id}: the gate does not ask for {rule}"
+    if not {"guardrail_policy.yaml", "qa_policy.yaml"} <= set(steps["2.3.2"]["inputs"]):
+        yield "2.3.2: the reviewer is not given guardrail_policy.yaml and qa_policy.yaml"
     prompt = doc["system_prompts"].get("Independent_Review", {}).get("template", "")
     for name in ("conduct", "areas", "severity"):
         if f"{{{{review_standard.{name}}}}}" not in prompt:
