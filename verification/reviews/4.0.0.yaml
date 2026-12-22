@@ -16,6 +16,7 @@ pr-8-backlog:
   round-3: { commit: "draft", verdict: "BLOCK", blocking: "ZA-01 to ZA-04: four ways in which a fault that is still there was closed, or never looked at again" }
   round-4: { commit: "draft", verdict: "BLOCK", blocking: "ZB-01: a fault that waited for its reporter was not looked at when somebody else showed how to repeat it" }
   round-5: { commit: "draft", verdict: "BLOCK", blocking: "ZC-01: a path with nothing to build could not leave 2.1.1. Corrected in fcee431, checked by the validator and its tests" }
+  round-6: { commit: "529825c", verdict: "PASS", blocking: "None. It looked at how the rule fits with the one against leaks. Of its smaller points ZD-01 to ZD-10, all but the last were settled afterwards, ZD-02 and ZD-09 in part" }
 pr-9-names:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "C-01 to C-06: lines of a role's protocol that applied in more places or in fewer than they said, a reviewer without permissions, and one situation where two can apply" }
   round-2: { commit: "aa1abeb", verdict: "PASS", blocking: "None. Its smaller points were settled in 502aad4" }
@@ -31,5 +32,5 @@ pr-13-smaller-points:
 guide:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-04: rules missing at steps that need them, two texts in no part, what a project changed did not reach the agent, and a command in README.md that failed" }
   round-2: { commit: "draft", verdict: "BLOCK", blocking: "R-01: an agent was no longer told to look for a pause before it starts. Corrected with literal expectations in the tests" }
-open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, and A4 and I2 of round 6 of pull request 7. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
+open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, A4 and I2 of round 6 of pull request 7, and ZD-10 to ZD-12. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
 lesson: "A session that is asked for the complete list finds several faults at once, and a second one that looks only at the corrections finds most of the rest. Where serious faults went on, a simpler rule settled them, and another patch did not."
