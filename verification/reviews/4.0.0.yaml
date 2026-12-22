@@ -8,6 +8,7 @@ pr-7-leaks:
   round-4: { commit: "2f67f48", verdict: "PASS", blocking: "None. It looked only at the exception for what workflows post, which the maintainer asked for. Its smaller points were settled afterwards" }
   round-5: { commit: "66d1bad", verdict: "BLOCK", blocking: "Three findings of the review on GitHub: the reviewer's prompt held up changes in private projects too, it did not say whom to tell where a leak is, and the change showed no records. Corrected in 4864a2a, with its three smaller points" }
   round-6: { commit: "4864a2a", verdict: "PASS", blocking: "None. It looked at the corrections. Of its eleven smaller points, A1 to A3, A5, A7, A9 and I1 were settled afterwards, and A6 for the places that matter most. A8 goes into the next version of specs/merge-gate.md" }
+  round-7: { commit: "49f064e", verdict: "BLOCK", blocking: "One finding of the review on GitHub, in a correction after round 6: a finding about a leak was a new kind that starting_work did not know. It is now an ordinary DISPUTED finding" }
 pr-8-backlog:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-06: a hotfix waited for every open issue, outsiders could keep a gate shut, no role was allowed to work on issues, most issues had no way to a ticket, the version number, and agents carried out steps that a stranger wrote" }
   round-2: { commit: "1c5be2d", verdict: "BLOCK", blocking: "Z-01: cancelling one ticket closed the issue and with it the other tickets" }

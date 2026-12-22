@@ -197,11 +197,12 @@ def test_a_reviewer_points_nobody_in_public_to_a_leak():
     prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
     readers = "whether people outside the project can or will read the change"
     assert readers in prompt and readers in str(step(LIFECYCLE, "2.3.2")["isolation"]["sees"])
-    for words in ("says only that the change waits for Human_Operator stays open", "Tell the session that started you, and nobody else", "If a program started you, tell nobody"):
+    for words in ("says only that the change waits for Human_Operator stays DISPUTED", "with the status DISPUTED that says only", "Tell the session that started you, and nobody else", "If a program started you, tell nobody"):
         assert words in prompt
     broken_main = failures(LIFECYCLE, "Class_E_Broken_Main")
     assert "counts only once Human_Operator says so" in broken_main["confirm"]
     assert "never mentions a leak" in broken_main["restore"]
+    assert "leak that people outside the project can read is DISPUTED from the start" in step(LIFECYCLE, "2.3.2")["exit_gate"]
 
 
 @pytest.mark.parametrize("behind, barrier", [("2.3.3", "2.3.2"), ("2.4.1", "2.3.3"), ("2.4.2", "2.4.1")])
