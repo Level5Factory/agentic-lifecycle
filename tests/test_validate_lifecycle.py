@@ -102,7 +102,10 @@ LIFECYCLE_FAULTS = {
     "input wish_list.yaml is neither produced": lambda d: step(d, "2.3.1")["inputs"].append("wish_list.yaml"),
     "external input spare is never used": lambda d: put(d["external_inputs"], "spare", {}),
     "tech_spec.yaml is both an external input and an output": lambda d: put(d["external_inputs"], "tech_spec.yaml", {}),
-    "output maintenance_tickets.yaml is never used": lambda d: step(d, "2.2.1")["optional_inputs"].remove("maintenance_tickets.yaml"),
+    "output maintenance_tickets.yaml is never used": lambda d: [
+        s["optional_inputs"].remove("maintenance_tickets.yaml")
+        for s in v.all_steps(d).values() if "maintenance_tickets.yaml" in s.get("optional_inputs", [])
+    ],
     "tech_spec.yaml is in more than one directory": lambda d: d["artifact_layout"]["src/"]["holds"].append("tech_spec.yaml"),
     "tech_spec.yaml has no directory": lambda d: d["artifact_layout"]["design/"]["holds"].remove("tech_spec.yaml"),
     "artifact_layout holds spare.md": lambda d: d["artifact_layout"]["design/"]["holds"].append("spare.md"),
