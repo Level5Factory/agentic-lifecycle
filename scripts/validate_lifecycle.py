@@ -39,6 +39,8 @@ BARRIERS = [
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
+CONTEXTS = ("stage", "role", "task", "situation")
+WHERE_IT_APPLIES = re.compile(r"\([^)]*[0-4]\.[1-9][^)]*\)|\bClass [A-E]\b|GATE_DECIDED_BY|INPUTS")
 NO_CHECK = {"", ":", "true", "/bin/true", "exit 0"}
 ROOT_FILES = "./*"
 
@@ -117,6 +119,8 @@ def check_steps(doc, steps):
             yield f"{step_id}: unknown participation type '{kind}'"
         for name in set(taking_part) - roles:
             yield f"{step_id}: unknown role '{name}'"
+        for name in sorted(name for name, ways in taking_part.items() if len(ways) > 1):
+            yield f"{step_id}: {name} takes part in more than one way"
 
         lead = step["roles"].get("lead")
         if not isinstance(lead, str):
@@ -370,7 +374,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "system_prompts"):
+    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "contexts", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -399,6 +403,20 @@ def check_backlog(doc, steps):
         yield "only the Planner closes and opens issues, so only it has update_issues"
 
 
+def check_prompts(doc):
+    prompts = doc["system_prompts"]
+    for name in CONTEXTS:
+        line = doc["contexts"].get(name, {}).get("line")
+        if not line or f"\n{line}: " not in "\n" + prompts["shared_runtime_header"]:
+            yield f"contexts.{name}: the runtime's header has no line for it"
+    for role, prompt in prompts.items():
+        text = "" if role == "shared_runtime_header" else prompt["template"]
+        protocol = text.partition("EXECUTION PROTOCOL:\n")[2].partition("\n\n")[0]
+        for line in re.findall(r"^\d+\. .*", protocol, re.MULTILINE):
+            if not WHERE_IT_APPLIES.search(line.partition(": ")[0]):
+                yield f"system_prompts.{role} does not say where this applies: {line[:60]}"
+
+
 def check_lifecycle(doc):
     steps = all_steps(doc)
     problems = []
@@ -411,6 +429,7 @@ def check_lifecycle(doc):
         check_policy(doc, steps),
         check_backlog(doc, steps),
         check_references(doc, steps),
+        check_prompts(doc),
     ):
         problems.extend(found)
     return problems
