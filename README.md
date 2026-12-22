@@ -44,7 +44,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
    ```bash
    SRC=$(mktemp -d)
-   REF=$(sed -n "/^lifecycle:/,/^[^ ]/s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
+   REF=$(sed -n "/^lifecycle:/,/^[^ #[:space:]]/s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
    git clone -q https://github.com/Level5Factory/agentic-lifecycle "$SRC" &&
      git -C "$SRC" merge-base --is-ancestor "$REF" origin/main &&
      git -C "$SRC" checkout -q --detach "$REF" &&
@@ -73,7 +73,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 
 ### How a change gets merged
 
-1. **The author proves the tests.** They must fail without the change, and catch most small faults put into it (2.3.1).
+1. **The author proves the tests.** At least one fails without the change, and together they catch most small faults put into it (2.3.1).
 2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It can block the change. It cannot approve it (2.3.2).
 3. **Checks decide.** Build, tests, coverage, scans, size and protected paths must all pass on the exact commit. No agent can overrule them (2.3.3).
 4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, or its review is disputed.
@@ -81,7 +81,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
 
-What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, the [review and merge workflow](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/review-and-merge.md) can stand in. Name jobs for coverage, the test audit and removed tests under its `checks`, and your signed files under `by-hand`. It does not run the checks again when main has moved, or restore main, so an agent session has to do that, as `adoption.without_a_merge_bot` describes.
+What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, the [review and merge workflow](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/review-and-merge.md) can stand in. Name jobs for coverage, the test audit and removed tests under its `checks`, and your signed files under `by-hand`. Its reviewer also sees the title and description of the pull request, so keep both free of arguments for the change. It does not run the checks again when main has moved, or restore main, so an agent session has to do that, as `adoption.without_a_merge_bot` describes.
 
 ### What you can change
 
@@ -116,3 +116,7 @@ python -m pytest -q
 ```
 
 The validator checks that every step can be reached and can end, that no lead decides its own gate, that some earlier step can produce every input and every output is listed as an input, that every failure has a route, and that each directory has one owner. It cannot judge whether a rule is a good one.
+
+## License
+
+Use these files under the [MIT license](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), whichever you prefer.

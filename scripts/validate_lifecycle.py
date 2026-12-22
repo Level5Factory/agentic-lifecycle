@@ -14,6 +14,7 @@ import argparse
 import posixpath
 import re
 import sys
+from collections.abc import Hashable
 
 import yaml
 
@@ -24,6 +25,7 @@ GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 12)}
+MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
 # Steps that nothing may go around: the step, what lies behind it, and the core rule.
 BARRIERS = [
     ("2.3.2", {"2.3.3"}, "CR-10"),
@@ -220,6 +222,10 @@ def check_core_rules(doc, steps):
         yield "2.3.3: only deterministic checks may allow a merge (CR-09)"
     if steps["2.3.2"]["roles"].get("lead") == steps["2.3.1"]["roles"].get("lead") or not steps["2.3.2"].get("isolation"):
         yield "2.3.2: the review must be isolated and not led by the author's role (CR-10)"
+    if "Independent_Review" not in doc["system_prompts"]:
+        yield "system_prompts has no Independent_Review for 2.3.2 (CR-10)"
+    if not doc["artifact_templates"]["qa_policy"].get("protected_paths"):
+        yield "qa_policy protects no path (CR-09)"
 
     if not any(t["to"] == "3.2.2" and t.get("gate") == "any" for t in steps["3.2.1"].get("transitions", [])):
         yield "3.2.1: an incident must not wait for the gate"
@@ -415,7 +421,7 @@ def check_adoption(doc, record):
     if profile is None:
         yield f"profile '{record.get('profile')}' is not one of {sorted(doc['adoption']['profiles'])}"
     for step_id, step in all_steps(doc).items():
-        needed = profile and phase_of(step_id) in profile["phases"] and AUTOMATED in step["gate_decided_by"]
+        needed = profile and (phase_of(step_id) in profile["phases"] or step_id in MERGE_STEPS) and AUTOMATED in step["gate_decided_by"]
         command = text_in(record.get("automated_checks"), step_id)
         if needed and (command in NO_CHECK or command.startswith("#")):
             yield f"automated_checks has no command for step {step_id}"
@@ -438,8 +444,8 @@ class UniqueKeyLoader(yaml.SafeLoader):
         seen = set()
         for key_node, _ in node.value:
             key = self.construct_object(key_node, deep=True)
-            if isinstance(key, (list, dict)):
-                continue  # PyYAML refuses these itself, and says where
+            if not isinstance(key, Hashable):
+                raise yaml.YAMLError(f"found unhashable key{key_node.start_mark}")
             if key in seen:
                 raise yaml.YAMLError(f"key '{key}' appears twice{node.start_mark}")
             seen.add(key)
@@ -448,7 +454,11 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 def load(path):
     with open(path, encoding="utf-8") as handle:
-        return yaml.load(handle, Loader=UniqueKeyLoader)
+        loader = UniqueKeyLoader(handle)
+        try:
+            return loader.get_single_data()
+        finally:
+            loader.dispose()
 
 
 def problems_from(path, check):

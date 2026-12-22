@@ -95,6 +95,8 @@ LIFECYCLE_FAULTS = {
     "3.1.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.2"),
     "2.3.3 can be reached without passing 2.3.2 (CR-10)": lambda d: put(step(d, "2.3.1")["transitions"][0], "to", "2.3.3"),
     "2.4.1 can be reached without passing 2.3.3 (CR-09)": lambda d: put(step(d, "2.3.2")["transitions"][1], "to", "2.3.4"),
+    "no Independent_Review for 2.3.2 (CR-10)": lambda d: d["system_prompts"].pop("Independent_Review"),
+    "qa_policy protects no path (CR-09)": lambda d: put(d["artifact_templates"]["qa_policy"], "protected_paths", []),
     "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
     "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
     "2.3.2: the review must be isolated and not led": lambda d: put(step(d, "2.3.2")["roles"], "lead", "Builder"),
@@ -188,8 +190,11 @@ def test_longest_escalation_route_wins():
     assert v.matching_prefix("3.1.2", {"3.1.20": "", "3.10": ""}) is None
 
 
-def test_checks_of_left_out_phases_are_not_needed(doc, record):
+def test_only_the_merge_steps_of_a_left_out_phase_need_a_check(doc, record):
+    commands = record["automated_checks"]
     record["profile"], record["automated_checks"] = "research", {}
+    assert list(v.check_adoption(doc, record)) == [f"automated_checks has no command for step {s}" for s in ("2.3.2", "2.3.3")]
+    record["automated_checks"] = {s: commands[s] for s in ("2.3.2", "2.3.3")}
     assert list(v.check_adoption(doc, record)) == []
 
 
@@ -267,6 +272,17 @@ def test_command_fails_on_a_broken_lifecycle(tmp_path, capsys, doc):
 def test_command_reports_unreadable_files(tmp_path, capsys, text):
     code, out = run(tmp_path, capsys, text)
     assert code == 1 and "file.yaml" in out
+
+
+@pytest.mark.parametrize("key", ["[a, b]", "{a: b}", "!!set {a}"])
+def test_command_says_where_a_key_cannot_be_used(tmp_path, capsys, key):
+    code, out = run(tmp_path, capsys, f"a: 1\n? {key}\n: 1\n")
+    assert code == 1 and "unhashable key" in out and "line 2" in out
+
+
+def test_command_never_runs_what_a_file_asks_for(tmp_path, capsys):
+    code, out = run(tmp_path, capsys, f"a: !!python/object/apply:os.mkdir ['{tmp_path / 'made'}']\n")
+    assert code == 1 and "file.yaml" in out and not (tmp_path / "made").exists()
 
 
 def test_command_reports_a_missing_file(tmp_path, capsys):
