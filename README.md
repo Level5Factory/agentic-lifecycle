@@ -84,6 +84,14 @@ The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, nee
 
 The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
+### How the backlog is cleared
+
+Nobody has to ask for it. A free agent finishes what is furthest along and takes the next piece. New work starts when nothing older can go on, or when you ask for it.
+
+The Planner closes an issue at once when it is done, a duplicate, obsolete or not wanted, always with the reason and a link to the proof, and goes through all open issues at every retrospective. Afterwards each has a ticket, says what it waits for, or is closed. A fault that is still there is never closed to make the list shorter. Only you can drop such a fault, or what you or a member of the project asked for, and you are asked about all of them together.
+
+The rule is `backlog_policy`. [`specs/issue-list.md`](specs/issue-list.md) describes a tool that finds the issues to look at. It does not exist yet.
+
 ### Before anything becomes public
 
 Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session that knows nothing of the work (`flow_rules.going_public`). Keep the lists outside the repository. If something may be out already, the agent tells you in private and writes nothing about it in public. In a private project the rule starts to matter on the day it becomes public: check its whole history first.

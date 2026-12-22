@@ -25,6 +25,7 @@ GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
+CLOSE_REASONS = {"done", "duplicate", "obsolete", "not_wanted"}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
 # Steps that nothing may go around: the step, what lies behind it, and the core rule.
 BARRIERS = [
@@ -356,7 +357,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "adoption", "lifecycle", "system_prompts"):
+    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -364,6 +365,17 @@ def check_references(doc, steps):
     for role in set(doc["roles"]) - {"Human_Operator"}:
         if role not in doc["system_prompts"]:
             yield f"role {role} has no system prompt"
+
+
+def check_backlog(doc):
+    policy = doc["backlog_policy"]
+    if set(policy.get("close") or {}) != CLOSE_REASONS:
+        yield f"backlog_policy.close must have exactly {sorted(CLOSE_REASONS)}"
+    for rule in ("triage", "keep_open", "reopen"):
+        if not policy.get(rule):
+            yield f"backlog_policy has no {rule}"
+    if doc["external_inputs"].get("open_issues", {}).get("trusted") is not False:
+        yield "open_issues must not be trusted, because anybody can write one (CR-08)"
 
 
 def check_lifecycle(doc):
@@ -376,6 +388,7 @@ def check_lifecycle(doc):
         check_artifacts(doc, steps),
         check_permissions(doc, steps),
         check_policy(doc, steps),
+        check_backlog(doc),
         check_references(doc, steps),
     ):
         problems.extend(found)

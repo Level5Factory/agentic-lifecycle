@@ -119,6 +119,13 @@ LIFECYCLE_FAULTS = {
     "roll back before anything else (CR-04)": lambda d: d["escalation_and_retry_policy"].pop("before_anything_else"),
     "after a Class D breach (CR-05)": lambda d: put(failures(d, "Class_D_Guardrail_Breach"), "resume_authorized_by", "Governance"),
     "after a Class D breach (CR-05) ": lambda d: put(failures(d, "Class_D_Guardrail_Breach"), "retryable", True),
+    # Backlog
+    "backlog_policy.close must have exactly": lambda d: d["backlog_policy"]["close"].update(stale="It is old."),
+    "backlog_policy.close must have": lambda d: d["backlog_policy"]["close"].pop("done"),
+    "backlog_policy has no keep_open": lambda d: d["backlog_policy"].pop("keep_open"),
+    "backlog_policy has no reopen": lambda d: put(d["backlog_policy"], "reopen", ""),
+    "open_issues must not be trusted": lambda d: put(d["external_inputs"]["open_issues"], "trusted", True),
+    "backlog_policy.triage mentions step 2.9.9": lambda d: put(d["backlog_policy"], "triage", "At 2.9.9."),
     # Artifacts
     "input wish_list.yaml is neither produced": lambda d: step(d, "2.3.1")["inputs"].append("wish_list.yaml"),
     "external input spare is never used": lambda d: put(d["external_inputs"], "spare", {}),
