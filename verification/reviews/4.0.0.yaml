@@ -1,0 +1,36 @@
+# Isolated adversarial reviews of the changes that make up version 4.0.0. Each round was a new session that got the diff,
+# the files before and after, the request, and from round 2 on the findings of the round before. commit is the one whose
+# lifecycle.yaml it read. A commit marked "draft" was never pushed. The reviews on GitHub stand on the pull requests.
+pr-7-leaks:
+  round-1: { commit: "54ace13", verdict: "BLOCK", blocking: "Y-01 to Y-06: a check that cannot run stopped everything and nobody was told, restores and reviews published a leak again, one leak was two classes of failure with opposite duties, and files that a public project has to publish counted as private" }
+  round-2: { commit: "d67ce66", verdict: "BLOCK", blocking: "YA-01 to YA-04: text of a model about public input skipped the checks, a rollback was forbidden, a restore went before the person's decision, and its place could be named in public afterwards" }
+  round-3: { commit: "40d4148", verdict: "PASS", blocking: "None. Its smaller points were settled in be6e4fd" }
+  round-4: { commit: "2f67f48", verdict: "PASS", blocking: "None. It looked only at the exception for what workflows post, which the maintainer asked for. Its smaller points were settled afterwards" }
+  round-5: { commit: "66d1bad", verdict: "BLOCK", blocking: "Three findings of the review on GitHub: the reviewer's prompt held up changes in private projects too, it did not say whom to tell where a leak is, and the change showed no records. Corrected in 4864a2a, with its three smaller points" }
+  round-6: { commit: "4864a2a", verdict: "PASS", blocking: "None. It looked at the corrections. Of its eleven smaller points, A1 to A3, A5, A7, A9 and I1 were settled afterwards, and A6 for the places that matter most. A8 goes into the next version of specs/merge-gate.md" }
+  round-7: { commit: "49f064e", verdict: "BLOCK", blocking: "One finding of the review on GitHub, in a correction after round 6: a finding about a leak was a new kind that starting_work did not know. It is now an ordinary DISPUTED finding" }
+  round-8: { commit: "b441241", verdict: "PASS", blocking: "None. It followed a leak through every rule about disputed findings. Its smaller points A1, A3, A5, A6 and I1 were settled afterwards, and A2 and A4 in part" }
+pr-8-backlog:
+  round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-06: a hotfix waited for every open issue, outsiders could keep a gate shut, no role was allowed to work on issues, most issues had no way to a ticket, the version number, and agents carried out steps that a stranger wrote" }
+  round-2: { commit: "1c5be2d", verdict: "BLOCK", blocking: "Z-01: cancelling one ticket closed the issue and with it the other tickets" }
+  round-3: { commit: "draft", verdict: "BLOCK", blocking: "ZA-01 to ZA-04: four ways in which a fault that is still there was closed, or never looked at again" }
+  round-4: { commit: "draft", verdict: "BLOCK", blocking: "ZB-01: a fault that waited for its reporter was not looked at when somebody else showed how to repeat it" }
+  round-5: { commit: "draft", verdict: "BLOCK", blocking: "ZC-01: a path with nothing to build could not leave 2.1.1. Corrected in fcee431, checked by the validator and its tests" }
+  round-6: { commit: "529825c", verdict: "PASS", blocking: "None. It looked at how the rule fits with the one against leaks. Of its smaller points ZD-01 to ZD-10, all but the last were settled afterwards, ZD-02 and ZD-09 in part" }
+pr-9-names:
+  round-1: { commit: "draft", verdict: "BLOCK", blocking: "C-01 to C-06: lines of a role's protocol that applied in more places or in fewer than they said, a reviewer without permissions, and one situation where two can apply" }
+  round-2: { commit: "aa1abeb", verdict: "PASS", blocking: "None. Its smaller points were settled in 502aad4" }
+pr-11-reviews:
+  round-1: { commit: "51d6b21", verdict: "BLOCK", blocking: "RS-01 to RS-03: only the newest of two reports counted, a planted fault could be merged, and the Planner had no place to write a ticket" }
+  round-2: { commit: "e604f71", verdict: "PASS", blocking: "None. Its smaller points were settled in 0335f1a" }
+pr-12-branches:
+  round-1: { commit: "c06c067", verdict: "BLOCK", blocking: "BR-01, BR-02: a repair pushed after the merge was deleted, and so was a release branch that the next hotfix starts from" }
+  round-2: { commit: "5105c30", verdict: "PASS", blocking: "None. Its smaller points were settled in 95ba287" }
+pr-13-smaller-points:
+  round-1: { commit: "draft", verdict: "PASS", blocking: "None. Thirteen ADVISORY findings, corrected" }
+  round-2: { commit: "draft", verdict: "PASS", blocking: "None. It looked at the corrections. What it found was settled in 9c31d59" }
+guide:
+  round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-04: rules missing at steps that need them, two texts in no part, what a project changed did not reach the agent, and a command in README.md that failed" }
+  round-2: { commit: "draft", verdict: "BLOCK", blocking: "R-01: an agent was no longer told to look for a pause before it starts. Corrected with literal expectations in the tests" }
+open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, A4 and I2 of round 6 of pull request 7, and ZD-10 to ZD-12. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
+lesson: "A session that is asked for the complete list finds several faults at once, and a second one that looks only at the corrections finds most of the rest. Where serious faults went on, a simpler rule settled them, and another patch did not."
