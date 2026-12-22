@@ -82,7 +82,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
 
-What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
+The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
 ### What you can change
 
