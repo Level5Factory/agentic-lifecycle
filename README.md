@@ -44,7 +44,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
    ```bash
    SRC=$(mktemp -d)
-   REF=$(sed -n "/^lifecycle:/,/^[^ ]/s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
+   REF=$(sed -n "/^lifecycle:/,/^[^ #[:space:]]/s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
    git clone -q https://github.com/Level5Factory/agentic-lifecycle "$SRC" &&
      git -C "$SRC" merge-base --is-ancestor "$REF" origin/main &&
      git -C "$SRC" checkout -q --detach "$REF" &&

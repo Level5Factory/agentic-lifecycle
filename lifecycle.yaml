@@ -203,7 +203,7 @@ flow_rules:
   optional_inputs: "Used when they exist, for example on a second cycle or on rework."
   optional_outputs: "Produced only in the case that the exit gate or a transition names."
   concurrent_steps: "A step with runs_from starts together with the step it names. Its gate and transitions are looked at only when the main flow reaches it, unless it also has runs_until: then it keeps running beside all later work, and each of its transitions starts a separate path."
-  release_scope: "Tickets with the same release_id are built, verified and released together. A HOTFIX or SMALL_CHANGE ticket is a release of its own and needs no lane in execution_dag.yaml. A HOTFIX starts from the commit that is in production, so that it ships nothing else. Files that describe one release, such as vnv_report.yaml, are kept in a subdirectory named after its release_id."
+  release_scope: "Tickets with the same release_id are built, verified and released together. A HOTFIX or SMALL_CHANGE ticket is a release of its own and needs no lane in execution_dag.yaml. A HOTFIX starts from the commit that is in production, so that it ships nothing else, or from the rolled-back release if it repairs that one. Files that describe one release, such as vnv_report.yaml, are kept in a subdirectory named after its release_id."
   before_the_first_sign_off: "Until 0.3 has passed once, role_permissions in artifact_templates.autonomy_matrix apply as they stand."
   signed_files: ["alignment_manifest.yaml", "guardrail_policy.yaml", "autonomy_matrix.yaml", "lifecycle.yaml", "lifecycle-adoption.yaml"]
   signed_file_changes: "A signed file changes only through 0.1 to 0.3, and the last signed version applies until 0.3 passes. If that interrupts other work, the work resumes at the step it left."
@@ -514,7 +514,7 @@ lifecycle:
             inputs: ["functional_reqs.yaml", "tech_spec.yaml"]
             optional_inputs: ["architecture_blueprint.md", "maintenance_tickets.yaml", "dev_backlog.yaml"]
             outputs: ["dev_backlog.yaml"]
-            exit_gate: "Bidirectional traceability check passes (every requirement maps to >= 1 ticket; every ticket traces to a requirement or a maintenance ticket), every ticket has estimates and a budget cap, and READY and DEFERRED tickets of earlier cycles are carried over or CANCELLED."
+            exit_gate: "Bidirectional traceability check passes (every requirement maps to >= 1 ticket, and one that was added or changed in this cycle to a ticket that is not closed; every ticket traces to a requirement or a maintenance ticket), every ticket has estimates and a budget cap, and READY and DEFERRED tickets of earlier cycles are carried over or CANCELLED."
             transitions:
               - { when: "gate_passed", to: "2.2.2" }
 
@@ -551,7 +551,7 @@ lifecycle:
             gate_decided_by: ["automated_check"]
             estimates: { comprehension: "H", action: "H", dynamic_per_ticket: true }
             inputs: ["dev_backlog.yaml", "architecture_blueprint.md", "tech_spec.yaml"]
-            optional_inputs: ["execution_dag.yaml", "handoff_context_packets/", "vnv_report.yaml"]
+            optional_inputs: ["execution_dag.yaml", "handoff_context_packets/", "vnv_report.yaml", "deployment_receipt.yaml"]
             outputs: ["source_commits/", "unit_tests/", "artifact_manifest.yaml"]
             exit_gate: "Code compiles/builds cleanly, passes static linting/type checks, and includes passing unit tests for the ticket."
             transitions:

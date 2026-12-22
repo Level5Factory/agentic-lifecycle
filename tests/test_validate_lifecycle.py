@@ -256,7 +256,7 @@ def test_command_fails_on_a_broken_lifecycle(tmp_path, capsys, doc):
     assert code == 1 and "2.2.2: has no exit gate" in out
 
 
-@pytest.mark.parametrize("text", ["", "a: 1\na: 2\n", "a: [", "version: 1.0.0\n"])
+@pytest.mark.parametrize("text", ["", "a: 1\na: 2\n", "a: [", "version: 1.0.0\n", "? [a, b]\n: 1\n", "? !!set {a}\n: 1\n"])
 def test_command_reports_unreadable_files(tmp_path, capsys, text):
     code, out = run(tmp_path, capsys, text)
     assert code == 1 and "file.yaml" in out
