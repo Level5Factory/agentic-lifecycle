@@ -20,5 +20,5 @@ round-14: { reviewed_commit: "53ee11b", verdict: "BLOCK", blocking: "S14-01 to S
 round-15: { reviewed_commit: "43224c4", verdict: "BLOCK", blocking: "S15-01, S15-02: the bot itself merged what a person had ordered out, and the rest of S14-04" }
 round-16: { reviewed_commit: "a148853", verdict: "BLOCK", blocking: "S16-01, S16-02: ordered-out work inside the request of another ticket, and a repaired main that was taken back" }
 round-17: { reviewed_commit: "444fa91", verdict: "BLOCK", blocking: "S17-01: ordered-out work came back without an answer if it had last arrived through a revert" }
-open: "S11-13, S12-12, S15-09, S15-12 and examples for some older findings. All are ADVISORY or IMPROVEMENT. Section 13 of the specification lists what the builder of the tool has to settle."
+open: "S11-13 and examples for some older findings. All are ADVISORY or IMPROVEMENT. Section 13 of the specification lists what the builder of the tool has to settle."
 lesson: "Until round 12, each draft tried to find the push at fault, and each fix opened a new gap. Judging pushes strictly in order, going back only to the settled commit, and one pause for work that a person ordered out made the number of findings fall. The rest will only show when the tool is built and the examples are run."

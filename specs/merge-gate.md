@@ -129,7 +129,7 @@ The findings are a model's opinion. They can stop a merge. A review without find
 | Restore receipt | The same block, with `restores: <the settled commit>`, the ticket of the push at fault, if any, and the failed check, finding or order in place of `ticket`, `head`, `reports` and `approvals`. The one for the bot's own records has `records` there | The bot |
 | Settled | A signed git tag `settled/<commit>`, whose message says how (`start`, `merge`, `late`, `by-hand` or `restore`) and lists the results of all checks, with those that were set aside. For a restoring commit it repeats the results of the settled one. For a commit without a receipt, an entry in `gate_log.yaml` names this tag | The bot |
 
-The message of a person's tag names the repository. The name inside a signed tag has to be the name of the ref that points to it, and commit, reason and pause are read from there. So a signature given for one purpose is worth nothing for another.
+The message of a person's tag names the repository, and one for `protected-paths` also names the files that it approves. Others are not approved by it. The name inside a signed tag has to be the name of the ref that points to it, and commit, reason and pause are read from there. So a signature given for one purpose is worth nothing for another.
 
 An approval or a review of a commit stays valid while only `record_paths` change after it. On main it counts only for a push that starts at the settled commit, and only if the files at its end are exactly those of that commit, or of that commit merged into the settled one without a conflict and without another change. So nothing is lost if a person presses the merge button, and nobody approves an older push without knowing it. `by-hand` is stricter: it holds for exactly the commit it names. That commit contains the older ones, so the message of the tag has to name those that are not settled. Without them it does not count, and the bot says what is missing.
 
@@ -192,7 +192,7 @@ Whenever a push to main is rejected: if main has moved, start again at 1. If not
 
 **What was pushed.** GitHub lists every push to main, merges included, with the commit before it and the commit after it (`GET /repos/{owner}/{repo}/activity?ref=main`). So a push counts as one, however many commits it brought, and the parents of a merge commit do not matter. If the list shows a force push, or a push that does not start where the one before it ended, or if main no longer has the settled commit, someone rewrote the history: open that pause and stop. If its newest entry is not the newest commit on main, the list is late, and that is `COULD_NOT_CHECK`. After a day of that, open the same pause.
 
-**Signatures first.** Look for `by-hand` and `restore` on the commits after the settled one. A `by-hand` counts only on the last commit of a push. On another one, the bot tells the person so. It keeps that commit and those that its message names. If a later signature orders one of those out, it does not count. An order is void if a later `by-hand` keeps its push. The time inside the signed tag decides which is later. First settle what a `by-hand` keeps, and then, if an order is left, go back at once. If a person wants to order one push out and keep older ones, the bot tells them to sign for those too.
+**Signatures first.** Look for `by-hand` and `restore` on the commits after the settled one. A `by-hand` counts only on the last commit of a push. On another one, or one that has gone out already, the bot tells the person so. It keeps that commit and those that its message names. If a later signature orders one of those out, it does not count. An order is void if a later `by-hand` keeps its push. The time inside the signed tag decides which is later. First settle what a `by-hand` keeps, and then, if an order is left, go back at once. If a person wants to order one push out and keep older ones, the bot tells them to sign for those too.
 
 **One after the other.** Then judge the oldest push that is not settled, as one change against the settled commit: that one is `base`, and the last commit of the push is both `candidate` and `head`.
 
@@ -239,7 +239,7 @@ Without branch protection, anyone with write access can still push to main, forc
 - An author can leave a finding behind by putting the same work under another ticket, or under none, on a new branch with new commits. The new review has to find the fault again. Work that a person ordered out can come back in the same way.
 - A test of older code goes with a requested revert if it is in the same file as tests of the reverted code. The review has to notice.
 - The gate guards main only. A release from its own branch relies on 2.4.1 and 3.1.2 of the lifecycle.
-- A change to records only is merged without a review. The gate cannot tell whether the step that wrote it has passed its own gate.
+- A change to records only is merged without a review. The gate cannot tell whether the step that wrote it has passed its own gate. The status of a ticket is a record too, so an agent can lift a block, a deferral or a cancellation in this way. Only a pause holds without that.
 - Whoever has the bot's key or a person's key can pass the gate.
 
 ## 11. Examples the pack needs
