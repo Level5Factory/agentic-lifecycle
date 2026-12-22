@@ -20,6 +20,7 @@ profile: "full"
 # The real model and effort behind each level in routing_rubric. README.md has values to start with. Levels can
 # share a model. Take out `effort` if a model has no such setting, and a level, except MAX, if the next higher one can
 # do its work. A level of your own also needs `above`, which is L, M or H, each only once, and `use_for`, its kind of work.
+# If another vendor than your usual one makes a model, add its name as `vendor`.
 model_map:
   L: { model: "", effort: "" }
   M: { model: "", effort: "" }
@@ -40,6 +41,6 @@ automated_checks:
 # Directories your project names differently, for example { "src/": "lib/" }.
 layout_overrides: {}
 
-# Every other change you make to the lifecycle, with the reason. Core rules cannot be changed.
+# Every other change you make to the lifecycle, with the reason. Core rules cannot be changed. target is the id of a step or the name of a key.
 # - { target: "1.2.1", change: "Compare at least 5 approaches", reason: "Crowded field" }
 tailoring: []
