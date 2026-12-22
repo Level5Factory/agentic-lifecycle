@@ -30,7 +30,7 @@ automated_checks:
   "2.3.1": "" # build, lint, type check, unit tests, and the test audit
   "2.3.2": "" # everything that the exit gate of 2.3.2 asks of the review reports
   "2.3.3": "" # everything in the exit gate of 2.3.3, on the change merged into the current main
-  "2.3.4": "" # interface hashes match, and no ticket of the release is open
+  "2.3.4": "" # interface hashes match, no ticket of the release is open, and a ticket names each finding that did not block
   "2.3.5": "" # telemetry matches control_actions.yaml, what concerns this release is resolved, no Class_D event is open, and the newest commit on main is settled and passes every check that runs on main, or was signed for
 
 # Directories your project names differently, for example { "src/": "lib/" }.

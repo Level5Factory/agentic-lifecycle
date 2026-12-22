@@ -39,7 +39,8 @@ BARRIERS = [
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
-REVIEW_RULES = {"conduct", "areas", "severity", "reviewers", "follow_up", "rounds", "records", "evaluation"}
+REVIEW_RULES = {"conduct", "areas", "severity", "reviewer", "follow_up", "evaluation", "changes"}
+REVIEW_STEPS = {"2.3.2", "2.3.4", "4.1", "4.2"}
 REVIEW_AREAS = {"correctness", "corner_cases", "tests", "quality", "performance", "security", "secrecy", "governance", "improvements"}
 CONTEXTS = ("stage", "role", "task", "situation")
 CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
@@ -414,8 +415,8 @@ def check_review_standard(doc, steps):
     finding = doc["artifact_templates"]["review_report"]["findings"][0]
     if set(finding["severity"].split(" | ")) != set(standard.get("severity") or {}):
         yield "review_report and review_standard.severity name different severities"
-    if "review_standard" not in steps["2.3.2"].get("exit_gate", ""):
-        yield "2.3.2: the gate does not ask for every area of review_standard"
+    for step_id in sorted(s for s in REVIEW_STEPS if "review_standard" not in steps.get(s, {}).get("exit_gate", "")):
+        yield f"{step_id}: the gate does not refer to review_standard"
     prompt = doc["system_prompts"].get("Independent_Review", {}).get("template", "")
     for name in ("conduct", "areas", "severity"):
         if f"{{{{review_standard.{name}}}}}" not in prompt:

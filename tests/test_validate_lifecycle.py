@@ -111,10 +111,7 @@ LIFECYCLE_FAULTS = {
         d["system_prompts"]["Planner"], "template", d["system_prompts"]["Planner"]["template"].replace("EXECUTION PROTOCOL", "PROTOCOL")
     ),
     "name different severities": lambda d: d["review_standard"]["severity"].update(MINOR="A small one."),
-    "2.3.2: the gate does not ask for every area": lambda d: put(step(d, "2.3.2"), "exit_gate", "It was reviewed."),
-    "Independent_Review is not given review_standard.areas": lambda d: put(
-        d["system_prompts"]["Independent_Review"], "template", "{{shared_runtime_header}} {{review_standard.conduct}} {{review_standard.severity}}"
-    ),
+    "review_report and review_standard.severity name": lambda d: d["review_standard"]["severity"].pop("IMPROVEMENT"),
     "contexts.task does not say which values": lambda d: d["contexts"]["task"].pop("values"),
     "contexts.below mentions step 2.9.8, which does not exist": lambda d: put(d["contexts"], "below", "As in 2.9.8."),
     "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),
@@ -223,9 +220,17 @@ def test_every_review_area_is_needed(doc, name):
     assert f"review_standard.areas has no {name}" in v.check_lifecycle(doc)
 
 
-def test_a_project_can_add_a_review_area(doc):
-    doc["review_standard"]["areas"]["accessibility"] = "Everybody can use it."
-    assert v.check_lifecycle(doc) == []
+@pytest.mark.parametrize("name", ["conduct", "areas", "severity"])
+def test_the_reviewer_is_given_the_standard(doc, name):
+    prompt = doc["system_prompts"]["Independent_Review"]
+    prompt["template"] = prompt["template"].replace(f"{{{{review_standard.{name}}}}}", "as usual")
+    assert f"system_prompts.Independent_Review is not given review_standard.{name}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("step_id", ["2.3.2", "2.3.4", "4.1", "4.2"])
+def test_the_gates_ask_for_the_review_standard(doc, step_id):
+    step(doc, step_id)["exit_gate"] = "It is done. The open issues were dealt with as backlog_policy.triage says."
+    assert f"{step_id}: the gate does not refer to review_standard" in v.check_lifecycle(doc)
 
 
 @pytest.mark.parametrize("name", LIFECYCLE["contexts"])
