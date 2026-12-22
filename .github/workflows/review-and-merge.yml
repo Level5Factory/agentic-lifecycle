@@ -27,6 +27,7 @@ jobs:
         secrets: checks / secrets
         security: checks / security
       by-hand: |
+        default
         lifecycle.yaml
         README.md
         templates/*
