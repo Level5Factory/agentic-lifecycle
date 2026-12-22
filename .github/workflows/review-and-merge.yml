@@ -58,3 +58,5 @@ jobs:
             security: security
           by-hand: |
             lifecycle.yaml
+            templates/*
+            scripts/*

@@ -88,3 +88,9 @@ round-8: # what changed since round 7, with its open findings
   blocking:
     C-01: "The rule against shipping rolled-back code stood where nobody who starts a rollout reads it. FIXED: it is in the gate of 3.1.2."
   advisory: "A-01, A-08, A-09, B-02 to B-06 and B-18 are fixed. C-02 to C-12 fixed too, C-12 with tests that run the README's check."
+round-9: # what changed since round 8, with its open findings
+  reviewed_commit: "0ad21929c5a58a2dde0f12f959df37cb68ace4e7"
+  verdict: "BLOCK"
+  blocking:
+    D-01: "The changelog still described the rule that C-01 replaced. FIXED."
+  advisory: "C-01 to C-12 are fixed. D-02 to D-07 fixed too."

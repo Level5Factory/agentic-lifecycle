@@ -105,3 +105,7 @@ python -m pytest -q
 ```
 
 The validator checks that every step can be reached and can end, that no lead decides its own gate, that some earlier step can produce every input and every output is listed as an input, that every failure has a route, and that each directory has one owner. It cannot judge whether a rule is a good one.
+
+## License
+
+Use these files under the [MIT license](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), whichever you prefer.

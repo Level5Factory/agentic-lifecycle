@@ -29,3 +29,4 @@ jobs:
       - uses: Level5Factory/common-agent-infrastructure-operations/actions/check@4ef3e51df36372b881d117ee0610b68910119644
         with:
           kind: ${{ matrix.kind }}
+          install: PyYAML==6.0.3 types-PyYAML==6.0.12.20260724
