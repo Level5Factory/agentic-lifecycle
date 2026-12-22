@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.0.0 (2026-12-22)
+
+Review and QA for every change, from a proposal by the maintainer. It is a major version because every change now passes two more steps, and two steps have new ids.
+
+- **Independent Review (2.3.2)** is new. A separate session attacks the change without seeing the author's reasoning. It can block a merge but not approve one, so fooling the reviewer is never enough to get a change in. Later rounds look only at what changed since the last one, because reviewing everything again each time never ends.
+- **Merge (2.3.3)** is new. Deterministic checks decide, on the exact commit, using the policy already on main rather than the one in the change. "Could not check" stops a merge just as a failure does.
+- Handoff & Blocker Resolution moved from 2.3.2 to **2.3.4**, and Real-Time Monitoring & Control from 2.3.3 to **2.3.5**, so that ids still follow the order of work.
+- **Tests must prove themselves (2.3.1).** They fail without the change, and they catch mutations of it. The first alone is weak for new code, where a missing import is enough to fail.
+- **`qa_policy.yaml`** is a new Phase 0 file, signed off with the others. It holds the checks, limits, protected paths and approvers. The size cap leaves out tests, so that it does not discourage them, and tests have their own.
+- **Class E, a broken main branch,** is new. The failure is confirmed on the commit and on the one before it, so that a flaky test or an older fault does not revert good work. Reverts go through the same gate, and a circuit breaker stops repeated failures.
+- A commit on main without a receipt is reverted unless a person signs for it in time. One that a person signed for is never reverted automatically. Commits from before the gate was set up are left alone.
+- Core rules CR-09, CR-10 and CR-11 are new.
+- Merging is automatic when the review and the checks are clean. A person is asked only for protected paths, oversized changes, removed tests and disputes. `adoption.without_a_merge_bot` says how to do this before the merge bot exists.
+- A merge receipt, not `gate_log.yaml`, records a pass at 2.3.1 to 2.3.3. A log entry about a merge would need a merge of its own.
+- Clearer than in 2.0.0: which alerts wait for a rollout, when another release may start, and that approved changes to the lifecycle go under `tailoring` while `UPSTREAM` ones are only reported. A failed `STANDARD` criterion now becomes a `DEFERRED` ticket for the next cycle.
+
+New files: `qa_policy.yaml` and `review_report.yaml`. An adoption record needs commands for 2.3.4 and 2.3.5, and its commands for 2.3.2 and 2.3.3 now mean something else.
+
 ## 2.0.0 (2026-12-22)
 
 First refinement of the 1.0.0 baseline. It is a major version because field names and some rules changed. The 28 steps, their ids and names, and the five agent roles are the same.

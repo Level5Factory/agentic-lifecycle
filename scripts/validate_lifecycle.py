@@ -23,7 +23,13 @@ RELEASE_TOOLS = {"deploy_production", "publish_release", "retire_service"}
 GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
-CORE_RULES = {f"CR-{number:02}" for number in range(1, 9)}
+CORE_RULES = {f"CR-{number:02}" for number in range(1, 12)}
+# Steps that nothing may go around: the step, what lies behind it, and the core rule.
+BARRIERS = [
+    ("2.3.2", {"2.3.3"}, "CR-10"),
+    ("2.3.3", {"2.4.1"}, "CR-09"),
+    ("2.4.1", {"2.4.2", "3.1.1", "3.1.2"}, "CR-03"),
+]
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
@@ -207,8 +213,11 @@ def check_core_rules(doc, steps):
     beyond = {s for s in steps if phase_of(s) != "0"}
     if beyond & reachable_without("0.3", doc, steps):
         yield "work can start without passing 0.3 (CR-02)"
-    for released in sorted({"2.4.2", "3.1.1", "3.1.2"} & reachable_without("2.4.1", doc, steps)):
-        yield f"{released} can be reached without passing 2.4.1 (CR-03)"
+    for barrier, behind, rule in BARRIERS:
+        for step_id in sorted(behind & reachable_without(barrier, doc, steps)):
+            yield f"{step_id} can be reached without passing {barrier} ({rule})"
+    if steps["2.3.3"].get("gate_decided_by") != [AUTOMATED]:
+        yield "2.3.3: only deterministic checks may allow a merge (CR-09)"
 
     if not any(t["to"] == "3.2.2" and t.get("gate") == "any" for t in steps["3.2.1"].get("transitions", [])):
         yield "3.2.1: an incident must not wait for the gate"

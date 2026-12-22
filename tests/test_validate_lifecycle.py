@@ -69,7 +69,7 @@ LIFECYCLE_FAULTS = {
     "2.4.1: lead Verifier decides its own gate": lambda d: put(step(d, "2.4.1"), "gate_decided_by", ["Verifier"]),
     "2.2.2: Builder decides the gate but is not": lambda d: put(step(d, "2.2.2"), "gate_decided_by", ["Builder"]),
     "2.3.1: comprehension estimate 'M-H' is not a tier": lambda d: put(step(d, "2.3.1")["estimates"], "comprehension", "M-H"),
-    "2.3.3: runs_from names unknown step 2.9.9": lambda d: put(step(d, "2.3.3"), "runs_from", "2.9.9"),
+    "2.3.5: runs_from names unknown step 2.9.9": lambda d: put(step(d, "2.3.5"), "runs_from", "2.9.9"),
     # Flow
     "2.2.2: has no transitions": lambda d: step(d, "2.2.2").pop("transitions"),
     "2.2.2: transition to unknown step 2.9.9": lambda d: put(step(d, "2.2.2")["transitions"][0], "to", "2.9.9"),
@@ -93,6 +93,9 @@ LIFECYCLE_FAULTS = {
     "sign off the Phase 0 files (CR-02)": lambda d: put(step(d, "0.3"), "gate_decided_by", ["Human_Operator", "Verifier"]),
     "work can start without passing 0.3 (CR-02)": lambda d: put(step(d, "0.2")["transitions"][0], "to", "2.1.1"),
     "3.1.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.2"),
+    "2.3.3 can be reached without passing 2.3.2 (CR-10)": lambda d: put(step(d, "2.3.1")["transitions"][0], "to", "2.3.3"),
+    "2.4.1 can be reached without passing 2.3.3 (CR-09)": lambda d: put(step(d, "2.3.2")["transitions"][1], "to", "2.3.4"),
+    "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
     "3.1.1 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.1"),
     "2.4.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "2.1.1")["transitions"][0], "to", "2.4.2"),
     "roll back before anything else (CR-04)": lambda d: d["escalation_and_retry_policy"].pop("before_anything_else"),
@@ -160,7 +163,7 @@ def test_filled_adoption_record_passes(doc, record):
     assert list(v.check_adoption(doc, record)) == []
 
 
-@pytest.mark.parametrize("ref", ["2.0.0", "v2.0.0", "0123ABC", "a" * 40])
+@pytest.mark.parametrize("ref", [LIFECYCLE["version"], f"v{LIFECYCLE['version']}", "0123ABC", "a" * 40])
 def test_fixed_refs_are_accepted(doc, record, ref):
     record["lifecycle"]["ref"] = ref
     assert list(v.check_adoption(doc, record)) == []

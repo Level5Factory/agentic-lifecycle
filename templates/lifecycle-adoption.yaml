@@ -3,7 +3,7 @@
 
 lifecycle:
   source: "https://github.com/Level5Factory/agentic-lifecycle"
-  version: "2.0.0"
+  version: "3.0.0"
   ref: "" # the commit you copied lifecycle.yaml from, or its version tag; not a branch
 
 project:
@@ -24,9 +24,11 @@ model_map:
 automated_checks:
   "2.2.1": "" # requirements and tickets trace to each other, and every ticket has estimates and a cap
   "2.2.2": "" # execution_dag.yaml has no cycle, and parallel lanes do not compete for a resource
-  "2.3.1": "" # build, lint, type check and unit tests
-  "2.3.2": "" # interface hashes match, and no ticket of the release is open
-  "2.3.3": "" # every overrun and breach in the telemetry is logged and resolved
+  "2.3.1": "" # build, lint, type check, unit tests, and the test audit
+  "2.3.2": "" # an isolated review of this exact commit exists and has no open BLOCKING finding
+  "2.3.3": "" # every check in qa_policy.yaml, on the change merged into the current main
+  "2.3.4": "" # interface hashes match, and no ticket of the release is open
+  "2.3.5": "" # telemetry matches control_actions.yaml, and every commit on main has a receipt
 
 # Directories your project names differently, for example { "src/": "lib/" }.
 layout_overrides: {}

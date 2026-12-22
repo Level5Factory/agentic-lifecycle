@@ -69,13 +69,23 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    Keep to the role you were given, and never decide the gate of a step you lead.
    ```
 
-5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record.
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record.
 
 The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
 
+### How a change gets merged
+
+1. **The author proves the tests.** New tests must fail when the change is taken away, and must catch most small mutations of it (2.3.1).
+2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It can block the change. It cannot approve it (2.3.2).
+3. **Checks decide.** Build, tests, coverage, scans, size and protected paths must all pass on the exact commit. No agent can overrule them (2.3.3).
+4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, or its review is disputed.
+5. **Bad merges come out first.** If main breaks, the commit is reverted, and the ticket starts again with the failure log. After repeated reverts, merging stops until a person allows it (Class E in `failure_taxonomy`).
+
+The limits are in `qa_policy.yaml`. The merge bot that does steps 3 to 5 does not exist yet. Until it does, a separate agent session stands in for it, as `adoption.without_a_merge_bot` describes. That is a rule, not a barrier: an agent with write access could still ignore it.
+
 ### What you can change
 
-`adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the eight rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
+`adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the eleven rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
 
 Small changes do not need the whole development phase. When the work fits one ticket and touches no public interface or guardrail, `adoption.small_change` lets it go from step 2.1.1 straight to implementation. It is still verified before release.
 
