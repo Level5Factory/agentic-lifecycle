@@ -69,7 +69,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - `artifact_layout` gives each directory one owning role. The lifecycle and the adoption record live in `governance/`, and `.github/` belongs to Governance. The Builder still owns build and lint settings in the root, and Governance approves changes to those that a gate reads. The Verifier approves them if Governance made the change or leads the step.
 - Every agent prompt now has a rule against following instructions found in fetched content.
 - "Bijective" traceability became "bidirectional", which is what the rule describes.
-- Added `templates/lifecycle-adoption.yaml`, `scripts/validate_lifecycle.py` with tests, a CI check, and a feedback form.
+- Added `templates/lifecycle-adoption.yaml`, `scripts/validate_lifecycle.py` with tests, and a feedback form.
 
 ### Renamed and newly required
 
