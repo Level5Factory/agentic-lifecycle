@@ -103,6 +103,15 @@ LIFECYCLE_FAULTS = {
     "qa_policy must protect": lambda d: d["artifact_templates"].pop("qa_policy"),
     "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
     "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
+    "2.3.1: Builder takes part in more than one way": lambda d: put(step(d, "2.3.1")["roles"], "monitor", ["Builder"]),
+    "the runtime's header must begin with the lines of contexts": lambda d: put(
+        d["system_prompts"], "shared_runtime_header", "Hello.\n" + d["system_prompts"]["shared_runtime_header"]
+    ),
+    "system_prompts.Planner has no EXECUTION PROTOCOL": lambda d: put(
+        d["system_prompts"]["Planner"], "template", d["system_prompts"]["Planner"]["template"].replace("EXECUTION PROTOCOL", "PROTOCOL")
+    ),
+    "contexts.task does not say which values": lambda d: d["contexts"]["task"].pop("values"),
+    "contexts.below mentions step 2.9.8, which does not exist": lambda d: put(d["contexts"], "below", "As in 2.9.8."),
     "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),
     "2.3.2: the review must be isolated and not led": lambda d: put(step(d, "2.3.2")["roles"], "lead", "Builder"),
     "2.3.2: the review must be isolated": lambda d: step(d, "2.3.2").pop("isolation"),
@@ -220,6 +229,27 @@ def test_a_reviewer_points_nobody_in_public_to_a_leak():
     for words in ("tell only Human_Operator", "a draft, and the Planner sets its ticket to BLOCKED", "Only Human_Operator closes a finding about a leak"):
         assert words in out
     assert LIFECYCLE["artifact_templates"]["review_report"]["findings"][0]["only_human_operator_closes"] is False
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["contexts"])
+def test_every_part_of_contexts_is_needed(doc, name):
+    del doc["contexts"][name]
+    assert any("contexts" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("role", sorted(LIFECYCLE["roles"].keys() - {"Human_Operator"}))
+@pytest.mark.parametrize("line", ["Keep it sharp.", "Keep it sharp (2.3.1)", "In (0.1 to 0.3): Go.", "In (2.3.1, 2.3.9): Go.", "In (2.3): Go."])
+def test_a_protocol_line_that_a_tool_could_misread(doc, role, line):
+    prompt = doc["system_prompts"][role]
+    prompt["template"] = prompt["template"].replace("\n\nREQUIRED OUTPUTS", f"\n9. {line}\n\nREQUIRED OUTPUTS")
+    assert any(f"system_prompts.{role} must say where this applies" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("line", ["Keep (the knives) sharp: Go.", "On Class B: Go.", "During Coding (2.3.1, 2.3.3): Go.", "During (1.2.2):", "Go: Now.\n   - An indented line"])
+def test_a_protocol_line_that_a_tool_reads_right(doc, line):
+    prompt = doc["system_prompts"]["Builder"]
+    prompt["template"] = prompt["template"].replace("\n\nREQUIRED OUTPUTS", f"\n9. {line}\n\nREQUIRED OUTPUTS")
+    assert v.check_lifecycle(doc) == []
 
 
 @pytest.mark.parametrize("name", LIFECYCLE["backlog_policy"])

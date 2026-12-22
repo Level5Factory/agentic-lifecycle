@@ -39,6 +39,8 @@ BARRIERS = [
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
+CONTEXTS = ("stage", "role", "task", "situation")
+CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
 NO_CHECK = {"", ":", "true", "/bin/true", "exit 0"}
 ROOT_FILES = "./*"
 
@@ -117,6 +119,8 @@ def check_steps(doc, steps):
             yield f"{step_id}: unknown participation type '{kind}'"
         for name in set(taking_part) - roles:
             yield f"{step_id}: unknown role '{name}'"
+        for name in sorted(name for name, ways in taking_part.items() if len(ways) > 1):
+            yield f"{step_id}: {name} takes part in more than one way"
 
         lead = step["roles"].get("lead")
         if not isinstance(lead, str):
@@ -370,7 +374,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "system_prompts"):
+    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "contexts", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -399,6 +403,28 @@ def check_backlog(doc, steps):
         yield "only the Planner closes and opens issues, so only it has update_issues"
 
 
+def check_prompts(doc, steps):
+    contexts, prompts = doc["contexts"], doc["system_prompts"]
+    for name in sorted(CONTEXT_RULES - {name for name, text in contexts.items() if text}):
+        yield f"contexts has no {name}"
+    for name in CONTEXTS:
+        if not contexts.get(name, {}).get("values"):
+            yield f"contexts.{name} does not say which values there are"
+    if [line.partition(": ")[0] for line in prompts["shared_runtime_header"].splitlines()[:len(CONTEXTS)]] != [
+        contexts.get(name, {}).get("line") for name in CONTEXTS
+    ]:
+        yield f"the runtime's header must begin with the lines of contexts, in this order: {', '.join(CONTEXTS)}"
+    for role in sorted(set(prompts) - {"shared_runtime_header", "Independent_Review"}):
+        protocol = prompts[role]["template"].partition("EXECUTION PROTOCOL:\n")[2].partition("\n\n")[0]
+        if not protocol:
+            yield f"system_prompts.{role} has no EXECUTION PROTOCOL"
+        for line in protocol.splitlines():
+            opening, colon, _ = line.partition(": ")
+            brackets = [text for text in re.findall(r"\(([^)]*)\)", opening) if re.search(r"\d\.\d", text)]
+            if (line[:1].strip() and not colon and not line.endswith(":")) or not {step for text in brackets for step in text.split(", ")} <= set(steps):
+                yield f"system_prompts.{role} must say where this applies, with a colon after it and ids of steps in brackets: {line[:60]}"
+
+
 def check_lifecycle(doc):
     steps = all_steps(doc)
     problems = []
@@ -411,6 +437,7 @@ def check_lifecycle(doc):
         check_policy(doc, steps),
         check_backlog(doc, steps),
         check_references(doc, steps),
+        check_prompts(doc, steps),
     ):
         problems.extend(found)
     return problems
