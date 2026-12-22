@@ -186,6 +186,13 @@ def test_the_leak_rule_needs_three_different_checks(doc, change):
     assert any("going_public needs" in problem for problem in v.check_lifecycle(doc))
 
 
+def test_the_exception_from_the_three_checks_stays_as_narrow_as_it_was_allowed():
+    rule = LIFECYCLE["flow_rules"]["going_public"]["programs"]
+    for words in ("needs the three checks, also when", "The one exception is what a workflow itself posts", "enough for an automatic review, and for other text once", "finds something or cannot run, nothing of the text is posted"):
+        assert words in rule
+    assert "flow_rules.going_public" in LIFECYCLE["adoption"]["core_rules"]["CR-12"]
+
+
 @pytest.mark.parametrize("behind, barrier", [("2.3.3", "2.3.2"), ("2.4.1", "2.3.3"), ("2.4.2", "2.4.1")])
 def test_a_way_around_a_gate_in_one_profile_only(doc, behind, barrier):
     """What stands behind the first gate_passed of 0.3 is taken only in profiles without Phase 1."""
