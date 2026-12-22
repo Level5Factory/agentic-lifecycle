@@ -269,7 +269,7 @@ def test_the_settings_for_prompteng_fit_the_names_and_the_sizes():
     assert labels == {name: DOC["contexts"][name]["line"] for name in v.CONTEXTS}
     ladder = [f"{name}.{rung}" for name, each in DOC["escalation_and_retry_policy"]["failure_taxonomy"].items() for rung in each.get("recovery_ladder", {"": ""})]
     longest = max(len(given(*place, situation.rstrip("."))) for place in PLACES for situation in ladder)
-    assert longest * 1.05 < settings["budget"], longest
+    assert longest * 1.1 < settings["budget"], longest  # prompteng counts its own lines around each part too
 
 
 def test_the_readme_names_commands_that_exist(tmp_path):
