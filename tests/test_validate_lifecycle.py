@@ -101,7 +101,7 @@ LIFECYCLE_FAULTS = {
     "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
     "2.3.2: the review must be isolated and not led": lambda d: put(step(d, "2.3.2")["roles"], "lead", "Builder"),
     "2.3.2: the review must be isolated": lambda d: step(d, "2.3.2").pop("isolation"),
-    "how main is restored (CR-11)": lambda d: failures(d, "Class_E_Broken_Main").pop("restore"),
+    "how main is restored (CR-11)": lambda d: failures(d, "Class_E_Broken_Main").update(restore=""),
     "does not say when a commit is settled": lambda d: failures(d, "Class_E_Broken_Main").pop("settled"),
     "3.1.1 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.1"),
     "2.4.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "2.1.1")["transitions"][0], "to", "2.4.2"),
