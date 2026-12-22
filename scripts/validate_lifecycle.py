@@ -215,8 +215,9 @@ def check_core_rules(doc, steps):
     beyond = {s for s in steps if phase_of(s) != "0"}
     if beyond & reachable_without("0.3", doc, steps):
         yield "work can start without passing 0.3 (CR-02)"
+    inside = [{s: steps[s] for s in steps if phase_of(s) in p["phases"]} for p in doc["adoption"]["profiles"].values()]
     for barrier, behind, rule in BARRIERS:
-        for step_id in sorted(behind & reachable_without(barrier, doc, steps)):
+        for step_id in sorted(behind & set().union(*(reachable_without(barrier, doc, part) for part in inside))):
             yield f"{step_id} can be reached without passing {barrier} ({rule})"
     for step_id in sorted(s for s in MERGE_STEPS if steps[s].get("gate_decided_by") != [AUTOMATED]):
         yield f"{step_id}: only deterministic checks may allow a merge (CR-09)"
