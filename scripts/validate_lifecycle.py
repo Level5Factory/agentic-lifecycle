@@ -242,7 +242,9 @@ def check_core_rules(doc, steps):
     if not all(policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get(rule) for rule in ("settled", "restore")):
         yield "Class E does not say when a commit is settled and how main is restored (CR-11)"
     leaks = doc["flow_rules"].get("going_public") or {}
-    if len(set(leaks.get("checks") or [])) != 3 or not all(leaks.get(key) for key in LEAK_RULES):
+    checks = leaks.get("checks")
+    three = isinstance(checks, list) and len(checks) == 3 == len({str(check).strip() for check in checks} - {""})
+    if not three or not all(leaks.get(key) for key in LEAK_RULES):
         yield f"going_public needs three different checks and {sorted(LEAK_RULES)} (CR-12)"
     texts = {
         "shared_runtime_header": doc["system_prompts"].get("shared_runtime_header"),

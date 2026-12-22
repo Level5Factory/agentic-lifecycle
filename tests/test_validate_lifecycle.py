@@ -113,6 +113,7 @@ LIFECYCLE_FAULTS = {
     "going_public needs three different checks": lambda d: d["flow_rules"]["going_public"]["checks"].pop(),
     "going_public needs three different": lambda d: put(d["flow_rules"]["going_public"], "checks", ["Read it."] * 3),
     "going_public needs three": lambda d: d["flow_rules"].pop("going_public"),
+    "going_public needs three different checks and": lambda d: put(d["flow_rules"]["going_public"], "checks", "abc"),
     "going_public needs": lambda d: d["flow_rules"]["going_public"].update(already_out=""),
     "shared_runtime_header does not point to": lambda d: put(d["system_prompts"], "shared_runtime_header", "Be careful."),
     "leaked_secret does not point to": lambda d: failures(d, "Class_E_Broken_Main").pop("leaked_secret"),
