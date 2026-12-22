@@ -1,8 +1,8 @@
 # Merge gate specification
 
-What a tool has to check, take in, record and do so that the merge rules in [`lifecycle.yaml`](../lifecycle.yaml) hold without GitHub branch protection. The rules are in steps 2.3.1 to 2.3.5, in `Class_E_Broken_Main`, in `flow_rules` and in the `qa_policy` template. If this file and the lifecycle differ, the lifecycle applies.
+What a tool has to check, take in, record and do so that the merge rules in [`lifecycle.yaml`](../lifecycle.yaml) hold without the branch protection of a code host. The rules are in steps 2.3.1 to 2.3.5, in `Class_E_Broken_Main`, in `flow_rules` and in the `qa_policy` template. If this file and the lifecycle differ, the lifecycle applies.
 
-**Status: draft 22. Nothing here is built yet, so nothing enforces it.** Twenty-one reviews have gone through it, and each found faults. More of them will only show when the tool is built and the examples in section 11 are run. Section 13 lists what is known to be open. It is meant to become a rule pack for a separate checking tool. It assumes no format for rule files or findings.
+**Status: draft 23. Nothing here is built yet, so nothing enforces it.** Twenty-one reviews have gone through it, and each found faults. More of them will only show when the tool is built and the examples in section 11 are run. Section 13 lists what is known to be open. It is meant to become a rule pack for a separate checking tool. It assumes no format for rule files or findings.
 
 ## 1. The idea
 
@@ -23,7 +23,7 @@ Going back means a new commit with exactly the files of the settled one, so ther
 | Bot | Starts reviews, runs the checks and the audit, then merges, settles, restores, reopens or pauses | Decide or change a result |
 | Hooks | Refuse, in an agent's session, the commands that go around the gate | Count as evidence |
 
-Because the checks change nothing, an author can run them before asking for a merge. Where a review runs, in an agent's session or in GitHub Actions, is for the project to choose. Sections 3 and 5 say what holds for it in either place. The other checks run in GitHub Actions. The bot starts them itself, from the workflow in the settled commit. If that one fails or cannot run on `base` too, it takes the one in `head`, once a person signed the change to it. Logs and stored files show no finding of MG-08 or MG-09 in clear text, because in a public repository everybody can read them. Those reports are encrypted for the bot.
+Because the checks change nothing, an author can run them before asking for a merge. Where a review runs, in an agent's session or in CI, is for the project to choose. Sections 3 and 5 say what holds for it in either place. The other checks run in CI, such as GitHub Actions. The bot starts them itself, from the workflow in the settled commit. If that one fails or cannot run on `base` too, it takes the one in `head`, once a person signed the change to it. Logs and stored files show no finding of MG-08 or MG-09 in clear text, because in a public repository everybody can read them. Those reports are encrypted for the bot.
 
 ## 3. What a run takes in
 
@@ -154,7 +154,7 @@ signature: <the bot's signature over the lines above>
 The keys:
 
 - The bot's private key is not a secret of the repository. Whoever can push a branch can add a workflow that reads those.
-- A person's private key is never on a machine or in an account that an agent uses. If agents work under that person's GitHub account, only this signature tells them apart.
+- A person's private key is never on a machine or in an account that an agent uses. If agents work under that person's account, only this signature tells them apart.
 - The public keys are in the policy. A change to them is a change to a protected path, so it needs a signature with an old key.
 
 ## 7. What the bot does
@@ -235,7 +235,7 @@ Without branch protection, anyone with write access can still push to main, forc
 - Agents can delete tags. The bot makes its own again. A person may have to sign once more. If an agent puts an approval back that a person deleted, before the bot saw that or after it lost its `state`, it counts.
 - The code under test runs in the same process as its tests, so a hostile change can fake its own results. MG-12, the review and the protected paths make that harder, not impossible.
 - Anyone with write access can hold up merging by pushing to main again and again, or by disputing a finding about their own push, which then stays until a person decides. A bad push also takes the good ones along that came after it, until their pull requests are merged. If one of those works only together with a push it does not touch, its request fails until somebody joins them.
-- A person who closes a pull request stops it only until someone opens it again, or makes a new one. If agents use that person's GitHub account, nobody can tell who did.
+- A person who closes a pull request stops it only until someone opens it again, or makes a new one. If agents use that person's account, nobody can tell who did.
 - An author can leave a finding behind by putting the same work under another ticket, or under none, on a new branch with new commits. The new review has to find the fault again. Work that a person ordered out can come back in the same way, and its reverts are counted anew.
 - A test of older code goes with a requested revert if it is in the same file as tests of the reverted code. The review has to notice.
 - The gate guards main only. A release from its own branch relies on 2.4.1 and 3.1.2 of the lifecycle.
@@ -294,4 +294,4 @@ The builder decides these, or asks for a rule in the lifecycle:
 - **Failing requests** are checked again whenever main moves, also when the failure cannot depend on main, and with each new commit, also when the attempts of `Class_B_Gate_Failure` are used up.
 - **Keys of the report template** for the repository and the pull request are missing until the lifecycle has a standard for reviews.
 - **A secret on a branch** keeps failing MG-08 after it was removed. The work has to move to a new branch.
-- **GitHub's list of pushes.** Its documentation does not say for how long entries are kept or how soon they appear. The bot notes them in `state` for that reason. On its free plan, private repositories may have no draft pull requests. A label has to stand in there.
+- **Other code hosts.** The words and calls here are those of GitHub, as an example. All of them belong in one small part of the tool, so that another host can take its place. It has to offer changes with drafts, labels and comments that show their author, a result for each commit, and a list of pushes. GitHub's documentation does not say for how long that list is kept or how soon entries appear, so the bot notes them in `state`. Its free plan may have no drafts in private repositories. A label has to stand in there.
