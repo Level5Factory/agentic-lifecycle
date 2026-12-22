@@ -145,6 +145,7 @@ LIFECYCLE_FAULTS = {
     "4.2: the gate does not ask for": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
     "only the Planner closes and opens issues": lambda d: permissions(d, "Builder")["allowed_tools"].append("update_issues"),
     "open_issues must not be trusted": lambda d: put(d["external_inputs"]["open_issues"], "trusted", True),
+    "branch_cleanup.others mentions step 2.9.7": lambda d: put(d["branch_cleanup"], "others", "At 2.9.7."),
     "backlog_policy.triage mentions step 2.9.9": lambda d: put(d["backlog_policy"], "triage", "At 2.9.9."),
     # Artifacts
     "input wish_list.yaml is neither produced": lambda d: step(d, "2.3.1")["inputs"].append("wish_list.yaml"),
@@ -210,6 +211,8 @@ def test_the_leak_rule_needs_three_different_checks(doc, change):
 
 @pytest.mark.parametrize("name", LIFECYCLE["branch_cleanup"])
 def test_every_part_of_the_branch_rule_is_needed(doc, name):
+    doc["branch_cleanup"][name] = ""
+    assert f"branch_cleanup has no {name}" in v.check_lifecycle(doc)
     del doc["branch_cleanup"][name]
     assert f"branch_cleanup has no {name}" in v.check_lifecycle(doc)
 

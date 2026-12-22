@@ -39,7 +39,7 @@ BARRIERS = [
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
-BRANCH_RULES = {"delete", "keep", "unmerged", "how", "when"}
+BRANCH_RULES = {"delete", "keep", "others", "how", "who"}
 REVIEW_RULES = {"conduct", "areas", "severity", "reviewer", "follow_up", "evaluation", "changes"}
 REVIEW_GATES = {"2.3.2": "every area of review_standard", "2.3.4": "review_standard.follow_up", "4.1": "review_standard.evaluation", "4.2": "review_standard.changes"}
 REVIEW_AREAS = {"correctness", "corner_cases", "tests", "quality", "performance", "security", "secrecy", "governance", "improvements"}
