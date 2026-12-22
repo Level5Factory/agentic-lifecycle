@@ -34,5 +34,11 @@ guide:
   round-2: { commit: "draft", verdict: "BLOCK", blocking: "R-01: an agent was no longer told to look for a pause before it starts. Corrected with literal expectations in the tests" }
 policy-settings:
   round-1: { commit: "draft", verdict: "PASS", blocking: "None. Fourteen smaller findings, RV-01 to RV-14. All but RV-09 and RV-14 were settled before the push" }
+gate-specification: # draft 25 of specs/merge-gate.md
+  round-1: { commit: "draft", verdict: "BLOCK", blocking: "B1 and B2: work with a leak that only a review had found was opened again, and reports went out without the check for leaks" }
+  round-2: { commit: "draft", verdict: "BLOCK", blocking: "C1: after an order to take a push out, it and the work on top of it waited for an answer that nobody asked for" }
+  round-3: { commit: "draft", verdict: "BLOCK", blocking: "D1: the same for work on top of a cancelled ticket. The question is gone, and the order itself now says how the work comes back" }
+  round-4: { commit: "draft", verdict: "BLOCK", blocking: "E1: a ticket that was blocked until its specification is corrected became ready after a revert" }
+  round-5: { commit: "draft", verdict: "PASS", blocking: "None. Of its smaller points, F1, F2, F4, F6 and F7 were settled afterwards, without another round. F3, F5 and F8, and what is left of C1, C2 and C14, are open" }
 open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, A4 and I2 of round 6 of pull request 7, and ZD-10 to ZD-12. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
 lesson: "A session that is asked for the complete list finds several faults at once, and a second one that looks only at the corrections finds most of the rest. Where serious faults went on, a simpler rule settled them, and another patch did not."
