@@ -46,6 +46,11 @@ round-18:
   by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
   verdict: "BLOCK"
   blocking: "2.3.4 waited for a person whom no rule told anybody to ask. Now it waits only for the answer to that person's own order, for which there is a trigger. Four smaller points were corrected too: 2.4.1 repeats that a late review has to be finished, the prompt of Governance names qa_policy.yaml, a blocked ticket turns its change into a draft, and the validator checks who decides 2.3.2"
+round-19:
+  reviewed_commit: "e8a1294"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "An agent could end a pause, or lift the block that a person had put on a ticket, by changing a record, which nobody reviews. Now such a stop holds until there is evidence that the person lifted it. CR-10 names the exception for a restore, and the validator asks for the two directories that must be protected. Open: it does not check that record_paths and code_paths do not overlap"
 last_round: "The last review looks at the commit that adds the newest entry here. Its result stands on the pull request, because an entry about it would change that commit."
 open:
   R9-01: "Its BLOCKING part, a bad commit that stayed on main because another came after it, was found gone in round 11 (188). What is left is ADVISORY: commits that arrived in one push go out and come back as one change, so a good one waits for the bad one beside it. Pushes are judged as a whole, so this stays"

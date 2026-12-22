@@ -224,8 +224,8 @@ def check_core_rules(doc, steps):
         yield "2.3.2: the review must be isolated and not led by the author's role (CR-10)"
     if "Independent_Review" not in doc["system_prompts"]:
         yield "system_prompts has no Independent_Review for 2.3.2 (CR-10)"
-    if not doc["artifact_templates"]["qa_policy"].get("protected_paths"):
-        yield "qa_policy protects no path (CR-09)"
+    if not {"governance/", ".github/"} <= set(doc["artifact_templates"].get("qa_policy", {}).get("protected_paths") or []):
+        yield "qa_policy must protect governance/ and .github/ (CR-09)"
 
     if not any(t["to"] == "3.2.2" and t.get("gate") == "any" for t in steps["3.2.1"].get("transitions", [])):
         yield "3.2.1: an incident must not wait for the gate"
