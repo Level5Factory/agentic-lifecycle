@@ -26,6 +26,9 @@ REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
 CLOSE_REASONS = {"done", "duplicate", "obsolete", "not_wanted"}
+BACKLOG_RULES = {"next_piece", "claim", "keep_going", "urgent", "triage", "closing", "keep_open", "tickets", "reopen", "measure"}
+TRIAGE_STEPS = {"1.1.1", "2.1.1", "4.2"}
+LEAK_RULES = {"covers", "passed", "private", "programs", "already_out"}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
 # Steps that nothing may go around: the step, what lies behind it, and the core rule.
 BARRIERS = [
@@ -242,10 +245,18 @@ def check_core_rules(doc, steps):
     if not all(policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get(rule) for rule in ("settled", "restore")):
         yield "Class E does not say when a commit is settled and how main is restored (CR-11)"
     leaks = doc["flow_rules"].get("going_public") or {}
-    if len(leaks.get("checks") or []) != 3 or not all(leaks.get(key) for key in ("covers", "passed", "already_out")):
-        yield "going_public must name three checks, what they cover and what to do about a leak (CR-12)"
-    if "going_public" not in doc["system_prompts"].get("shared_runtime_header", ""):
-        yield "shared_runtime_header does not tell agents about going_public (CR-12)"
+    if len(set(leaks.get("checks") or [])) != 3 or not all(leaks.get(key) for key in LEAK_RULES):
+        yield f"going_public needs three different checks and {sorted(LEAK_RULES)} (CR-12)"
+    texts = {
+        "shared_runtime_header": doc["system_prompts"].get("shared_runtime_header"),
+        "human_in_the_loop_triggers": policy.get("human_in_the_loop_triggers"),
+        "leaked_secret": policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get("leaked_secret"),
+    }
+    for name in sorted(name for name, text in texts.items() if "flow_rules.going_public" not in str(text)):
+        yield f"{name} does not point to flow_rules.going_public (CR-12)"
+    for role, prompt in doc["system_prompts"].items():
+        if role != "shared_runtime_header" and "{{shared_runtime_header}}" not in prompt["template"]:
+            yield f"system_prompts.{role} leaves out the rules for every agent"
 
 
 def check_artifacts(doc, steps):
@@ -367,15 +378,21 @@ def check_references(doc, steps):
             yield f"role {role} has no system prompt"
 
 
-def check_backlog(doc):
+def check_backlog(doc, steps):
     policy = doc["backlog_policy"]
     if set(policy.get("close") or {}) != CLOSE_REASONS:
         yield f"backlog_policy.close must have exactly {sorted(CLOSE_REASONS)}"
-    for rule in ("triage", "keep_open", "reopen"):
-        if not policy.get(rule):
-            yield f"backlog_policy has no {rule}"
+    for name in sorted(BACKLOG_RULES - {name for name, text in policy.items() if text}):
+        yield f"backlog_policy has no {name}"
+    for name in sorted(name for name, text in (policy.get("close") or {}).items() if not text):
+        yield f"backlog_policy.close.{name} is empty"
     if doc["external_inputs"].get("open_issues", {}).get("trusted") is not False:
         yield "open_issues must not be trusted, because anybody can write one (CR-08)"
+    for step_id in sorted(s for s in TRIAGE_STEPS if "open_issues" not in steps[s].get("optional_inputs", [])):
+        yield f"{step_id}: triage needs open_issues"
+    permissions = doc["artifact_templates"]["autonomy_matrix"]["role_permissions"]
+    if {role for role, may in permissions.items() if "update_issues" in may["allowed_tools"]} != {"Planner"}:
+        yield "only the Planner closes and opens issues, so only it has update_issues"
 
 
 def check_lifecycle(doc):
@@ -388,7 +405,7 @@ def check_lifecycle(doc):
         check_artifacts(doc, steps),
         check_permissions(doc, steps),
         check_policy(doc, steps),
-        check_backlog(doc),
+        check_backlog(doc, steps),
         check_references(doc, steps),
     ):
         problems.extend(found)
