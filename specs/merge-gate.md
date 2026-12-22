@@ -33,7 +33,7 @@ Because the checks change nothing, an author can run them before asking for a me
 | `head` | The newest commit of that pull request when the run starts |
 | `base` | The settled commit, which has to be the newest on main |
 | `candidate` | `head` merged into `base`, built by the bot. Checks that run code run it on this, so the branch need not be updated when main moves |
-| `policy` | `qa_policy.yaml` from `base`, never from the change |
+| `policy` | `qa_policy.yaml` from `base`, never from the change. One exception repairs a faulty policy: if one of its commands fails or cannot run on `base` too, and `head` has the approval `protected-paths` that names this file, the version in `candidate` applies |
 | `task` | The title and acceptance criteria of the ticket in `dev_backlog.yaml`, and the requirements and specification it traces to. For a change without a ticket, the gate and outputs of the step it names. For a push that names nothing, or whose ticket is not in the backlog yet, and for the request that brings it back, the living documents of the lifecycle. They come from `base`, or from `head` if `base` does not have the ticket yet |
 | `reports` | All review reports for this ticket, for this pull request, or for any commit between `base` and `head`. They come from `state`. The copies in the change are for readers, so changing or deleting one has no effect |
 | `approvals` | The signatures of the people in `human_approvers` (section 6) |
@@ -248,7 +248,7 @@ Each check needs at least one example for each of its three results. These shoul
 
 Requests:
 
-- A change that raises its own limits in `qa_policy.yaml`: judged by the old limits, and fails MG-14. One that breaks its syntax, with an approval: fails MG-01.
+- A change that raises its own limits in `qa_policy.yaml`: judged by the old limits, and fails MG-14. One that repairs a command which cannot run on main: judged by its own version once it is approved. One that breaks its syntax, with an approval: fails MG-01.
 - Code pushed after the review: fails MG-16. A log entry pushed after it, or main moving: still passes. Any commit pushed during the run: not merged in this run.
 - A report that the author wrote, changed or deleted: no effect. A request that contains the commits of another change, which was reverted after the review: not merged while that ticket has a pause, and otherwise reviewed anew.
 - A second review that no longer mentions a finding, or a pull request that then names another ticket: the finding stays open.

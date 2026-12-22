@@ -51,8 +51,18 @@ round-19:
   by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
   verdict: "BLOCK"
   blocking: "An agent could end a pause, or lift the block that a person had put on a ticket, by changing a record, which nobody reviews. Now such a stop holds until there is evidence that the person lifted it. CR-10 names the exception for a restore, and the validator asks for the two directories that must be protected. Open: it does not check that record_paths and code_paths do not overlap"
+round-20:
+  reviewed_commit: "8df46c2"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "The procedure for projects without a merge bot did not hand the open findings to the next reviewer, so none could ever be closed. Now it does. It also says from which commit on it applies, a Class_D halt does not stop the restoring of main, and the validator asks what a reviewer sees and never sees"
+round-21:
+  reviewed_commit: "f868d07"
+  verdict: "BLOCK"
+  blocking: "R21-01 to R21-04, in a review that was asked for the complete list: work that was cancelled after 2.4.1 was released all the same, settled work that a person ordered out came back without their answer, a cancelled ticket could return as another one, and a wrong command in qa_policy.yaml blocked its own repair"
+  advisory: "R21-05 to R21-12, R21-14, R21-15, R21-17 to R21-19, R21-21 and R21-25 were fixed too, in full or in the part that matters most. R21-16 stays as it is on purpose: the time that a person has to sign for a push by hand is a setting"
 last_round: "The last review looks at the commit that adds the newest entry here. Its result stands on the pull request, because an entry about it would change that commit."
 open:
   R9-01: "Its BLOCKING part, a bad commit that stayed on main because another came after it, was found gone in round 11 (188). What is left is ADVISORY: commits that arrived in one push go out and come back as one change, so a good one waits for the bad one beside it. Pushes are judged as a whole, so this stays"
-  others: "R7-03, R8-04, R8-06, R10-05, R10-09, R11-07, R11-08, R13-03, R13-04, R14-07, R15-08, R16-11, R16-12, P-11, P-14, M-17, M-19 and M-20. All are ADVISORY or IMPROVEMENT, for a later change"
+  others: "R7-03, R8-04, R8-06, R10-05, R10-09, R11-07, R11-08, R13-03, R13-04, R14-07, R15-08, R16-11, R16-12, R21-13, R21-20, R21-22 to R21-24, P-11, P-14, M-17, M-19 and M-20. All are ADVISORY or IMPROVEMENT, for a later change"
 lesson: "From round 5 on, most blocking findings were in the fixes of the round before, all in the rule for a broken main. Patching it did not help. Making it simpler did, in rounds 10 and 12."

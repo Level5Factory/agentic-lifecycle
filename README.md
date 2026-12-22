@@ -64,11 +64,11 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    for unresolved events, and then find the current step. It is 0.1 if audit_logs/gate_log.yaml
    has no entries. Then read that step and the templates of its outputs. `artifact_layout` says
    where files go, and `escalation_and_retry_policy` says what to do when a gate fails.
-   Until the project has a merge bot, `adoption.without_a_merge_bot` says how to review and merge.
+   If you review at 2.3.2, read only what you were given. Without a merge bot, see `adoption.without_a_merge_bot`.
    Keep to the role you were given, and never decide the gate of a step you lead.
    ```
 
-5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record.
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name the commit on main from which on agents may merge (`flow_rules.merge_gate_start`).
 
 The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
 
@@ -78,11 +78,11 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It can block the change. It cannot approve it (2.3.2).
 3. **Checks decide.** Build, tests, coverage, scans, size and protected paths must all pass on the exact commit. No agent can overrule them (2.3.3).
 4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, its review is disputed, or you ordered its work out before.
-5. **A broken main is restored first.** Then the ticket starts again with the failure log. After repeated failures, merging stops until a person allows it (`Class_E_Broken_Main`).
+5. **A broken main is restored first.** Then the ticket starts again with the failure log. After repeated failures, or if a commit that went around the gate needs your decision, merging stops until you have decided (`Class_E_Broken_Main`).
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
 
-What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, agent sessions do its work, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
+What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
 ### What you can change
 
