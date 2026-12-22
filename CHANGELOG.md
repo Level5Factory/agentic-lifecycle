@@ -16,7 +16,7 @@ Review and QA for every change, from a proposal by the maintainer. It is a major
 - **A release holds only verified work.** Changes now reach main before 2.4.1, so 2.4.1 refuses a commit that is not settled or has unverified work of another release, and a release that is not alone on main gets a branch of its own.
 - A merge receipt, not `gate_log.yaml`, records a pass at 2.3.1 to 2.3.3. A log entry about a merge would need a merge of its own.
 - Core rules CR-09, CR-10 and CR-11 are new. `adoption.without_a_merge_bot` says how to follow them before the merge bot exists.
-- Clearer than in 2.0.0: which alerts wait for a rollout, when another release may start, and that approved changes to the lifecycle go under `tailoring` while `UPSTREAM` ones are only reported. A failed `STANDARD` criterion now becomes a `DEFERRED` ticket for the next cycle.
+- Clearer than in 2.0.0: which alerts wait for a rollout, when another release may start, and that approved changes to the lifecycle go under `tailoring` while `UPSTREAM` ones are only reported. A failed `STANDARD` criterion now becomes a `DEFERRED` ticket for the next cycle. Step 3.2.2 no longer needs `deployment_receipt.yaml`, because a rollout that failed may have left none.
 
 New files: `qa_policy.yaml` and `review_report.yaml`. An adoption record needs commands for 2.3.4 and 2.3.5, and its commands for 2.3.2 and 2.3.3 now mean something else.
 
