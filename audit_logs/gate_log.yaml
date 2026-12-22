@@ -45,3 +45,14 @@ entries:
     reason: "The 8 findings of round 3 are fixed, but the fixes brought 6 BLOCKING findings of their own"
     evidence: ["verification/reviews/pr-1.yaml#round-4"]
     decided_at: "2026-12-22T09:45:00Z"
+  - gate_id: "GATE-005"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "3aba539a4e7544f3f2dae1a01b5131c76f7ad5e7"
+    attempt: 5
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "The 6 findings of round 4 are fixed, and the fixes brought 2 BLOCKING findings of their own"
+    evidence: ["verification/reviews/pr-1.yaml#round-5"]
+    decided_at: "2026-12-22T09:53:25Z"

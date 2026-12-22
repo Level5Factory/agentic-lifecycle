@@ -95,7 +95,7 @@ Step 4.2 of every cycle asks each project what went wrong. Faults in the lifecyc
 | Minor | Something is added that projects can ignore |
 | Patch | Wording is clearer and nothing else changes |
 
-To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml` and `validate_lifecycle.py`, update the version and `ref` in your adoption record, and run the check. Both files are signed files, so pass steps 0.1 to 0.3 with them before you work under the new version.
+To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml` and `validate_lifecycle.py`, update the version and `ref` in your adoption record, and run the check. `lifecycle.yaml` and the adoption record are signed files, so pass steps 0.1 to 0.3 before you work under the new version.
 
 ## Work on this repository
 

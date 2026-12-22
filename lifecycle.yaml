@@ -331,7 +331,7 @@ lifecycle:
         inputs: ["alignment_manifest.yaml", "guardrail_policy.yaml", "available_compute_token_quotas"]
         optional_inputs: ["lifecycle_patch_pr.yaml"]
         outputs: ["autonomy_matrix.yaml"]
-        exit_gate: "Budget allocations plus the contingency reserve sum to <= 100% of available quota, all agent roles have explicit permission scopes, every approved change in lifecycle_patch_pr.yaml that targets a signed file is applied, and Human_Operator has signed off all of flow_rules.signed_files. A sign-off covers as many cycles as cycles_per_sign_off says, and ends early when anything but the cycle_id changes in one of the files."
+        exit_gate: "Budget allocations plus the contingency reserve sum to <= 100% of available quota, all agent roles have explicit permission scopes, every approved change in lifecycle_patch_pr.yaml with scope PROJECT that targets a signed file is applied (one to lifecycle.yaml goes under tailoring in lifecycle-adoption.yaml, and the copy stays unedited), and Human_Operator has signed off all of flow_rules.signed_files. A sign-off covers as many cycles as cycles_per_sign_off says, and ends early when anything but the cycle_id changes in one of the files."
         transitions:
           - { when: "other work was interrupted for this change, and it adds no scope", to: "RESUME" }
           - { when: "there is nothing to research or build, READY and DEFERRED tickets included, and a service is in operation", to: "3.2.1" }
@@ -607,7 +607,7 @@ lifecycle:
             exit_gate: "Every ticket of this release is VERIFIED_CLOSED, or DEFERRED or CANCELLED with a reason that Governance accepts, the bundle is built from verified_commit, and Governance signs off on release readiness. In a profile without Phase 3, the Builder then publishes the bundle."
             transitions:
               - { when: "gate_passed", to: "3.1.1" }
-              - { when: "another release of this cycle has READY tickets", to: "2.3.1" }
+              - { when: "another release has READY tickets that passed 2.2.3", to: "2.3.1" }
               - { when: "gate_passed", to: "4.1" }
 
   - phase_id: "3"
@@ -640,7 +640,7 @@ lifecycle:
             transitions:
               - { gate: "failed", when: "Governance refused the start and attempts remain", to: "2.4.2" }
               - { gate: "failed", when: "the release was rolled back", to: "3.2.2" }
-              - { when: "another release of this cycle has READY tickets", to: "2.3.1" }
+              - { when: "another release has READY tickets that passed 2.2.3", to: "2.3.1" }
               - { when: "gate_passed", to: "3.2.1" }
 
       - sub_phase_id: "3.2"
@@ -658,7 +658,7 @@ lifecycle:
             outputs: ["ops_health_digest.yaml", "anomaly_alerts.yaml"]
             exit_gate: "One ops_health_digest.yaml is issued per operations window, and every SLA breach or behavioral drift in it has an alert. The step repeats for as long as the service runs, also while incidents are handled and later cycles are under way."
             transitions:
-              - { gate: "any", when: "outside a rollout, which 3.1.2 handles: SLA breach, behavioral drift, scheduled maintenance window, or Human_Operator asks to retire the service", to: "3.2.2" }
+              - { gate: "any", when: "an SLA breach or behavioral drift that 3.1.2 is not already rolling back, a scheduled maintenance window, or Human_Operator asks to retire the service", to: "3.2.2" }
               - { gate: "any", when: "Human_Operator asks for a change that meets adoption.small_change", to: "2.1.1" }
               - { gate: "any", when: "Human_Operator brings new scope", to: "0.1" }
               - { when: "the retrospective cadence in autonomy_matrix.yaml is due, or a Class D breach was contained since the last audit", to: "4.1" }
@@ -678,7 +678,7 @@ lifecycle:
               - { when: "disposition is EMERGENCY_HOTFIX", to: "2.3.1" }
               - { when: "disposition is INGEST_TO_DEV_BACKLOG", to: "2.2.1" }
               - { when: "disposition is DECOMMISSION", to: "4.1" }
-              - { when: "disposition is MITIGATED_CLOSED for a rollback at 3.1.2, and another release of this cycle has READY tickets", to: "2.3.1" }
+              - { when: "disposition is MITIGATED_CLOSED for a rollback at 3.1.2, and another release has READY tickets that passed 2.2.3", to: "2.3.1" }
               - { when: "disposition is MITIGATED_CLOSED", to: "3.2.1" }
 
   - phase_id: "4"

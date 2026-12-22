@@ -59,3 +59,10 @@ round-4: # what changed since round 3, with the open findings of round 3
     U-05: "An event stopped more than it named, because it had no subject. FIXED."
     U-06: "The changelog described two of the changes wrongly. FIXED."
   advisory: "U-07 to U-15 fixed. Five older points are open and listed in the pull request."
+round-5: # what changed since round 4, with the open findings of round 4
+  reviewed_commit: "3aba539a4e7544f3f2dae1a01b5131c76f7ad5e7"
+  verdict: "BLOCK"
+  blocking:
+    W-01: "Drift, maintenance and retirement could wait for a rollout that does not handle them. FIXED at 3.2.1."
+    W-02: "0.3 demanded edits to lifecycle.yaml that the README's comparison rejects. FIXED: they go under tailoring."
+  advisory: "U-01 to U-06 are fixed. W-03 and W-04 fixed, W-04 also at 2.4.2 and 3.1.2."
