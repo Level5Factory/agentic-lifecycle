@@ -27,7 +27,8 @@ CORE_RULES = {f"CR-{number:02}" for number in range(1, 9)}
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
-NO_CHECK = {"", ":", "true", "exit 0"}
+NO_CHECK = {"", ":", "true", "/bin/true", "exit 0"}
+ROOT_FILES = "./*"
 
 
 def steps_in_order(doc):
@@ -148,12 +149,15 @@ def check_flow(doc, steps):
         for transition in step.get("transitions", []):
             if transition["to"] not in {end, resume, *steps}:
                 yield f"{step_id}: transition to unknown step {transition['to']}"
-            if transition.get("gate", "failed") != "failed":
-                yield f"{step_id}: a transition's gate can only be 'failed'"
+            gate = transition.get("gate")
+            if gate not in {None, "failed", "any"}:
+                yield f"{step_id}: a transition's gate can only be 'failed' or 'any'"
+            if gate == "any" and "runs_until" not in step:
+                yield f"{step_id}: only a step with runs_until may move on without its gate"
             back = order.index(transition["to"]) <= order.index(step_id) if transition["to"] in steps else False
-            if "gate" in transition and not back and (step_id, transition["to"]) != ROLLBACK:
+            if gate == "failed" and not back and (step_id, transition["to"]) != ROLLBACK:
                 yield f"{step_id}: a failed gate leads forward to {transition['to']}"
-        if step.get("transitions") and all("gate" in t for t in step["transitions"]):
+        if step.get("transitions") and all(t.get("gate") == "failed" for t in step["transitions"]):
             yield f"{step_id}: has no transition for a passed gate"
 
     known_phases = {phase["phase_id"] for phase in doc["lifecycle"]}
@@ -191,6 +195,9 @@ def reachable_without(removed, doc, steps):
 
 def check_core_rules(doc, steps):
     """The core rules that show in the structure. CR-01 is in check_steps."""
+    unsigned = {"lifecycle.yaml", "lifecycle-adoption.yaml", "autonomy_matrix.yaml"} - set(doc["flow_rules"]["signed_files"])
+    if unsigned:
+        yield f"signed_files leaves out {sorted(unsigned)} (CR-02)"
     if set(doc["adoption"]["core_rules"]) != CORE_RULES:
         yield f"core_rules must be exactly {sorted(CORE_RULES)}"
     if steps["0.3"].get("gate_decided_by") != [HUMAN]:
@@ -348,15 +355,16 @@ def check_lifecycle(doc):
 def check_layout(doc, overrides):
     layout = doc["artifact_layout"]
     for directory in overrides:
-        if directory not in layout or directory == "./":
+        if directory not in layout or directory == ROOT_FILES:
             yield f"layout_overrides cannot rename {directory}"
-    final = {d: posixpath.normpath(overrides.get(d, d)) for d in layout if d != "./"}
+    final = {d: posixpath.normpath(overrides.get(d, d)) for d in layout if d != ROOT_FILES}
     for directory, path in final.items():
         if path == "." or path.startswith(("/", "..")):
             yield f"layout_overrides puts {directory} at {path}, which is not a directory inside the project"
         for other, other_path in final.items():
             inside = path == other_path or path.startswith(other_path + "/")
-            if inside and layout[directory]["owner"] != layout[other]["owner"]:
+            separate = {layout[directory].get("append_only"), layout[other].get("append_only")} == {True, None}
+            if inside and (separate or layout[directory]["owner"] != layout[other]["owner"]):
                 yield f"layout_overrides puts {directory} inside {other}, which {layout[other]['owner']} owns"
 
 
@@ -379,7 +387,7 @@ def check_adoption(doc, record):
     for key in ("name", "human_operator"):
         if not text_in(record.get("project"), key):
             yield f"project.{key} is empty"
-    if text_in(record.get("project"), "human_operator") in doc["roles"]:
+    if text_in(record.get("project"), "human_operator").lower() in {role.lower() for role in doc["roles"]}:
         yield "project.human_operator must name a person, not a role"
 
     for tier in sorted({t["model_tier"] for t in doc["routing_rubric"]["tiers"].values()}):
@@ -391,7 +399,8 @@ def check_adoption(doc, record):
         yield f"profile '{record.get('profile')}' is not one of {sorted(doc['adoption']['profiles'])}"
     for step_id, step in all_steps(doc).items():
         needed = profile and phase_of(step_id) in profile["phases"] and AUTOMATED in step["gate_decided_by"]
-        if needed and text_in(record.get("automated_checks"), step_id) in NO_CHECK:
+        command = text_in(record.get("automated_checks"), step_id)
+        if needed and (command in NO_CHECK or command.startswith("#")):
             yield f"automated_checks has no command for step {step_id}"
 
     yield from check_layout(doc, record.get("layout_overrides") or {})
@@ -438,13 +447,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     problems = problems_from(args.lifecycle, check_lifecycle)
-    if args.adoption and not problems:
+    if args.adoption is not None and not problems:
         doc = load(args.lifecycle)
         problems = problems_from(args.adoption, lambda record: check_adoption(doc, record))
 
     for problem in problems:
         print(f"- {problem}")
-    checked = args.lifecycle + (f" and {args.adoption}" if args.adoption else "")
+    checked = args.lifecycle + (f" and {args.adoption}" if args.adoption is not None else "")
     print(f"{checked}: {len(problems)} problem(s)" if problems else f"{checked}: OK")
     return 1 if problems else 0
 

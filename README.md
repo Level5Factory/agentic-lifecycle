@@ -43,7 +43,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
 3. **Check it**, now and in CI. The script needs Python 3.10 or later and PyYAML. It finds an inconsistent lifecycle or an incomplete record. The comparison finds a copy that someone edited, which the script cannot.
 
-   ```sh
+   ```bash
    cd governance
    REF=$(sed -n 's/^  ref: "\([^"]*\)".*/\1/p' lifecycle-adoption.yaml)
    BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
@@ -59,17 +59,17 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
    ```markdown
    This project follows governance/lifecycle.yaml with the profile in
-   governance/lifecycle-adoption.yaml. First read governance/control_actions.yaml. If any event
-   in it is unresolved and you are not the one resolving it, stop.
-   Then read `flow_rules`, `adoption.core_rules`, and `shared_runtime_header` and your role's
-   entry in `system_prompts`. Find the current step from the latest entries in
+   governance/lifecycle-adoption.yaml, which also lists tailored rules and renamed directories.
+   Read `flow_rules`, `adoption.core_rules`, and `shared_runtime_header` and your role's entry
+   in `system_prompts`. As `flow_rules.starting_work` says, check governance/control_actions.yaml
+   for unresolved events before you act. Find the current step from the latest entries in
    audit_logs/gate_log.yaml, or start at 0.1 if there are none. Then read that step and the
    templates of its outputs. `artifact_layout` says where files go, and
    `escalation_and_retry_policy` says what to do when a gate fails.
    Keep to the role you were given, and never decide the gate of a step you lead.
    ```
 
-5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3.
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record.
 
 The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
 
@@ -105,4 +105,4 @@ python scripts/validate_lifecycle.py lifecycle.yaml
 python -m pytest -q
 ```
 
-The validator checks that every step can be reached and can end, that no lead decides its own gate, that every input exists by the time it is needed and every output is used, that every failure has a route, and that each directory has one owner. It cannot judge whether a rule is a good one.
+The validator checks that every step can be reached and can end, that no lead decides its own gate, that some earlier step can produce every input and every output is listed as an input, that every failure has a route, and that each directory has one owner. It cannot judge whether a rule is a good one.

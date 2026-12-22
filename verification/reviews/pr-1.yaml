@@ -35,3 +35,16 @@ round-2:
     S-07: "Agents could give themselves a new cycle budget. FIXED with cycles_per_sign_off."
     S-08: "Staging fixes could ship unverified. FIXED: any committed change returns to 2.3.1."
   advisory: "S-09 to S-28 fixed."
+round-3:
+  reviewed_commit: "da316fc144fef88c1772b71f9bc9409a5f0ca30a"
+  verdict: "BLOCK"
+  blocking:
+    T-01: "One open event stopped production monitoring and rollback. FIXED: an event stops only what it names."
+    T-02: "An SLA breach waited for the monitoring window to close. FIXED with gate: any at 3.2.1."
+    T-03: "The Builder's root path could be read as the whole repository. FIXED: ./* is root files only."
+    T-04: "The Builder owned the CI that judges it. FIXED: CI definitions belong to Governance."
+    T-05: "Agents could replace the gate commands or the named person. FIXED: the lifecycle and the adoption record are signed files."
+    T-06: "READY and DEFERRED tickets could be dropped. FIXED at 0.3 and 3.2.2."
+    T-07: "Normal progress used up the retry limit. FIXED: only transitions that say so count."
+    T-08: "The README claimed more than the validator checks. FIXED."
+  advisory: "T-09, T-10 and T-12 to T-21 fixed. T-11, a direct way to retry an interrupted rollout, is open: for now it needs a ticket."

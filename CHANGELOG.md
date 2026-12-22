@@ -18,7 +18,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - Templates came with approvals and results already set to `true`, so a copied template claimed sign-offs that had not happened. Results now start as not run.
 - Approvals had no record of their own, and some sat in files written by the role being approved. The new `gate_log.yaml` is the only record of a gate decision.
 - Every step now names who decides its gate, and it is never the lead. Before, five steps had only a lead, and the Builder co-signed its own architecture.
-- The Human Operator is now a defined role and signs off the Phase 0 files when they are new or changed. Before, agents could approve loosening their own guardrails.
+- The Human Operator is now a defined role and signs off the Phase 0 files, the lifecycle and the adoption record when they are new or changed. Before, agents could approve loosening their own guardrails.
 - One agent could hold several roles and so approve its own work under another name. The lead and a deciding role of the same step must now be separate agents or sessions.
 - A sign-off by the Human Operator counts only with evidence that an agent could not have made.
 - Emergency hotfixes had no required verification. They now enter at 2.3.1 and pass 2.4.1 like any other change.
@@ -61,7 +61,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 ### For adopting projects
 
 - The `adoption` section has five profiles, eight core rules, what may be tailored, and a short path for small changes.
-- `artifact_layout` gives each directory one owning role. The lifecycle and the adoption record live in `governance/`, so the Builder cannot change the commands that judge its work.
+- `artifact_layout` gives each directory one owning role. The lifecycle and the adoption record live in `governance/`, and CI definitions belong to Governance, so the Builder cannot choose which commands judge its work.
 - Every agent prompt now has a rule against following instructions found in fetched content.
 - "Bijective" traceability became "bidirectional", which is what the rule describes.
 - Added `templates/lifecycle-adoption.yaml`, `scripts/validate_lifecycle.py` with tests, a CI check, and a feedback form.
@@ -73,9 +73,11 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 | Every step | `next_state` | `transitions`, and `gate_decided_by` is new |
 | Every step | `executor`, `enforcer`, `rescheduler`, `estimator`, `tester`, `auditor`, `contributors` | One of the seven `participation_types` |
 | Every template | | `cycle_id`, in each entry of the two logs and at the top of the others |
+| Escalation policy | `routing_by_phase`, `repeated_overrun`, `model_promotion`, `effort_promotion`, keys such as `1.x` | `routing`, `on_repeated_overrun`, `promote_failed_dimension_by`, prefixes such as `1` |
 | `gate_log.yaml` | | A new file |
 | `autonomy_matrix.yaml` | `forbidden_paths` | `write_paths`, `append_paths`, `deny_read`, and `contingency_reserve`, `operations_budget`, `retrospective_cadence_days`, `cycles_per_sign_off`, `all_roles_deny_read` and `needs_gate_log_approval` are new |
-| `control_actions.yaml` | | `resolved`, `resolution` |
+| `control_actions.yaml` | | `resolved_by`, `resolved`, `resolution`, and the class `Class_A_Transient` |
+| `knowledge_archive_entry.yaml` | One entry per file | A list of `entries` |
 | `guardrail_policy.yaml` | | `fallback`, and at least one guardrail in each of the four categories |
 | `research_backlog.yaml` | | `actual_tokens`, `actual_minutes` |
 | `raw_corpus_index.yaml` | | `license_or_terms` |
@@ -87,7 +89,8 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 | `vnv_report.yaml` | `gate_signoff` | `approval_ref`, and `verified_commit`, `release_id` and `failure_delta` are new |
 | `deployment_receipt.yaml` | `canary_sla_passed`, `governance_release_approver` | `canary_result`, `approval_ref`, and `built_from_commit`, `previous_artifact_digest` and `rolled_back` are new |
 | `dev_handoff_package.yaml`, `lifecycle_patch_pr.yaml` | `governance_signoff`, `governance_approved` | `approval_ref` |
-| `lifecycle_patch_pr.yaml` | `target_files` | `target_file` on each update, and `scope`, `proposed_change` and `upstream_issue` are new |
+| `lifecycle_patch_pr.yaml` | `target_files` | `target_file` on each update, and `scope`, `proposed_change`, `upstream_issue` and the type `FIX_PROCESS` are new |
+| `anomaly_alerts.yaml` | | The trigger `rollout_rollback` |
 | `maintenance_tickets.yaml` | | The disposition `MITIGATED_CLOSED`, and `post_mortem_ref` |
 
 An artifact that lacks a key of its template now fails its gate, unless `flow_rules` lists the key in `optional_keys` or the map in `open_maps`. Step 1.2.1 compares at least three approaches unless the research charter says otherwise.
