@@ -145,6 +145,7 @@ LIFECYCLE_FAULTS = {
     "4.2: the gate does not ask for": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
     "only the Planner closes and opens issues": lambda d: permissions(d, "Builder")["allowed_tools"].append("update_issues"),
     "open_issues must not be trusted": lambda d: put(d["external_inputs"]["open_issues"], "trusted", True),
+    "4.2: the gate does not ask for branch_cleanup.others": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
     "branch_cleanup.others mentions step 2.9.7": lambda d: put(d["branch_cleanup"], "others", "At 2.9.7."),
     "backlog_policy.triage mentions step 2.9.9": lambda d: put(d["backlog_policy"], "triage", "At 2.9.9."),
     # Artifacts

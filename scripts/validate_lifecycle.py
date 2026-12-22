@@ -407,9 +407,11 @@ def check_backlog(doc, steps):
         yield "only the Planner closes and opens issues, so only it has update_issues"
 
 
-def check_branch_cleanup(doc):
+def check_branch_cleanup(doc, steps):
     for name in sorted(BRANCH_RULES - {name for name, rule in doc["branch_cleanup"].items() if rule}):
         yield f"branch_cleanup has no {name}"
+    if "branch_cleanup.others" not in steps.get("4.2", {}).get("exit_gate", ""):
+        yield "4.2: the gate does not ask for branch_cleanup.others"
 
 
 def check_review_standard(doc, steps):
@@ -466,7 +468,7 @@ def check_lifecycle(doc):
         check_policy(doc, steps),
         check_backlog(doc, steps),
         check_references(doc, steps),
-        check_branch_cleanup(doc),
+        check_branch_cleanup(doc, steps),
         check_review_standard(doc, steps),
         check_prompts(doc, steps),
     ):

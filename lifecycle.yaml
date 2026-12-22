@@ -202,7 +202,7 @@ escalation_and_retry_policy:
     - "A change touches a protected path, is over the size cap, or removes or skips tests (2.3.3), or a BLOCKING finding is disputed (2.3.2)."
     - "Class E: merging is paused, a commit got onto main without passing, a check cannot run on main, a secret has to be revoked, something private may be public or is to go out, or a check for leaks cannot run (flow_rules.going_public), or work that this person ordered out, blocked, deferred or cancelled is to go on (2.3.4, flow_rules.human_decisions). Or the merge gate is to start (flow_rules.merge_gate_start)."
     - "A service is to be decommissioned (3.2.2)."
-    - "A report about the lifecycle is ready to leave the project, or there are issues that only this person decides on (4.2, backlog_policy.closing)."
+    - "A report about the lifecycle is ready to leave the project, or there are issues or branches that only this person decides on (4.2, backlog_policy.closing)."
     - "A route above, or the exception_approver of a guardrail, names Human_Operator."
 
 # ------------------------------------------------------------------------------
@@ -304,10 +304,10 @@ branch_cleanup:
     - "It is not one to keep."
   keep:
     - "The default branch and protected branches."
-    - "A branch that a release was built from, unless a tag holds its newest commit."
-    - "What project.keep_branches in lifecycle-adoption.yaml lists, such as branches whose name records or reserves a build number."
-  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those without an open change on the list for Human_Operator (backlog_policy.closing), with what is on them and not on main. What this person wants to keep goes into project.keep_branches, so that they are asked once."
-  how: "Look at all of this again right before deleting, and delete only if the branch still points to the commit that was looked at. The log names each deleted branch with that commit, so that it can be made again as long as the platform keeps the commit."
+    - "A branch that a release was or will be built from, unless a tag holds its newest commit and no other release is to come from it."
+    - "What project.keep_branches in lifecycle-adoption.yaml lists, such as branches whose name records or reserves a build number. Until the project has filled that in, no branch is deleted."
+  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those that have commits which main lacks, and no open change, on the list for Human_Operator (backlog_policy.closing), with what is on them. What this person drops is deleted. Without an answer it stays, and nobody asks again as long as the branch does not change."
+  how: "Look at all of this again right before deleting, and delete only if the branch still points to the commit that was looked at. The output of the run names each deleted branch with that commit, so that it can be made again as long as the platform keeps the commit."
   who: "Whoever merges a change deletes its branch right afterwards. At 4.2 a tool that follows these rules goes through all of them. If it cannot find out whether one of them holds, the branch stays."
 
 # ------------------------------------------------------------------------------
@@ -354,7 +354,7 @@ adoption:
     - "Directory names in artifact_layout, as long as each directory keeps a single owning role."
     - "Extra guardrails, gates, roles or artifacts."
     - "Several markdown documents merged into one, as long as every required section is present."
-    - "backlog_policy, and branch_cleanup except others."
+    - "backlog_policy, and branch_cleanup except others and the first condition of delete."
 
   # Agents and roles need not match one to one.
   staffing: "One agent or session may hold several roles, but never the lead and a deciding role of the same step. The Builder and the Verifier of the same ticket also share no context."
