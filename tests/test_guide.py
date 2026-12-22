@@ -160,6 +160,25 @@ def test_no_text_is_lost():
     assert not [path for path in gone if not re.fullmatch(known, path)]
 
 
+def not_forbidden_alone(guide, doc):
+    """What no longer says that it is forbidden once a part is divided, by this script between keys or by prompteng between items."""
+    keyed = [(path, text, [key for key in path.split(".") if re.match("(never|not|no|without|except)_", key)]) for path, text in texts(doc) if len(text) > 15]
+    keyed = [each for each in keyed if each[2]]
+    for _, _, title, body in guide:
+        prose = re.sub(r"(?s)```yaml\n.*?\n```", "", body)  # prompteng never divides these
+        yield from re.findall(r"(?im)^.*\b(?:never|not|no|none|without|except|unless|forbidden|avoid)\b[^.:]*: *\n+ *(?:[-*]|\d+\.) .*", prose)
+        plain = body.replace('\\"', '"')
+        yield from [f"{path} in {title}" for path, text, keys in keyed if text in plain for key in keys if key not in f"{title}\n{body}"]
+
+
+def test_what_is_forbidden_still_says_so_when_a_part_is_divided():
+    assert not list(not_forbidden_alone(GUIDE, DOC))
+    listed = TEXT.replace("      - You hold global veto", "      - You must not do any of these:\n        - Sing at night.\n      - You hold global veto")
+    apart = [(*part[:3], part[3].replace("never_retry_in_place:", "")) for part in GUIDE]
+    assert len(list(not_forbidden_alone(parts(g.write(listed)), DOC))) == 1
+    assert len(list(not_forbidden_alone(apart, DOC))) == 1
+
+
 def test_what_a_project_added_is_not_cut_off():
     """An exit gate with an empty line, a role with a second paragraph, an id in other quotes, one more log."""
     text = TEXT.replace('- id: "2.1.2"', "- id: '2.1.2'")
