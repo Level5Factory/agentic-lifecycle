@@ -15,6 +15,7 @@ Review and QA for every change, from a proposal by the maintainer. It is a major
 - Merging is automatic when the review and the checks are clean. A person is asked only for protected paths, oversized changes, removed tests and disputes. `adoption.without_a_merge_bot` says how to do this before the merge bot exists.
 - A merge receipt, not `gate_log.yaml`, records a pass at 2.3.1 to 2.3.3. A log entry about a merge would need a merge of its own.
 - Clearer than in 2.0.0: which alerts wait for a rollout, when another release may start, and that approved changes to the lifecycle go under `tailoring` while `UPSTREAM` ones are only reported. A failed `STANDARD` criterion now becomes a `DEFERRED` ticket for the next cycle.
+- `specs/merge-gate.md` specifies the tool that is to enforce this.
 
 New files: `qa_policy.yaml` and `review_report.yaml`. An adoption record needs commands for 2.3.4 and 2.3.5, and its commands for 2.3.2 and 2.3.3 now mean something else.
 

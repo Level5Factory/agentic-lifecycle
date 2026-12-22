@@ -81,7 +81,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, or its review is disputed.
 5. **Bad merges come out first.** If main breaks, the commit is reverted, and the ticket starts again with the failure log. After repeated reverts, merging stops until a person allows it (Class E in `failure_taxonomy`).
 
-The limits are in `qa_policy.yaml`. The merge bot that does steps 3 to 5 does not exist yet. Until it does, a separate agent session stands in for it, as `adoption.without_a_merge_bot` describes. That is a rule, not a barrier: an agent with write access could still ignore it.
+The limits are in `qa_policy.yaml`. What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet. Until it does, a separate agent session stands in for it, as `adoption.without_a_merge_bot` describes. That is a rule, not a barrier: an agent with write access could still ignore it.
 
 ### What you can change
 
