@@ -83,7 +83,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 ### How a change gets merged
 
 1. **The author proves the tests.** At least one fails without the change, and together they catch most small faults put into it (2.3.1).
-2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It can block the change. It cannot approve it (2.3.2).
+2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It covers nine areas, from corner cases to secrecy (`review_standard`). It can block the change. It cannot approve it (2.3.2).
 3. **Checks decide.** Build, tests, coverage, scans, size and protected paths must all pass on the exact commit. No agent can overrule them (2.3.3).
 4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, its review is disputed, or you stopped its work before.
 5. **A broken main is restored first.** Then the ticket starts again with the failure log. After repeated failures, or if a commit that went around the gate needs your decision, merging stops until you have decided (`Class_E_Broken_Main`).
@@ -148,7 +148,7 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 1. Goes through the open feedback and the evidence in it.
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
-4. Has the change reviewed in a separate session that sees only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
+4. Has the change reviewed as `review_standard` says, in separate sessions that see only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
 5. Has a session that neither wrote nor reviewed the change merge exactly the commit for which that review and every check have passed. The maintainer asked for this on 2026-12-22 and can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3. A change to a CI workflow, a lockfile or `AGENTS.md`, one over the size cap, and one that removes tests still wait for the maintainer. The [workflow](.github/workflows/review-and-merge.yml) that reviews pull requests also merges by itself, but as set up now only what touches none of these files, nor `lifecycle.yaml`, `README.md`, `templates/`, `scripts/` or `tests/`.
 
 | Version part | Raised when |
