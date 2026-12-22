@@ -85,7 +85,7 @@ routing_rubric:
     one_conversation: "Works at the higher of the two levels."
     two_conversations: "At a step with dynamic_per_ticket, if comprehension is the higher one. The first works out at that level what to do: the approach, the files, the tests, and what to leave alone. The second does it, at the level of action. If a short text cannot hand that over, one conversation does both."
     deciders_at_least: "H"
-    deciders: "Whoever decides a gate, decides what follows an escalation or a Class C, D or E failure, or merges without a merge bot. What they miss costs more than their tokens."
+    deciders: "Whoever decides a gate, decides what follows an escalation or a Class C, D or E failure, or merges without a merge bot. What they miss costs more than their tokens. attempt_2 raises them further only if it was their own work that failed."
     without_a_model: "What a program can do or decide needs no model."
     switching: "Choose the model when a conversation begins, and keep it. Another one would have to read everything in it anew, at the full price. So a retry at another level is a new conversation that gets the failure log. An agent that goes on to its next step looks up the level first. A step above its own level goes to a new agent, and so does one below, unless doing it takes less than handing it over."
     handing_over: "Whoever starts another agent gives it a short text: the step, the role, what to do, the files to read, and the rules that apply. Rules stand in the text itself as far as they fit, because small models miss those that they would have to look up. Work whose parts depend on each other stays with one agent, except as two_conversations says or where a rule asks for a new session."
@@ -891,7 +891,7 @@ artifact_layout:
   ".claude/": # what instructs agents, such as one agent file for each level; the same goes for the folder of another tool
     owner: "Governance"
     holds: []
-  "governance/": # also lifecycle.yaml and lifecycle-adoption.yaml
+  "governance/": # also lifecycle.yaml, lifecycle-adoption.yaml, and models.py with its settings, which says what model an agent gets
     owner: "Governance"
     holds: ["alignment_manifest.yaml", "guardrail_policy.yaml", "qa_policy.yaml", "autonomy_matrix.yaml", "control_actions.yaml", "alignment_audit_report.md"]
   "audit_logs/":
@@ -1192,7 +1192,7 @@ artifact_templates:
         time_cap_minutes: 45
         actual_tokens: 0
         actual_minutes: 0
-        run_with: [] # for each conversation that worked on it, such as { for: "action", level: "M", model: "", effort: "", cost: 0 }, with every cost in the same unit
+        run_with: [] # for each conversation that worked on it, such as { for: "action", level: "M", vendor: "", model: "", effort: "", cost: 0 }, with every cost in the same unit
         status: "READY | IN_PROGRESS | BLOCKED | IMPLEMENTED | VERIFIED_CLOSED | DEFERRED | CANCELLED"
         status_reason: "" # needed for BLOCKED, DEFERRED and CANCELLED
         acceptance_criteria:
