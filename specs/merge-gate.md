@@ -86,14 +86,14 @@ Every check also takes in `policy` and, where the last column names a reason, `a
 | MG-11 | Tests need the change | `candidate`, `base` | With the changes to code taken away and the changes to tests kept, at least one new or changed test fails | `checks.test_audit` | None |
 | MG-12 | Tests catch faults | `candidate`, `base`, `state` | The tests catch at least this share of small faults put into the changed code lines | `checks.test_audit`, `test_audit` | None |
 | MG-13 | Size | `candidate`, `base` | Added plus deleted lines are within `max_changed_lines`, and those in tests within `max_test_lines`. Records, lockfiles and generated files do not count. Any other binary file is over the limit | `change_size` | `size` |
-| MG-14 | Protected paths | `candidate`, `base` | No changed file is in `protected_paths` or `lockfile_paths`, unless it is a record, and no submodule or symbolic link changed | `protected_paths`, `lockfile_paths`, `record_paths` | `protected-paths` |
+| MG-14 | Protected paths | `candidate`, `base` | No changed file is in `protected_paths` or `lockfile_paths`, and no submodule or symbolic link changed | `protected_paths`, `lockfile_paths` | `protected-paths` |
 | MG-15 | Append-only files | `candidate`, `base` | Existing lines are unchanged, and after them come only whole new entries | `append_only_paths` | None |
 | MG-16 | Reviewed | `reports`, `task`, `head`, `base` | See below | | `dismiss-<finding id>` |
 | MG-17 | Revert on request | `candidate`, `base`, the commits to revert, `approvals` | See below. It applies only to such a revert | | `revert` |
 
 What the words mean:
 
-- **Paths** in the policy are matched as in a `.gitignore` file, from the root of the repository. **Records** are the files in `record_paths`. One that is also in `protected_paths` or `lockfile_paths` is a record only if a pattern without a wildcard in `record_paths` names that very file. So `planning/AGENTS.md` is none.
+- **Paths** in the policy are matched as in a `.gitignore` file, from the root of the repository. **Records** are the files in `record_paths` that are in neither `protected_paths` nor `lockfile_paths`. So `planning/AGENTS.md` is none.
 - **Changed** means different in `candidate` and `base`. A renamed file counts with both names.
 - **Code** is every file in `code_paths` that is not in `test_paths` or `generated_paths`. If no changed code line can run, MG-10 passes. If none can be turned into a fault, MG-12 passes. Without changed code, or without a new or changed test that exists in `candidate`, MG-11 passes.
 - **MG-04 to MG-12.** The commands come from the policy, but files they read, such as `package.json`, can come from the change. A project has to protect those files.

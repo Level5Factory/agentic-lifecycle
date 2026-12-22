@@ -77,6 +77,11 @@ round-24:
   verdict: "BLOCK"
   blocking: "U-01, the rest of T-01, in a check of the corrections before the commit was pushed: four places still said record_paths, so a file for agents could be added after a review or an approval, or was kept from the reviewer. Now all of them say records, a word that flow_rules.reaching_main defines"
   advisory: "U-02 to U-17 were fixed too. U-18, a remark on lockfiles in the directories of records, is open"
+round-25:
+  reviewed_commit: "277fe0f"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "The correction of T-01 had taken away the words that records are never protected, so an entry in control_actions.yaml needed a person. Now protected_paths leaves out the two records in governance/, and whatever is protected is no record. A test checks both lists with the matching of Git"
 last_round: "The last review looks at the commit that adds the newest entry here. Its result stands on the pull request, because an entry about it would change that commit."
 open:
   R9-01: "Its BLOCKING part, a bad commit that stayed on main because another came after it, was found gone in round 11. What is left is ADVISORY: commits that arrived in one push go out and come back as one change, so a good one waits for the bad one beside it. Pushes are judged as a whole, so this stays"

@@ -2,6 +2,7 @@
 
 import copy
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -98,7 +99,7 @@ LIFECYCLE_FAULTS = {
     "no Independent_Review for 2.3.2 (CR-10)": lambda d: d["system_prompts"].pop("Independent_Review"),
     "qa_policy must protect governance/ and .github/": lambda d: put(d["artifact_templates"]["qa_policy"], "protected_paths", []),
     "qa_policy must protect governance/": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove(".github/"),
-    "qa_policy must protect governance": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove("governance/"),
+    "qa_policy must protect governance": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove("/governance/*"),
     "qa_policy must protect": lambda d: d["artifact_templates"].pop("qa_policy"),
     "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
     "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
@@ -186,6 +187,36 @@ def test_a_step_may_have_only_unconditional_exits(doc):
 def test_ordinary_numbers_are_not_step_references(doc):
     step(doc, "2.3.1")["exit_gate"] += " Responds within 1.5 seconds on Python 3.10.2, API 1.0.0, section 7.1.2 and v2.7.1."
     assert v.check_lifecycle(doc) == []
+
+
+@pytest.fixture
+def listed(doc, tmp_path):
+    """Says in which lists of the qa_policy template a file is, with Git's own matching."""
+    subprocess.run(["git", "init", "-q", tmp_path], check=True)
+
+    def lists(path):
+        found = set()
+        for name in ("code_paths", "test_paths", "lockfile_paths", "protected_paths", "record_paths"):
+            (tmp_path / ".gitignore").write_text("\n".join(doc["artifact_templates"]["qa_policy"][name]))
+            if subprocess.run(["git", "check-ignore", "-q", "--no-index", path], cwd=tmp_path).returncode == 0:
+                found.add(name)
+        return found
+
+    return lists
+
+
+def test_paths_of_the_policy_template(doc, listed):
+    for name in doc["flow_rules"]["signed_files"]:
+        assert listed(f"governance/{name}") == {"protected_paths"}
+    for directory in ("planning", "research/poc", "release", "verification", "governance"):
+        assert "protected_paths" in listed(f"{directory}/AGENTS.md")
+        assert "protected_paths" in listed(f"{directory}/.claude/settings.json")
+    for record in ("governance/control_actions.yaml", "governance/alignment_audit_report.md", "planning/dev_backlog.yaml",
+                   "audit_logs/gate_log.yaml", "research/poc/src/main.py", "research/poc/tests/test_main.py"):
+        assert listed(record) == {"record_paths"}
+    assert listed("planning/functional_reqs.yaml") == set()
+    assert listed("src/main.py") == {"code_paths"}
+    assert listed("tests/unit/test_main.py") == {"test_paths"}
 
 
 def test_filled_adoption_record_passes(doc, record):
