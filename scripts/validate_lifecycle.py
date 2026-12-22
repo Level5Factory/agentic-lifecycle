@@ -24,7 +24,14 @@ RELEASE_TOOLS = {"deploy_production", "publish_release", "retire_service"}
 GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
-CORE_RULES = {f"CR-{number:02}" for number in range(1, 9)}
+CORE_RULES = {f"CR-{number:02}" for number in range(1, 12)}
+MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
+# Steps that nothing may go around: the step, what lies behind it, and the core rule.
+BARRIERS = [
+    ("2.3.2", {"2.3.3"}, "CR-10"),
+    ("2.3.3", {"2.4.1"}, "CR-09"),
+    ("2.4.1", {"2.4.2", "3.1.1", "3.1.2"}, "CR-03"),
+]
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
@@ -208,8 +215,19 @@ def check_core_rules(doc, steps):
     beyond = {s for s in steps if phase_of(s) != "0"}
     if beyond & reachable_without("0.3", doc, steps):
         yield "work can start without passing 0.3 (CR-02)"
-    for released in sorted({"2.4.2", "3.1.1", "3.1.2"} & reachable_without("2.4.1", doc, steps)):
-        yield f"{released} can be reached without passing 2.4.1 (CR-03)"
+    inside = [steps] + [{s: steps[s] for s in steps if phase_of(s) in p["phases"]} for p in doc["adoption"]["profiles"].values()]
+    for barrier, behind, rule in BARRIERS:
+        for step_id in sorted(behind & set().union(*(reachable_without(barrier, doc, part) for part in inside))):
+            yield f"{step_id} can be reached without passing {barrier} ({rule})"
+    for step_id in sorted(s for s in MERGE_STEPS if steps[s].get("gate_decided_by") != [AUTOMATED]):
+        yield f"{step_id}: only deterministic checks may allow a merge (CR-09)"
+    apart = steps["2.3.2"]["roles"].get("lead") != steps["2.3.1"]["roles"].get("lead")
+    if not apart or not all((steps["2.3.2"].get("isolation") or {}).get(key) for key in ("sees", "never_sees")):
+        yield "2.3.2: the review must be isolated and not led by the author's role (CR-10)"
+    if "Independent_Review" not in doc["system_prompts"]:
+        yield "system_prompts has no Independent_Review for 2.3.2 (CR-10)"
+    if not {"/governance/*", ".github/"} <= set(doc["artifact_templates"].get("qa_policy", {}).get("protected_paths") or []):
+        yield "qa_policy must protect governance/ and .github/ (CR-09)"
 
     if not any(t["to"] == "3.2.2" and t.get("gate") == "any" for t in steps["3.2.1"].get("transitions", [])):
         yield "3.2.1: an incident must not wait for the gate"
@@ -220,6 +238,8 @@ def check_core_rules(doc, steps):
     breach = policy["failure_taxonomy"]["Class_D_Guardrail_Breach"]
     if breach.get("resume_authorized_by") != HUMAN or breach.get("retryable") is not False:
         yield f"only {HUMAN} may allow work to resume after a Class D breach (CR-05)"
+    if not all(policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get(rule) for rule in ("settled", "restore")):
+        yield "Class E does not say when a commit is settled and how main is restored (CR-11)"
 
 
 def check_artifacts(doc, steps):
@@ -403,7 +423,7 @@ def check_adoption(doc, record):
     if profile is None:
         yield f"profile '{record.get('profile')}' is not one of {sorted(doc['adoption']['profiles'])}"
     for step_id, step in all_steps(doc).items():
-        needed = profile and phase_of(step_id) in profile["phases"] and AUTOMATED in step["gate_decided_by"]
+        needed = profile and (phase_of(step_id) in profile["phases"] or step_id in MERGE_STEPS) and AUTOMATED in step["gate_decided_by"]
         command = text_in(record.get("automated_checks"), step_id)
         if needed and (command in NO_CHECK or command.startswith("#")):
             yield f"automated_checks has no command for step {step_id}"

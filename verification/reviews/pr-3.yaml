@@ -1,0 +1,89 @@
+# Isolated adversarial reviews of PR 3 (version 3.0.0). Each round was a new session that was given the diff,
+# the files before and after, the request and the repository rules, and from round 3 on also the findings of the
+# round before and what had changed since. It repeated their evidence. Where something BLOCKING was left of a
+# finding, the round counted that as a new one and says so. blocking has the ids and what they were about.
+round-1:
+  reviewed_commit: "ef9492c"
+  verdict: "BLOCK"
+  blocking: "10. The full report was not kept, so their ids are lost. The commit that answered them, f100676, says what it changed: one merge at a time, a late judgement of what went around the gate, reverts on request as ordinary changes, findings that close only when their evidence was repeated, no attempt used up by waiting, and one route to main for every change"
+round-2:
+  reviewed_commit: "f100676"
+  verdict: "BLOCK"
+  blocking: "E-01 to E-05: a repaired finding sent the ticket back instead of to the review, a repair of main could not merge, the end of a pause could not be recorded, a release could hold work that nobody had verified, a good merge by hand that lacked an approval was taken out"
+round-3:
+  reviewed_commit: "652e18d"
+  verdict: "BLOCK"
+  blocking: "K-01 to K-04: code in a directory named like the records skipped the review, the Builder could not write down a dispute, a restore had no receipt, a restore took out what a person had signed for"
+round-4:
+  reviewed_commit: "3fe5e07"
+  verdict: "BLOCK"
+  blocking: "M-01 to M-05: a change to an approved plan needed no new approval, a bad repair of main waited for ever, the rest of K-04 in CR-09 and CR-11, a commit without a receipt on a failing main had no outcome, the rest of K-02"
+round-5:
+  reviewed_commit: "0bb28b0"
+  verdict: "BLOCK"
+  blocking: "P-01 to P-04: a second direct commit hid the first, a release could go out while main failed a check, work merged by hand got no receipt, a requested revert could delete tests"
+round-6: { reviewed_commit: "b78bae2", verdict: "BLOCK", blocking: "R6-01 to R6-03: a release with a commit that was taken out, a restore that took out what may wait, and the rest of P-04" }
+round-7: { reviewed_commit: "808d9c4", verdict: "BLOCK", blocking: "R7-01: a restore removed a good merge by hand on top of a bad commit" }
+round-8: { reviewed_commit: "5b734fa", verdict: "BLOCK", blocking: "R8-01: a signature for a good commit approved the bad one below it" }
+round-9: { reviewed_commit: "7e2cdc3", verdict: "BLOCK", blocking: "R9-01, R9-02: a second commit switched off the revert, and the rest of R7-01" }
+round-10: { reviewed_commit: "d1d9e32", verdict: "BLOCK", blocking: "R10-01: the rest of R9-01. After this round the search for the commit at fault was dropped" }
+round-11: { reviewed_commit: "fe1ace3", verdict: "BLOCK", blocking: "R11-01: going back all the way took out good work that waited for an approval" }
+round-12: { reviewed_commit: "8f9ffb3", verdict: "BLOCK", blocking: "R12-01, R12-02: some work was not opened again, and a restore could bring back what a person had refused. After this round, pushes are judged strictly in order" }
+round-13: { reviewed_commit: "b480a04", verdict: "BLOCK", blocking: "R13-01: a restore lifted the block that a person had put on a ticket" }
+round-14: { reviewed_commit: "eb0616c", verdict: "BLOCK", blocking: "R14-01: main threw out work that the person had brought back" }
+round-15: { reviewed_commit: "860ceaf", verdict: "BLOCK", blocking: "R15-01: work that a person had ordered out could merge again without them" }
+round-16:
+  reviewed_commit: "6baf1a0"
+  verdict: "NO_BLOCKING_FINDING"
+  advisory: "R16-01 to R16-10 were fixed in b34fdb2, R16-11 and R16-12 are open"
+round-17:
+  reviewed_commit: "0cebbac"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/actions/runs/51076529143"
+  verdict: "BLOCK"
+  blocking: "Not in the rules, but around them: this file named R9-01 as open without saying what was left of it, README.md let an agreement stand in for a signature, and gate_log.yaml had no entries for these rounds. All three were corrected in the commit that adds this entry"
+round-18:
+  reviewed_commit: "9f863a9"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "2.3.4 waited for a person whom no rule told anybody to ask. Now it waits only for the answer to that person's own order, for which there is a trigger. Four smaller points were corrected too: 2.4.1 repeats that a late review has to be finished, the prompt of Governance names qa_policy.yaml, a blocked ticket turns its change into a draft, and the validator checks who decides 2.3.2"
+round-19:
+  reviewed_commit: "e8a1294"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "An agent could end a pause, or lift the block that a person had put on a ticket, by changing a record, which nobody reviews. Now such a stop holds until there is evidence that the person lifted it. CR-10 names the exception for a restore, and the validator asks for the two directories that must be protected. Open: it does not check that record_paths and code_paths do not overlap"
+round-20:
+  reviewed_commit: "8df46c2"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "The procedure for projects without a merge bot did not hand the open findings to the next reviewer, so none could ever be closed. Now it does. It also says from which commit on it applies, a Class_D halt does not stop the restoring of main, and the validator asks what a reviewer sees and never sees"
+round-21:
+  reviewed_commit: "f868d07"
+  verdict: "BLOCK"
+  blocking: "R21-01 to R21-04, in a review that was asked for the complete list: work that was cancelled after 2.4.1 was released all the same, settled work that a person ordered out came back without their answer, a cancelled ticket could return as another one, and a wrong command in qa_policy.yaml blocked its own repair"
+  advisory: "R21-05 to R21-12, R21-14, R21-15, R21-17 to R21-19, R21-21 and R21-25 were fixed too, in full or in the part that matters most. R21-16 stays as it is on purpose: the time that a person has to sign for a push by hand is a setting"
+round-22:
+  reviewed_commit: "813de22"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "The procedure for projects without a merge bot left out that no merge may change old log entries. Rounds 19 and 20 had found other parts of the gate missing there, so it no longer has a list of its own: the whole exit gate of 2.3.3 applies"
+  advisory: "Three were fixed: commits that went around the gate are also looked for at 4.1, which every profile has, the reviewer's prompt covers a requested revert, and records do not merge onto an unsettled main. The links at the top and the end of the pull request stay, because they say who asked for it"
+round-23:
+  reviewed_commit: "8bd63e5"
+  verdict: "BLOCK"
+  blocking: "T-01, T-02, in a second review that was asked for the complete list, before the commit was pushed: a file such as planning/AGENTS.md, which tells agents what to do, counted as a record and skipped the review, and work that a person had deferred or cancelled could never go on, because no rule let anybody ask them"
+  advisory: "T-03 to T-22, T-24 to T-29 were fixed too, in full or in the part that matters most. T-23 and T-30 are open"
+round-24:
+  reviewed_commit: "757407d"
+  verdict: "BLOCK"
+  blocking: "U-01, the rest of T-01, in a check of the corrections before the commit was pushed: four places still said record_paths, so a file for agents could be added after a review or an approval, or was kept from the reviewer. Now all of them say records, a word that flow_rules.reaching_main defines"
+  advisory: "U-02 to U-17 were fixed too. U-18, a remark on lockfiles in the directories of records, is open"
+round-25:
+  reviewed_commit: "277fe0f"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "The correction of T-01 had taken away the words that records are never protected, so an entry in control_actions.yaml needed a person. Now protected_paths leaves out the two records in governance/, and whatever is protected is no record. A test checks both lists with the matching of Git"
+last_round: "The last review looks at the commit that adds the newest entry here. Its result stands on the pull request, because an entry about it would change that commit."
+open:
+  R9-01: "Its BLOCKING part, a bad commit that stayed on main because another came after it, was found gone in round 11. What is left is ADVISORY: commits that arrived in one push go out and come back as one change, so a good one waits for the bad one beside it. Pushes are judged as a whole, so this stays"
+  others: "R7-03, R8-04, R8-06, R10-05, R10-09, R11-07, R11-08, R13-03, R13-04, R14-07, R15-08, R16-11, R16-12, R21-13, R21-20, R21-22 to R21-24, T-23, T-30, U-18, P-11, P-14, M-17, M-19 and M-20. All are ADVISORY or IMPROVEMENT, for a later change"
+lesson: "From round 5 on, most blocking findings were in the fixes of the round before, all in the rule for a broken main. Patching it did not help. Making it simpler did, in rounds 10 and 12."

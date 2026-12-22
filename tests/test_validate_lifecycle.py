@@ -2,6 +2,7 @@
 
 import copy
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -69,7 +70,7 @@ LIFECYCLE_FAULTS = {
     "2.4.1: lead Verifier decides its own gate": lambda d: put(step(d, "2.4.1"), "gate_decided_by", ["Verifier"]),
     "2.2.2: Builder decides the gate but is not": lambda d: put(step(d, "2.2.2"), "gate_decided_by", ["Builder"]),
     "2.3.1: comprehension estimate 'M-H' is not a tier": lambda d: put(step(d, "2.3.1")["estimates"], "comprehension", "M-H"),
-    "2.3.3: runs_from names unknown step 2.9.9": lambda d: put(step(d, "2.3.3"), "runs_from", "2.9.9"),
+    "2.3.5: runs_from names unknown step 2.9.9": lambda d: put(step(d, "2.3.5"), "runs_from", "2.9.9"),
     # Flow
     "2.2.2: has no transitions": lambda d: step(d, "2.2.2").pop("transitions"),
     "2.2.2: transition to unknown step 2.9.9": lambda d: put(step(d, "2.2.2")["transitions"][0], "to", "2.9.9"),
@@ -93,6 +94,22 @@ LIFECYCLE_FAULTS = {
     "sign off the Phase 0 files (CR-02)": lambda d: put(step(d, "0.3"), "gate_decided_by", ["Human_Operator", "Verifier"]),
     "work can start without passing 0.3 (CR-02)": lambda d: put(step(d, "0.2")["transitions"][0], "to", "2.1.1"),
     "3.1.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.2"),
+    "2.3.3 can be reached without passing 2.3.2 (CR-10)": lambda d: put(step(d, "2.3.1")["transitions"][0], "to", "2.3.3"),
+    "2.4.1 can be reached without passing 2.3.3 (CR-09)": lambda d: put(step(d, "2.3.2")["transitions"][1], "to", "2.3.4"),
+    "no Independent_Review for 2.3.2 (CR-10)": lambda d: d["system_prompts"].pop("Independent_Review"),
+    "qa_policy must protect governance/ and .github/": lambda d: put(d["artifact_templates"]["qa_policy"], "protected_paths", []),
+    "qa_policy must protect governance/": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove(".github/"),
+    "qa_policy must protect governance": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove("/governance/*"),
+    "qa_policy must protect": lambda d: d["artifact_templates"].pop("qa_policy"),
+    "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
+    "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
+    "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),
+    "2.3.2: the review must be isolated and not led": lambda d: put(step(d, "2.3.2")["roles"], "lead", "Builder"),
+    "2.3.2: the review must be isolated": lambda d: step(d, "2.3.2").pop("isolation"),
+    "2.3.2: the review must be": lambda d: step(d, "2.3.2")["isolation"].pop("never_sees"),
+    "2.3.2: the review must": lambda d: put(step(d, "2.3.2")["isolation"], "sees", []),
+    "how main is restored (CR-11)": lambda d: failures(d, "Class_E_Broken_Main").update(restore=""),
+    "does not say when a commit is settled": lambda d: failures(d, "Class_E_Broken_Main").pop("settled"),
     "3.1.1 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.1"),
     "2.4.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "2.1.1")["transitions"][0], "to", "2.4.2"),
     "roll back before anything else (CR-04)": lambda d: d["escalation_and_retry_policy"].pop("before_anything_else"),
@@ -148,6 +165,19 @@ def test_lifecycle_fault_is_named(doc, expected):
     assert any(expected in problem for problem in problems), problems
 
 
+@pytest.mark.parametrize("behind, barrier", [("2.3.3", "2.3.2"), ("2.4.1", "2.3.3"), ("2.4.2", "2.4.1")])
+def test_a_way_around_a_gate_in_one_profile_only(doc, behind, barrier):
+    """What stands behind the first gate_passed of 0.3 is taken only in profiles without Phase 1."""
+    step(doc, "0.3")["transitions"].insert(-1, {"when": "the change is urgent", "to": behind})
+    assert any(f"{behind} can be reached without passing {barrier} " in problem for problem in v.check_lifecycle(doc))
+
+
+def test_a_way_around_a_gate_shows_without_any_profile(doc):
+    doc["adoption"]["profiles"] = {}
+    step(doc, "2.1.1")["transitions"].insert(0, {"when": "the change is urgent", "to": "2.4.2"})
+    assert any("2.4.2 can be reached without passing 2.4.1 " in problem for problem in v.check_lifecycle(doc))
+
+
 def test_a_step_may_have_only_unconditional_exits(doc):
     for transition in step(doc, "3.2.1")["transitions"]:
         transition["gate"] = "any"
@@ -159,11 +189,41 @@ def test_ordinary_numbers_are_not_step_references(doc):
     assert v.check_lifecycle(doc) == []
 
 
+@pytest.fixture
+def listed(doc, tmp_path):
+    """Says in which lists of the qa_policy template a file is, with Git's own matching."""
+    subprocess.run(["git", "init", "-q", tmp_path], check=True)
+
+    def lists(path):
+        found = set()
+        for name in ("code_paths", "test_paths", "lockfile_paths", "protected_paths", "record_paths"):
+            (tmp_path / ".gitignore").write_text("\n".join(doc["artifact_templates"]["qa_policy"][name]))
+            if subprocess.run(["git", "check-ignore", "-q", "--no-index", path], cwd=tmp_path).returncode == 0:
+                found.add(name)
+        return found
+
+    return lists
+
+
+def test_paths_of_the_policy_template(doc, listed):
+    for name in doc["flow_rules"]["signed_files"]:
+        assert listed(f"governance/{name}") == {"protected_paths"}
+    for directory in ("planning", "research/poc", "release", "verification", "governance"):
+        assert "protected_paths" in listed(f"{directory}/AGENTS.md")
+        assert "protected_paths" in listed(f"{directory}/.claude/settings.json")
+    for record in ("governance/control_actions.yaml", "governance/alignment_audit_report.md", "planning/dev_backlog.yaml",
+                   "audit_logs/gate_log.yaml", "research/poc/src/main.py", "research/poc/tests/test_main.py"):
+        assert listed(record) == {"record_paths"}
+    assert listed("planning/functional_reqs.yaml") == set()
+    assert listed("src/main.py") == {"code_paths"}
+    assert listed("tests/unit/test_main.py") == {"test_paths"}
+
+
 def test_filled_adoption_record_passes(doc, record):
     assert list(v.check_adoption(doc, record)) == []
 
 
-@pytest.mark.parametrize("ref", ["2.0.0", "v2.0.0", "0123ABC", "a" * 40])
+@pytest.mark.parametrize("ref", [LIFECYCLE["version"], f"v{LIFECYCLE['version']}", "0123ABC", "a" * 40])
 def test_fixed_refs_are_accepted(doc, record, ref):
     record["lifecycle"]["ref"] = ref
     assert list(v.check_adoption(doc, record)) == []
@@ -181,8 +241,11 @@ def test_longest_escalation_route_wins():
     assert v.matching_prefix("3.1.2", {"3.1.20": "", "3.10": ""}) is None
 
 
-def test_checks_of_left_out_phases_are_not_needed(doc, record):
+def test_only_the_merge_steps_of_a_left_out_phase_need_a_check(doc, record):
+    commands = record["automated_checks"]
     record["profile"], record["automated_checks"] = "research", {}
+    assert list(v.check_adoption(doc, record)) == [f"automated_checks has no command for step {s}" for s in ("2.3.2", "2.3.3")]
+    record["automated_checks"] = {s: commands[s] for s in ("2.3.2", "2.3.3")}
     assert list(v.check_adoption(doc, record)) == []
 
 

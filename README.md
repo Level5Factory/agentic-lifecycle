@@ -61,20 +61,32 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    governance/lifecycle-adoption.yaml, which also lists tailored rules and renamed directories.
    Read `flow_rules`, `adoption.core_rules`, and `shared_runtime_header` and your role's entry
    in `system_prompts`. As `flow_rules.starting_work` says, check governance/control_actions.yaml
-   for unresolved events before you act. Find the current step from the latest entries in
-   audit_logs/gate_log.yaml, or start at 0.1 if there are none. Then read that step and the
-   templates of its outputs. `artifact_layout` says where files go, and
-   `escalation_and_retry_policy` says what to do when a gate fails.
+   for unresolved events, and then find the current step. It is 0.1 if audit_logs/gate_log.yaml
+   has no entries. Then read that step and the templates of its outputs. `artifact_layout` says
+   where files go, and `escalation_and_retry_policy` says what to do when a gate fails.
+   If you review at 2.3.2, read only what you were given. Without a merge bot, see `adoption.without_a_merge_bot`.
    Keep to the role you were given, and never decide the gate of a step you lead.
    ```
 
-5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record.
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`).
 
 The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
 
+### How a change gets merged
+
+1. **The author proves the tests.** At least one fails without the change, and together they catch most small faults put into it (2.3.1).
+2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It can block the change. It cannot approve it (2.3.2).
+3. **Checks decide.** Build, tests, coverage, scans, size and protected paths must all pass on the exact commit. No agent can overrule them (2.3.3).
+4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, its review is disputed, or you stopped its work before.
+5. **A broken main is restored first.** Then the ticket starts again with the failure log. After repeated failures, or if a commit that went around the gate needs your decision, merging stops until you have decided (`Class_E_Broken_Main`).
+
+The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
+
+The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
+
 ### What you can change
 
-`adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the eight rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
+`adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the eleven rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
 
 Small changes do not need the whole development phase. When an approved specification and design already cover the area, and the work fits one ticket of at most medium effort and touches no public interface, guardrail or signed file, `adoption.small_change` lets it go from step 2.1.1 straight to implementation. It is still verified before release.
 
@@ -86,7 +98,7 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
 4. Has the change reviewed in a separate session that sees only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
-5. Merges it once that review and every check have passed for exactly the commit that is merged. No agent merges on its own judgment. A change to a CI workflow, a lockfile or `AGENTS.md` also waits for the maintainer.
+5. Has a session that neither wrote nor reviewed the change merge exactly the commit for which that review and every check have passed. The maintainer asked for this on 2026-12-22 and can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3. A change to a CI workflow, a lockfile or `AGENTS.md`, one over the size cap, and one that removes tests still wait for the maintainer. The [workflow](.github/workflows/review-and-merge.yml) that reviews pull requests also merges by itself, but as set up now only what touches none of these files, nor `lifecycle.yaml`, `README.md`, `templates/`, `scripts/` or `tests/`.
 
 | Version part | Raised when |
 | --- | --- |
