@@ -9,15 +9,6 @@ on:
 permissions: {}
 
 jobs:
-  # only while this pull request is a draft: whether the secret is there, not what it says
-  secret-is-there:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - env:
-          THERE: ${{ secrets.PRIVATE_TERMS != '' }}
-        run: test "$THERE" = true
-
   call:
     permissions:
       contents: write
