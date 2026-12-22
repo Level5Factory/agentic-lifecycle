@@ -96,6 +96,10 @@ LIFECYCLE_FAULTS = {
     "2.3.3 can be reached without passing 2.3.2 (CR-10)": lambda d: put(step(d, "2.3.1")["transitions"][0], "to", "2.3.3"),
     "2.4.1 can be reached without passing 2.3.3 (CR-09)": lambda d: put(step(d, "2.3.2")["transitions"][1], "to", "2.3.4"),
     "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
+    "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
+    "2.3.2: the review must be isolated and not led": lambda d: put(step(d, "2.3.2")["roles"], "lead", "Builder"),
+    "2.3.2: the review must be isolated": lambda d: step(d, "2.3.2").pop("isolation"),
+    "Class E has no rule to restore": lambda d: failures(d, "Class_E_Broken_Main").pop("restore"),
     "3.1.1 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.1"),
     "2.4.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "2.1.1")["transitions"][0], "to", "2.4.2"),
     "roll back before anything else (CR-04)": lambda d: d["escalation_and_retry_policy"].pop("before_anything_else"),
@@ -105,7 +109,10 @@ LIFECYCLE_FAULTS = {
     "input wish_list.yaml is neither produced": lambda d: step(d, "2.3.1")["inputs"].append("wish_list.yaml"),
     "external input spare is never used": lambda d: put(d["external_inputs"], "spare", {}),
     "tech_spec.yaml is both an external input and an output": lambda d: put(d["external_inputs"], "tech_spec.yaml", {}),
-    "output maintenance_tickets.yaml is never used": lambda d: step(d, "2.2.1")["optional_inputs"].remove("maintenance_tickets.yaml"),
+    "output maintenance_tickets.yaml is never used": lambda d: [
+        s["optional_inputs"].remove("maintenance_tickets.yaml")
+        for s in v.all_steps(d).values() if "maintenance_tickets.yaml" in s.get("optional_inputs", [])
+    ],
     "tech_spec.yaml is in more than one directory": lambda d: d["artifact_layout"]["src/"]["holds"].append("tech_spec.yaml"),
     "tech_spec.yaml has no directory": lambda d: d["artifact_layout"]["design/"]["holds"].remove("tech_spec.yaml"),
     "artifact_layout holds spare.md": lambda d: d["artifact_layout"]["design/"]["holds"].append("spare.md"),
