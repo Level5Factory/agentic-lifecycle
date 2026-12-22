@@ -121,5 +121,13 @@ round-13: # the automatic review that came with PR 6, of the whole change
     AR-02: "GATE-001 to GATE-012 were decided by the Verifier, who leads 2.4.1, against CR-01. FIXED: GATE-013 says that they count as no decision, and Governance decides from there on."
   advisory: "AR-03, no entry for the commit after main was merged: fixed with GATE-013 and the note at the top of the log."
 after-round-13:
-  review_limit: "Two automatic reviews of a64ded1 stopped at 100,000 tokens and gave no result. review-and-merge.yml now gives this pull request 140,000."
+  review_limit: "Two automatic reviews of a64ded1 stopped at 100,000 tokens and gave no result. 35ab25a raised the limit for this pull request."
   validate.yml: "Removed. The tests in checks.yml load the same lifecycle.yaml and run the validator on it, so a second workflow is not needed."
+round-14: # the automatic review, of the whole change
+  reviewed_commit: "35ab25acaaf429c4d36d5eab458674000db96696"
+  verdict: "BLOCK"
+  blocking:
+    AR-04: "The Builder could loosen the specification that its own hotfix is measured against, and no gate noticed (J-03, which round 12 had as ADVISORY). FIXED: 2.4.1 passes only with versions that passed 2.1.2 and 2.1.3."
+    AR-05: "2.4.1 asked for every CRITICAL criterion of the product, so the first of two releases could not pass (J-04, ADVISORY in round 12). FIXED: the requirements that the release delivers count, and what earlier releases delivered must not regress."
+    AR-06: "The pull request changed the workflow that reviews it without an approval on record, and said that it merges after a review although README.md left that to a person. FIXED: the line is gone, and README.md now says what the maintainer decided on 2026-12-22: a change merges after its review, except for CI workflows, lockfiles and AGENTS.md."
+  advisory: "AR-07, a wildcard as a directory name in layout_overrides: fixed, with a test. AR-08, audit_logs/ and verification/ are missing in the by-hand list: open, because it changes a CI workflow. AR-09, links to a private thread in the description: they lead nowhere without access, and stay."

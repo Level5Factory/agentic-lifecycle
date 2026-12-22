@@ -36,6 +36,8 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - Continuous control steps (1.2.3, 2.3.3) were placed after the work they control. `runs_from` now starts them alongside it. Production monitoring (3.2.1) keeps running through incidents and later cycles until the service is retired.
 - A failed verification can go back to the requirements or the specification, not only to the code.
 - A hotfix had no critical criterion, so its fix was not checked at 2.4.1. All criteria of a ticket without a requirement now have to pass.
+- The Builder could loosen the specification that its own hotfix is measured against. 2.4.1 now accepts only versions that passed 2.1.2 and 2.1.3.
+- 2.4.1 asked for every critical criterion of the whole product, so the first of two releases could never pass. Now the requirements that a release delivers count, and what earlier releases delivered must not regress.
 - A hotfix or small change is a release of its own, so it does not wait for the rest of the backlog.
 - A project with a running service can take on new scope, a small change or a retirement at any time. The other releases of a cycle are built after the first.
 - Nothing tied a release to what is in production, so one that was verified earlier could remove a later hotfix. Only one rollout runs at a time now, and a release must contain every change in production. It must not contain a change that caused a rollback, unless it also fixes or reverts it. If the commit has to change for this, 3.1.2 goes back to 2.3.1.

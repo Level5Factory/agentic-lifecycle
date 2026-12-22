@@ -215,6 +215,7 @@ RECORD_FAULTS = {
     "audit_logs/ inside governance/": lambda r: put(r, "layout_overrides", {"audit_logs/": "governance/audit/"}),
     "src/ at ., which is not a directory": lambda r: put(r, "layout_overrides", {"src/": "./"}),
     "src/ at ../x, which is not a directory": lambda r: put(r, "layout_overrides", {"src/": "../x"}),
+    "src/ at *, which is not a directory": lambda r: put(r, "layout_overrides", {"src/": "./*"}),
     "tests/acceptance/ inside tests/unit/": lambda r: put(r, "layout_overrides", {"tests/unit/": "tests"}),
     "src/ inside governance/": lambda r: put(r, "layout_overrides", {"src/": "governance/code/"}),
     "src/ inside verification/": lambda r: put(r, "layout_overrides", {"src/": "verification"}),

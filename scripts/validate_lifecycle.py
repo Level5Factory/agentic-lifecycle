@@ -364,7 +364,7 @@ def check_layout(doc, overrides):
             yield f"layout_overrides cannot rename {directory}"
     final = {d: posixpath.normpath(overrides.get(d, d)) for d in layout if d != ROOT_FILES}
     for directory, path in final.items():
-        if path == "." or path.startswith(("/", "..")):
+        if path == "." or path.startswith(("/", "..")) or set(path) & set("*?["):
             yield f"layout_overrides puts {directory} at {path}, which is not a directory inside the project"
         for other, other_path in final.items():
             inside = path == other_path or path.startswith(other_path + "/")

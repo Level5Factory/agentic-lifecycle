@@ -209,7 +209,7 @@ flow_rules:
   before_the_first_sign_off: "Until 0.3 has passed once, role_permissions in artifact_templates.autonomy_matrix apply as they stand."
   signed_files: ["alignment_manifest.yaml", "guardrail_policy.yaml", "autonomy_matrix.yaml", "lifecycle.yaml", "lifecycle-adoption.yaml"]
   signed_file_changes: "A signed file changes only through 0.1 to 0.3, and the last signed version applies until 0.3 passes. If that interrupts other work, the work resumes at the step it left."
-  living_documents: "functional_reqs.yaml, tech_spec.yaml and architecture_blueprint.md describe the whole product. A later cycle extends or changes them and never starts them anew, and dev_backlog.yaml keeps the tickets that are VERIFIED_CLOSED. A running service and every release, hotfixes and repairs included, are measured against the version in their own commit."
+  living_documents: "functional_reqs.yaml, tech_spec.yaml and architecture_blueprint.md describe the whole product. A later cycle extends or changes them and never starts them anew, and dev_backlog.yaml keeps the tickets that are VERIFIED_CLOSED. A running service and every release, hotfixes and repairs included, are measured against the version in their own commit. A change to functional_reqs.yaml or tech_spec.yaml counts only once that version has passed 2.1.2 or 2.1.3."
   several_incidents: "At 3.2.2, each maintenance ticket takes its own transition."
   root_files: "The path ./* means the files directly in the project's root, and nothing inside its directories."
   schema_validation: "A YAML artifact passes when it has every key of its template in artifact_templates, except optional_keys, with values of the same kind. The keys inside open_maps are examples: use the ones that fit, or none. The values in may_be_null can be null."
@@ -595,10 +595,10 @@ lifecycle:
             inputs: ["source_commits/", "unit_tests/", "artifact_manifest.yaml", "dev_backlog.yaml", "functional_reqs.yaml", "tech_spec.yaml"]
             outputs: ["vnv_report.yaml", "acceptance_tests/"]
             optional_outputs: ["dev_backlog.yaml"]
-            exit_gate: "100% pass rate on CRITICAL acceptance criteria and on every criterion of a ticket that traces to no requirement, zero regression failures, and SLA compliance confirmed, all on the commit named in verified_commit. For every failed STANDARD criterion the Planner adds a ticket for a later release, with a reason that Governance accepts. Governance cannot pass a report that the Verifier marked FAIL."
+            exit_gate: "functional_reqs.yaml and tech_spec.yaml in verified_commit are versions that passed 2.1.2 and 2.1.3, as gate_log.yaml shows, so nobody loosened what the release is measured against. 100% pass rate on the CRITICAL acceptance criteria of every requirement that this release delivers, and on every criterion of a ticket that traces to no requirement, zero regression failures, also in what earlier releases delivered, and SLA compliance confirmed, all on that commit. A requirement whose tickets belong to a later release does not count yet. For every failed STANDARD criterion the Planner adds a ticket for a later release, with a reason that Governance accepts. Governance cannot pass a report that the Verifier marked FAIL."
             transitions:
-              - { gate: "failed", when: "a requirement is wrong and attempts remain", to: "2.1.2" }
-              - { gate: "failed", when: "the specification is wrong and attempts remain", to: "2.1.3" }
+              - { gate: "failed", when: "a requirement is wrong, or was changed without passing 2.1.2, and attempts remain", to: "2.1.2" }
+              - { gate: "failed", when: "the specification is wrong, or was changed without passing 2.1.3, and attempts remain", to: "2.1.3" }
               - { gate: "failed", when: "the implementation is wrong and attempts remain", to: "2.3.1" }
               - { when: "gate_passed", to: "2.4.2" }
 
