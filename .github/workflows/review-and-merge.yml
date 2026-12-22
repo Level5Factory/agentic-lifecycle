@@ -26,7 +26,12 @@ jobs:
         lint: checks / lint
         secrets: checks / secrets
         security: checks / security
-      by-hand: lifecycle.yaml
+      by-hand: |
+        lifecycle.yaml
+        README.md
+        templates/*
+        scripts/*
+        tests/*
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

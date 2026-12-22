@@ -12,3 +12,5 @@ permissions:
 jobs:
   checks:
     uses: Level5Factory/agent-infrastructure-operations/.github/workflows/checks.yml@main
+    with:
+      install: PyYAML==6.0.3 types-PyYAML==6.0.12.20260724
