@@ -241,3 +241,24 @@ def test_the_command_writes_and_notices_a_change(tmp_path):
     (tmp_path / "lifecycle.yaml").write_text(TEXT + "\n# changed\n", encoding="utf-8")
     done = run(tmp_path, "--check")
     assert done.returncode == 1 and "does not fit" in done.stdout
+
+
+def test_the_settings_for_prompteng_fit_the_names_and_the_sizes():
+    tomllib = pytest.importorskip("tomllib")  # Python 3.11
+    settings = tomllib.loads((ROOT / "templates/prompteng.toml").read_text(encoding="utf-8"))
+    labels = {name: value["label"] if isinstance(value, dict) else value for name, value in settings["context"].items()}
+    assert labels == {name: DOC["contexts"][name]["line"] for name in v.CONTEXTS}
+    ladder = [f"{name}.{rung}" for name, each in DOC["escalation_and_retry_policy"]["failure_taxonomy"].items() for rung in each.get("recovery_ladder", {"": ""})]
+    longest = max(len(given(*place, situation.rstrip("."))) for place in PLACES for situation in ladder)
+    assert longest * 1.05 < settings["budget"], longest
+
+
+def test_the_readme_names_commands_that_exist(tmp_path):
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    line = next(line for line in readme.splitlines() if line.startswith('python "$SRC/scripts/guide.py"'))
+    (tmp_path / "governance").mkdir()
+    for name in ("lifecycle.yaml", "templates/lifecycle-adoption.yaml"):
+        shutil.copy(ROOT / name, tmp_path / "governance")
+    done = subprocess.run([sys.executable, *line.replace("$SRC", str(ROOT)).replace('"', "").split()[1:]], cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert "profile: full" in (tmp_path / "governance/lifecycle.md").read_text(encoding="utf-8")
