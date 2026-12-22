@@ -393,9 +393,20 @@ def test_a_project_starts_with_every_question_and_every_check(doc, name, value):
 
 
 def test_a_signed_file_always_needs_the_person():
-    assert "unless the change touches a file in flow_rules.signed_files" in step(LIFECYCLE, "2.3.3")["exit_gate"]
+    merge = step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "removes or skips tests passes those checks only if Human_Operator approved it" in merge
+    assert "All three do if the key is missing" in merge
+    assert "A change to a file in flow_rules.signed_files, or to one generated from it, always needs that person" in merge
     assert "signed files always do" in LIFECYCLE["adoption"]["core_rules"]["CR-09"]
-    assert "which every result and receipt lists as switched off" in step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "Human_Operator approved what needs that by 2.3.3" in str(LIFECYCLE["adoption"]["without_a_merge_bot"]["conditions"])
+    assert "A change needs that person's approval (2.3.3, 2.4.1)" in str(LIFECYCLE["escalation_and_retry_policy"]["human_in_the_loop_triggers"])
+
+
+def test_only_a_part_of_the_test_audit_can_be_switched_off_and_the_result_says_so():
+    merge = step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "a part of test_audit that switched_off there names with a reason, which every result and receipt lists as switched off" in merge
+    assert "What switched_off there names is not asked for" in step(LIFECYCLE, "2.3.1")["exit_gate"]
+    assert "put a few faults into the code yourself" in LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
 
 
 @pytest.mark.parametrize("path", ["/governance/*", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/"])
