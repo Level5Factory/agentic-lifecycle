@@ -193,6 +193,30 @@ def test_lifecycle_fault_is_named(doc, expected):
     assert any(expected in problem for problem in problems), problems
 
 
+@pytest.mark.parametrize("key", LIFECYCLE["flow_rules"]["going_public"])
+def test_every_part_of_the_leak_rule_is_needed(doc, key):
+    del doc["flow_rules"]["going_public"][key]
+    assert any("going_public needs" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("change", [lambda checks: put(checks, 0, ""), lambda checks: checks.append(checks[0])])
+def test_the_leak_rule_needs_three_different_checks(doc, change):
+    change(doc["flow_rules"]["going_public"]["checks"])
+    assert any("going_public needs" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["backlog_policy"])
+def test_every_part_of_the_backlog_rule_is_needed(doc, name):
+    del doc["backlog_policy"][name]
+    assert any("backlog_policy" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("step_id", ["1.1.1", "2.1.1", "4.2"])
+def test_the_planner_is_given_the_open_issues(doc, step_id):
+    step(doc, step_id)["optional_inputs"].remove("open_issues")
+    assert f"{step_id}: triage needs open_issues" in v.check_lifecycle(doc)
+
+
 @pytest.mark.parametrize("behind, barrier", [("2.3.3", "2.3.2"), ("2.4.1", "2.3.3"), ("2.4.2", "2.4.1")])
 def test_a_way_around_a_gate_in_one_profile_only(doc, behind, barrier):
     """What stands behind the first gate_passed of 0.3 is taken only in profiles without Phase 1."""
