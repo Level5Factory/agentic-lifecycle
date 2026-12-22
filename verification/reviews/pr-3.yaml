@@ -51,6 +51,11 @@ round-19:
   by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
   verdict: "BLOCK"
   blocking: "An agent could end a pause, or lift the block that a person had put on a ticket, by changing a record, which nobody reviews. Now such a stop holds until there is evidence that the person lifted it. CR-10 names the exception for a restore, and the validator asks for the two directories that must be protected. Open: it does not check that record_paths and code_paths do not overlap"
+round-20:
+  reviewed_commit: "8df46c2"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "The procedure for projects without a merge bot did not hand the open findings to the next reviewer, so none could ever be closed. Now it does. It also says from which commit on it applies, a Class_D halt does not stop the restoring of main, and the validator asks what a reviewer sees and never sees"
 last_round: "The last review looks at the commit that adds the newest entry here. Its result stands on the pull request, because an entry about it would change that commit."
 open:
   R9-01: "Its BLOCKING part, a bad commit that stayed on main because another came after it, was found gone in round 11 (188). What is left is ADVISORY: commits that arrived in one push go out and come back as one change, so a good one waits for the bad one beside it. Pushes are judged as a whole, so this stays"
