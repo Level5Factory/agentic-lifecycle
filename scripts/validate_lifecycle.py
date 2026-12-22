@@ -39,6 +39,7 @@ BARRIERS = [
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
+BRANCH_RULES = {"delete", "keep", "others", "how", "who"}
 REVIEW_RULES = {"conduct", "areas", "severity", "reviewer", "follow_up", "evaluation", "changes"}
 REVIEW_GATES = {"2.3.2": "every area of review_standard", "2.3.4": "review_standard.follow_up", "4.1": "review_standard.evaluation", "4.2": "review_standard.changes"}
 REVIEW_AREAS = {"correctness", "corner_cases", "tests", "quality", "performance", "security", "secrecy", "governance", "improvements"}
@@ -386,7 +387,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "routing_rubric", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "review_standard", "lifecycle", "contexts", "system_prompts"):
+    for section in ("roles", "routing_rubric", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "branch_cleanup", "adoption", "review_standard", "lifecycle", "contexts", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -413,6 +414,13 @@ def check_backlog(doc, steps):
     permissions = doc["artifact_templates"]["autonomy_matrix"]["role_permissions"]
     if {role for role, may in permissions.items() if "update_issues" in may["allowed_tools"]} != {"Planner"}:
         yield "only the Planner closes and opens issues, so only it has update_issues"
+
+
+def check_branch_cleanup(doc, steps):
+    for name in sorted(BRANCH_RULES - {name for name, rule in doc["branch_cleanup"].items() if rule}):
+        yield f"branch_cleanup has no {name}"
+    if "branch_cleanup.others" not in steps.get("4.2", {}).get("exit_gate", ""):
+        yield "4.2: the gate does not ask for branch_cleanup.others"
 
 
 def check_review_standard(doc, steps):
@@ -469,6 +477,7 @@ def check_lifecycle(doc):
         check_policy(doc, steps),
         check_backlog(doc, steps),
         check_references(doc, steps),
+        check_branch_cleanup(doc, steps),
         check_review_standard(doc, steps),
         check_prompts(doc, steps),
     ):

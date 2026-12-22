@@ -98,7 +98,9 @@ A free agent finishes what is furthest along and takes the next piece, without a
 
 The Planner closes an issue at once when it is done, a duplicate, obsolete or not wanted, and says why. At every retrospective they go through the issues that have no ticket and wait for nothing, as far as the budget goes. A fault that is still there is never closed to make the list shorter. Only you can decide against such a fault, or against something that you or a member of the project asked for. You are asked as one list in each retrospective, and only about those that the Planner would close, that nobody can repeat, or whose ticket you cancelled. Of anything that may be a security problem or a leak you hear at once and in private.
 
-The rule is `backlog_policy`. [`specs/issue-list.md`](specs/issue-list.md) describes a tool that finds the issues to look at. It does not exist yet.
+Branches are cleared too (`branch_cleanup`). One goes when its change is merged and nothing uses it any more. All others stay, and you are asked once about those that nobody works on.
+
+The rule for issues is `backlog_policy`. [`specs/issue-list.md`](specs/issue-list.md) describes a tool that finds the issues to look at. It does not exist yet.
 
 ### Which model does what
 

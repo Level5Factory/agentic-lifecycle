@@ -204,7 +204,7 @@ escalation_and_retry_policy:
     - "A change touches a protected path, is over the size cap, or removes or skips tests (2.3.3), or a BLOCKING finding is disputed (2.3.2)."
     - "Class E: merging is paused, a commit got onto main without passing, a check cannot run on main, a secret has to be revoked, something private may be public or is to go out, or a check for leaks cannot run (flow_rules.going_public), or work that this person ordered out, blocked, deferred or cancelled is to go on (2.3.4, flow_rules.human_decisions). Or the merge gate is to start (flow_rules.merge_gate_start)."
     - "A service is to be decommissioned (3.2.2)."
-    - "A report about the lifecycle is ready to leave the project, or there are issues that only this person decides on (4.2, backlog_policy.closing)."
+    - "A report about the lifecycle is ready to leave the project, or there are issues or branches that only this person decides on (4.2, backlog_policy.closing)."
     - "A route above, or the exception_approver of a guardrail, names Human_Operator."
 
 # ------------------------------------------------------------------------------
@@ -299,6 +299,21 @@ backlog_policy:
   reopen: "The Planner opens an issue again when the commit behind its closing was taken out, or when somebody shows that the reason does not hold. If Human_Operator decided against it, they are asked instead, on the next list."
   measure: "At 4.2, in lifecycle_patch_pr.yaml. If more than one in twenty of the issues closed since the last retrospective was opened again, the Planner looks at all of those once more."
 
+# When a branch of this repository is deleted. Nobody has to ask for it.
+branch_cleanup:
+  delete: # only if all of these hold
+    - "A change from it was merged into main at the branch's newest commit, and the history of main still has that merge."
+    - "No open change uses it, as its source or as its target."
+    - "No build, test or release that uses it is under way."
+    - "It is not one to keep."
+  keep:
+    - "The default branch and protected branches."
+    - "A branch that a release was or will be built from, unless a tag holds its newest commit and no other release is to come from it."
+    - "What project.keep_branches in lifecycle-adoption.yaml lists, such as branches whose name records or reserves a build number. Until the project has filled that in, no branch is deleted."
+  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those that have commits which main lacks, and no open change, on the list for Human_Operator (backlog_policy.closing), with what is on them. What this person drops is deleted. Without an answer it stays, and nobody asks again as long as the branch does not change."
+  how: "Look at all of this again right before deleting, and delete only if the branch still points to the commit that was looked at. The output of the run names each deleted branch with that commit, so that it can be made again as long as the platform keeps the commit."
+  who: "Whoever merges a change deletes its branch right afterwards. At 4.2 a tool that follows these rules goes through all of them. If it cannot find out whether one of them holds, the branch stays."
+
 # ------------------------------------------------------------------------------
 # 5. ADOPTION: HOW ANOTHER PROJECT FOLLOWS THIS LIFECYCLE
 # ------------------------------------------------------------------------------
@@ -343,14 +358,14 @@ adoption:
     - "Directory names in artifact_layout, as long as each directory keeps a single owning role."
     - "Extra guardrails, gates, roles or artifacts."
     - "Several markdown documents merged into one, as long as every required section is present."
-    - "backlog_policy."
+    - "backlog_policy, and branch_cleanup except others and the first condition of delete."
 
   # Agents and roles need not match one to one.
   staffing: "One agent or session may hold several roles, but never the lead and a deciding role of the same step. The Builder and the Verifier of the same ticket also share no context."
 
   # Merging is automatic: nobody is asked unless a human_in_the_loop_trigger applies. Until a project has the bot of 2.3.3, this stands in for it.
   without_a_merge_bot:
-    who: "From merge-gate-start on (flow_rules.merge_gate_start), a session that is neither the author nor a reviewer of the change, and only one at a time. Whoever coordinates the project's sessions starts it when 2.3.2 has passed, or at once for a change to records. For this it may merge and restore, which no role's permissions list. It judges nothing: it looks up each condition and merges only if all of them hold."
+    who: "From merge-gate-start on (flow_rules.merge_gate_start), a session that is neither the author nor a reviewer of the change, and only one at a time. Whoever coordinates the project's sessions starts it when 2.3.2 has passed, or at once for a change to records. For this it may merge, restore, and delete the branch of a merged change, which no role's permissions list. It judges nothing: it looks up each condition and merges only if all of them hold."
     conditions: # a restore needs none of them, and Class E lifts some for a requested revert or a repair of qa_policy.yaml
       - "The whole exit gate of 2.3.3 holds, except for the bot and its signature. CI ran every command in qa_policy.yaml, as that file stands in the last settled commit on main, on the exact head commit merged into the current main, and every one passed. If main has moved since, CI runs again."
       - "The session looks up itself what no command checks. Files in append_only_paths only get new entries at their end, also in a change to records. 2.3.2 has passed for that commit, unless the change touches only records (flow_rules.reaching_main). dev_backlog.yaml on main does not show the ticket as BLOCKED, DEFERRED or CANCELLED, except to revert its work. If the change touches a protected path, is over the size cap, or removes or skips a test, Human_Operator approved that commit. Such an approval, and the end of a stop that only Human_Operator can lift, count only with the evidence of flow_rules.human_decisions."
@@ -855,7 +870,7 @@ lifecycle:
         optional_inputs: ["dev_closure_summary.md", "dev_backlog.yaml", "research_backlog.yaml", "review_report.yaml", "open_issues"]
         outputs: ["lifecycle_patch_pr.yaml"]
         optional_outputs: ["dev_backlog.yaml"]
-        exit_gate: "Every corrective rule change is in lifecycle_patch_pr.yaml with its evidence, estimates are compared with actual tokens and time, and each change with scope UPSTREAM has a draft report without private project details, for Human_Operator to send or drop. The open issues were dealt with as backlog_policy.triage says, and the list for Human_Operator (backlog_policy.closing) was sent. The findings of reviews were followed up (review_standard.follow_up), and a change to how reviews are done has passed the comparison in review_standard.changes. A change to a file that is not signed is made by the role that owns it, before the next cycle."
+        exit_gate: "Every corrective rule change is in lifecycle_patch_pr.yaml with its evidence, estimates are compared with actual tokens and time, and each change with scope UPSTREAM has a draft report without private project details, for Human_Operator to send or drop. The open issues were dealt with as backlog_policy.triage says, the branches as branch_cleanup.others says, and the list for Human_Operator (backlog_policy.closing) was sent. The findings of reviews were followed up (review_standard.follow_up), and a change to how reviews are done has passed the comparison in review_standard.changes. A change to a file that is not signed is made by the role that owns it, before the next cycle."
         transitions:
           - { when: "a signed file must change, or there is work for a next cycle, issues that are new work included", to: "0.1" }
           - { when: "a service is in operation", to: "3.2.1" }

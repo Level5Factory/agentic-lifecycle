@@ -149,6 +149,8 @@ LIFECYCLE_FAULTS = {
     "4.2: the gate does not ask for": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
     "only the Planner closes and opens issues": lambda d: permissions(d, "Builder")["allowed_tools"].append("update_issues"),
     "open_issues must not be trusted": lambda d: put(d["external_inputs"]["open_issues"], "trusted", True),
+    "4.2: the gate does not ask for branch_cleanup.others": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
+    "branch_cleanup.others mentions step 2.9.7": lambda d: put(d["branch_cleanup"], "others", "At 2.9.7."),
     "backlog_policy.triage mentions step 2.9.9": lambda d: put(d["backlog_policy"], "triage", "At 2.9.9."),
     # Artifacts
     "input wish_list.yaml is neither produced": lambda d: step(d, "2.3.1")["inputs"].append("wish_list.yaml"),
@@ -235,6 +237,14 @@ def test_a_reviewer_points_nobody_in_public_to_a_leak():
     for words in ("tell only Human_Operator", "a draft, and the Planner sets its ticket to BLOCKED", "Only Human_Operator closes a finding about a leak"):
         assert words in out
     assert LIFECYCLE["artifact_templates"]["review_report"]["findings"][0]["only_human_operator_closes"] is False
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["branch_cleanup"])
+def test_every_part_of_the_branch_rule_is_needed(doc, name):
+    doc["branch_cleanup"][name] = ""
+    assert f"branch_cleanup has no {name}" in v.check_lifecycle(doc)
+    del doc["branch_cleanup"][name]
+    assert f"branch_cleanup has no {name}" in v.check_lifecycle(doc)
 
 
 @pytest.mark.parametrize("name", LIFECYCLE["review_standard"])
