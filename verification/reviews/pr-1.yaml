@@ -113,3 +113,10 @@ round-12: # what changed since round 11, with its open findings
   advisory: "H-01 and H-03 to H-08 are fixed, H-02 in part. J-01 to J-10 are open, listed in the pull request, for a later change."
 after-round-12:
   main_merged: "7d48a7d2cce28950ac21ebb6d50fa8828147e464 brought its own versions of checks.yml and review-and-merge.yml (PR 6). They are taken unchanged, so this pull request no longer changes either. Nothing else changed."
+round-13: # the automatic review that came with PR 6, of the whole change
+  reviewed_commit: "10f01ad791b98e700eb6dbde061711b83cb5248b"
+  verdict: "BLOCK"
+  blocking:
+    AR-01: "The description still said that this pull request changes the checks and the by-hand list. FIXED: it says that main has both."
+    AR-02: "GATE-001 to GATE-012 were decided by the Verifier, who leads 2.4.1, against CR-01. FIXED: GATE-013 says that they count as no decision, and Governance decides from there on."
+  advisory: "AR-03, no entry for the commit after main was merged: fixed with GATE-013 and the note at the top of the log."

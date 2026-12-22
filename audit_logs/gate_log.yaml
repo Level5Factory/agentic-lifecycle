@@ -1,5 +1,7 @@
 # Gate decisions on changes to this repository. New entries go at the end; none are edited.
 # A PASS here is not a merge: the maintainer merges.
+# GATE-001 to GATE-012 name the wrong decider, see GATE-013. The last review of a pull request stands on
+# the pull request itself, because an entry about it would change the commit that it covers.
 entries:
   - gate_id: "GATE-001"
     cycle_id: "cycle-001"
@@ -133,3 +135,14 @@ entries:
     reason: "No BLOCKING finding is open. This allows no merge: the change touches CI and agent policy, so a person has to approve it"
     evidence: ["verification/reviews/pr-1.yaml#round-12"]
     decided_at: "2026-12-22T11:05:48Z"
+  - gate_id: "GATE-013"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "10f01ad791b98e700eb6dbde061711b83cb5248b"
+    attempt: 13
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "2 BLOCKING findings in the automatic review: an outdated description, and GATE-001 to GATE-012 decided by the Verifier, who leads 2.4.1 (CR-01). Those twelve are therefore only the results of reviews. None of them counts as a passed gate. Decisions of Governance here only count open BLOCKING findings, because the session that takes them also wrote the change. A person decides on the merge"
+    evidence: ["verification/reviews/pr-1.yaml#round-13", "https://github.com/Level5Factory/agentic-lifecycle/actions/runs/51056669466"]
+    decided_at: "2026-12-22T12:34:49Z"
