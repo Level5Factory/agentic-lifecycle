@@ -448,7 +448,7 @@ def test_only_the_merge_steps_of_a_left_out_phase_need_a_check(doc, record):
 def test_model_map_fits_any_number_of_models(doc, record):
     record["model_map"] = {"MAX": {"model": "the-only-one", "effort": 32000}}
     assert list(v.check_adoption(doc, record)) == []
-    record["model_map"] = {"L": {"model": "a"}, "H": {"model": "b"}, "XH": {"model": "c", "above": "H", "use_for": "Proofs"}, "MAX": {"model": "d"}}
+    record["model_map"] = {"L": {"model": "a", "vendor": "another"}, "H": {"model": "b"}, "XH": {"model": "c", "above": "H", "use_for": "Proofs"}, "MAX": {"model": "d"}}
     assert list(v.check_adoption(doc, record)) == []
 
 
@@ -500,6 +500,7 @@ RECORD_FAULTS = {
     "model_map has 'XL', which is not one of": lambda r: put(r["model_map"], "XL", {"model": "m", "above": "nonsense", "use_for": "Proofs"}),
     "model_map has 'XS', which is not one of": lambda r: put(r["model_map"], "XS", {"model": "m", "use_for": "Proofs"}),
     "model_map has no model for level XT": lambda r: put(r["model_map"], "XT", "some-model"),
+    "model_map has a vendor without a name in level M": lambda r: put(r["model_map"], "M", {"model": "m", "effort": "low", "vendor": ["a"]}),
     "model_map has an unknown key efort in level MAX": lambda r: put(r["model_map"], "MAX", {"model": "m", "efort": "high"}),
     "model_map has two levels of its own above": lambda r: r["model_map"].update(
         {name: {"model": "some-model", "above": "H", "use_for": "Proofs"} for name in ("XH", "XXH")}
@@ -520,6 +521,7 @@ RECORD_FAULTS = {
     "src/ inside governance/": lambda r: put(r, "layout_overrides", {"src/": "governance/code/"}),
     "src/ inside verification/": lambda r: put(r, "layout_overrides", {"src/": "verification"}),
     "tailoring entry 1 has no target": lambda r: put(r, "tailoring", [{**CHANGE, "target": ""}]),
+    "tailoring entry 2 has no target, or one that is not text": lambda r: put(r, "tailoring", [CHANGE, {**CHANGE, "target": 4.2}]),
     "tailoring entry 1 has no change": lambda r: put(r, "tailoring", [{**CHANGE, "change": ""}]),
     "tailoring entry 1 has no reason": lambda r: put(r, "tailoring", [{**CHANGE, "reason": ""}]),
     "tailoring entry 1 changes a core rule": lambda r: put(r, "tailoring", [{**CHANGE, "target": "core rule cr-03"}]),
