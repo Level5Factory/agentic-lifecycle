@@ -443,3 +443,36 @@ entries:
     reason: "1 BLOCKING finding in the review on GitHub"
     evidence: ["verification/reviews/pr-3.yaml#round-25", "https://github.com/Level5Factory/agentic-lifecycle/pull/3"]
     decided_at: "2026-12-22T15:21:40Z"
+  - gate_id: "GATE-041"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 3"
+    commit: "1b28613c049538d5367ec21451fac240b4beff75"
+    attempt: 26
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 8d2d244. The merge job had left it for a person, because it changes more than 300 lines with its records, and a session merged it all the same. That was a mistake"
+    evidence: ["https://github.com/Level5Factory/agentic-lifecycle/pull/3"]
+    decided_at: "2026-12-22T15:32:27Z"
+  - gate_id: "GATE-042"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 4"
+    commit: "1d8333cd4140683a190606164551791d9fa57894"
+    attempt: 21
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "1 BLOCKING finding in an isolated check of the corrections, before the commit was pushed. This entry stands for attempts 1 to 20 too, which all failed and had no entry"
+    evidence: ["verification/reviews/pr-4.yaml#round-21"]
+    decided_at: "2026-12-22T16:10:50Z"
+  - gate_id: "GATE-043"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 4"
+    commit: "ec20ded3c611f8f489e1b9a13085cf34fe38c0c8"
+    attempt: 25
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as ca3f4dd. Attempts 22 to 24 failed, each with a finding that verification/reviews/pr-4.yaml names"
+    evidence: ["verification/reviews/pr-4.yaml#round-25", "https://github.com/Level5Factory/agentic-lifecycle/pull/4"]
+    decided_at: "2026-12-22T19:03:12Z"
