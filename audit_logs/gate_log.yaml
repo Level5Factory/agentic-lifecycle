@@ -146,3 +146,14 @@ entries:
     reason: "2 BLOCKING findings in the automatic review: an outdated description, and GATE-001 to GATE-012 decided by the Verifier, who leads 2.4.1 (CR-01). Those twelve are therefore only the results of reviews. None of them counts as a passed gate. Decisions of Governance here only count open BLOCKING findings, because the session that takes them also wrote the change. A person decides on the merge"
     evidence: ["verification/reviews/pr-1.yaml#round-13", "https://github.com/Level5Factory/agentic-lifecycle/actions/runs/51056669466"]
     decided_at: "2026-12-22T12:34:49Z"
+  - gate_id: "GATE-014"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "35ab25acaaf429c4d36d5eab458674000db96696"
+    attempt: 14
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "3 BLOCKING findings in the automatic review: a specification that can be loosened unnoticed, a first release that cannot pass 2.4.1, and an unapproved change to a workflow. On 2026-12-22 the maintainer decided that changes merge after their review, so from here on a person decides only on CI workflows, lockfiles and AGENTS.md"
+    evidence: ["verification/reviews/pr-1.yaml#round-14", "https://github.com/Level5Factory/agentic-lifecycle/pull/1"]
+    decided_at: "2026-12-22T13:46:00Z"

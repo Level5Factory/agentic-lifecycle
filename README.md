@@ -82,7 +82,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
 
-What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, the [review and merge workflow](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/review-and-merge.md) can stand in. Name jobs for coverage, the test audit and removed tests under its `checks`, and your `protected_paths` and `lockfile_paths` under `by-hand`. Its reviewer also sees the title and description of the pull request, so keep both free of arguments for the change. It knows no tickets, so nobody marks a change as ready whose ticket is blocked, deferred or cancelled. It does not run the checks again when main has moved, or restore main, so an agent session has to do that, as `adoption.without_a_merge_bot` describes.
+What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, agent sessions do its work, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
 ### What you can change
 
@@ -98,7 +98,7 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
 4. Has the change reviewed in a separate session that sees only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
-5. Waits for the maintainer to merge it. Agents do not merge changes to the lifecycle.
+5. Merges it once that review and every check have passed for exactly the commit that is merged. No agent merges on its own judgment. A change to a CI workflow, a lockfile or `AGENTS.md` also waits for the maintainer.
 
 | Version part | Raised when |
 | --- | --- |
