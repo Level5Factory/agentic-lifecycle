@@ -110,6 +110,11 @@ LIFECYCLE_FAULTS = {
     "system_prompts.Planner has no EXECUTION PROTOCOL": lambda d: put(
         d["system_prompts"]["Planner"], "template", d["system_prompts"]["Planner"]["template"].replace("EXECUTION PROTOCOL", "PROTOCOL")
     ),
+    "name different severities": lambda d: d["review_standard"]["severity"].update(MINOR="A small one."),
+    "2.3.2: the gate does not ask for every area": lambda d: put(step(d, "2.3.2"), "exit_gate", "It was reviewed."),
+    "Independent_Review is not given review_standard.areas": lambda d: put(
+        d["system_prompts"]["Independent_Review"], "template", "{{shared_runtime_header}} {{review_standard.conduct}} {{review_standard.severity}}"
+    ),
     "contexts.task does not say which values": lambda d: d["contexts"]["task"].pop("values"),
     "contexts.below mentions step 2.9.8, which does not exist": lambda d: put(d["contexts"], "below", "As in 2.9.8."),
     "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),
@@ -204,6 +209,23 @@ def test_every_part_of_the_leak_rule_is_needed(doc, key):
 def test_the_leak_rule_needs_three_different_checks(doc, change):
     change(doc["flow_rules"]["going_public"]["checks"])
     assert any("going_public needs" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["review_standard"])
+def test_every_part_of_the_review_standard_is_needed(doc, name):
+    del doc["review_standard"][name]
+    assert f"review_standard has no {name}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["review_standard"]["areas"])
+def test_every_review_area_is_needed(doc, name):
+    doc["review_standard"]["areas"][name] = ""
+    assert f"review_standard.areas has no {name}" in v.check_lifecycle(doc)
+
+
+def test_a_project_can_add_a_review_area(doc):
+    doc["review_standard"]["areas"]["accessibility"] = "Everybody can use it."
+    assert v.check_lifecycle(doc) == []
 
 
 @pytest.mark.parametrize("name", LIFECYCLE["contexts"])

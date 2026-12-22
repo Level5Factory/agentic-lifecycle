@@ -39,6 +39,8 @@ BARRIERS = [
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
 STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
 COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
+REVIEW_RULES = {"conduct", "areas", "severity", "reviewers", "follow_up", "rounds", "records", "evaluation"}
+REVIEW_AREAS = {"correctness", "corner_cases", "tests", "quality", "performance", "security", "secrecy", "governance", "improvements"}
 CONTEXTS = ("stage", "role", "task", "situation")
 CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
 NO_CHECK = {"", ":", "true", "/bin/true", "exit 0"}
@@ -374,7 +376,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "contexts", "system_prompts"):
+    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "review_standard", "lifecycle", "contexts", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -401,6 +403,23 @@ def check_backlog(doc, steps):
     permissions = doc["artifact_templates"]["autonomy_matrix"]["role_permissions"]
     if {role for role, may in permissions.items() if "update_issues" in may["allowed_tools"]} != {"Planner"}:
         yield "only the Planner closes and opens issues, so only it has update_issues"
+
+
+def check_review_standard(doc, steps):
+    standard = doc["review_standard"]
+    for name in sorted(REVIEW_RULES - {name for name, rule in standard.items() if rule}):
+        yield f"review_standard has no {name}"
+    for name in sorted(REVIEW_AREAS - {name for name, text in (standard.get("areas") or {}).items() if text}):
+        yield f"review_standard.areas has no {name}"
+    finding = doc["artifact_templates"]["review_report"]["findings"][0]
+    if set(finding["severity"].split(" | ")) != set(standard.get("severity") or {}):
+        yield "review_report and review_standard.severity name different severities"
+    if "review_standard" not in steps["2.3.2"].get("exit_gate", ""):
+        yield "2.3.2: the gate does not ask for every area of review_standard"
+    prompt = doc["system_prompts"].get("Independent_Review", {}).get("template", "")
+    for name in ("conduct", "areas", "severity"):
+        if f"{{{{review_standard.{name}}}}}" not in prompt:
+            yield f"system_prompts.Independent_Review is not given review_standard.{name}"
 
 
 def check_prompts(doc, steps):
@@ -437,6 +456,7 @@ def check_lifecycle(doc):
         check_policy(doc, steps),
         check_backlog(doc, steps),
         check_references(doc, steps),
+        check_review_standard(doc, steps),
         check_prompts(doc, steps),
     ):
         problems.extend(found)
