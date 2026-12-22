@@ -6,7 +6,8 @@ pr-7-leaks:
   round-2: { commit: "d67ce66", verdict: "BLOCK", blocking: "YA-01 to YA-04: text of a model about public input skipped the checks, a rollback was forbidden, a restore went before the person's decision, and its place could be named in public afterwards" }
   round-3: { commit: "40d4148", verdict: "PASS", blocking: "None. Its smaller points were settled in be6e4fd" }
   round-4: { commit: "2f67f48", verdict: "PASS", blocking: "None. It looked only at the exception for what workflows post, which the maintainer asked for. Its smaller points were settled afterwards" }
-  round-5: { commit: "66d1bad", verdict: "BLOCK", blocking: "Three findings of the review on GitHub: the reviewer's prompt held up changes in private projects too, it did not say whom to tell where a leak is, and the change showed no records. Corrected in the commit after it, with its three smaller points" }
+  round-5: { commit: "66d1bad", verdict: "BLOCK", blocking: "Three findings of the review on GitHub: the reviewer's prompt held up changes in private projects too, it did not say whom to tell where a leak is, and the change showed no records. Corrected in 4864a2a, with its three smaller points" }
+  round-6: { commit: "4864a2a", verdict: "PASS", blocking: "None. It looked at the corrections. Of its eleven smaller points, A1 to A3, A5, A7, A9 and I1 were settled afterwards, and A6 for the places that matter most. A8 goes into the next version of specs/merge-gate.md" }
 pr-8-backlog:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-06: a hotfix waited for every open issue, outsiders could keep a gate shut, no role was allowed to work on issues, most issues had no way to a ticket, the version number, and agents carried out steps that a stranger wrote" }
   round-2: { commit: "1c5be2d", verdict: "BLOCK", blocking: "Z-01: cancelling one ticket closed the issue and with it the other tickets" }
@@ -28,5 +29,5 @@ pr-13-smaller-points:
 guide:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-04: rules missing at steps that need them, two texts in no part, what a project changed did not reach the agent, and a command in README.md that failed" }
   round-2: { commit: "draft", verdict: "BLOCK", blocking: "R-01: an agent was no longer told to look for a pause before it starts. Corrected with literal expectations in the tests" }
-open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
+open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, and A4 and I2 of round 6 of pull request 7. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
 lesson: "A session that is asked for the complete list finds several faults at once, and a second one that looks only at the corrections finds most of the rest. Where serious faults went on, a simpler rule settled them, and another patch did not."
