@@ -14,6 +14,7 @@ import argparse
 import posixpath
 import re
 import sys
+from collections.abc import Hashable
 
 import yaml
 
@@ -425,8 +426,8 @@ class UniqueKeyLoader(yaml.SafeLoader):
         seen = set()
         for key_node, _ in node.value:
             key = self.construct_object(key_node, deep=True)
-            if isinstance(key, (list, dict)):
-                continue  # PyYAML refuses these itself, and says where
+            if not isinstance(key, Hashable):
+                raise yaml.YAMLError(f"found unhashable key{key_node.start_mark}")
             if key in seen:
                 raise yaml.YAMLError(f"key '{key}' appears twice{node.start_mark}")
             seen.add(key)
@@ -435,7 +436,11 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 def load(path):
     with open(path, encoding="utf-8") as handle:
-        return yaml.load(handle, Loader=UniqueKeyLoader)
+        loader = UniqueKeyLoader(handle)
+        try:
+            return loader.get_single_data()
+        finally:
+            loader.dispose()
 
 
 def problems_from(path, check):

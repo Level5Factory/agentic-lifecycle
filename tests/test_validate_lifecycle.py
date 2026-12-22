@@ -256,10 +256,16 @@ def test_command_fails_on_a_broken_lifecycle(tmp_path, capsys, doc):
     assert code == 1 and "2.2.2: has no exit gate" in out
 
 
-@pytest.mark.parametrize("text", ["", "a: 1\na: 2\n", "a: [", "version: 1.0.0\n", "? [a, b]\n: 1\n", "? !!set {a}\n: 1\n"])
+@pytest.mark.parametrize("text", ["", "a: 1\na: 2\n", "a: [", "version: 1.0.0\n"])
 def test_command_reports_unreadable_files(tmp_path, capsys, text):
     code, out = run(tmp_path, capsys, text)
     assert code == 1 and "file.yaml" in out
+
+
+@pytest.mark.parametrize("key", ["[a, b]", "{a: b}", "!!set {a}"])
+def test_command_says_where_a_key_cannot_be_used(tmp_path, capsys, key):
+    code, out = run(tmp_path, capsys, f"a: 1\n? {key}\n: 1\n")
+    assert code == 1 and "unhashable key" in out and "line 2" in out
 
 
 def test_command_reports_a_missing_file(tmp_path, capsys):

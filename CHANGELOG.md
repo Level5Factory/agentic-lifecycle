@@ -39,8 +39,8 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - A hotfix or small change is a release of its own, so it does not wait for the rest of the backlog.
 - A project with a running service can take on new scope, a small change or a retirement at any time. The other releases of a cycle are built after the first.
 - Nothing tied a release to what is in production, so one that was verified earlier could remove a later hotfix. Only one rollout runs at a time now, and a release must contain every change in production. It must not contain a change that caused a rollback, unless it also fixes or reverts it. If the commit has to change for this, 3.1.2 goes back to 2.3.1.
-- A later cycle could replace the specification of a running service. The requirements, the specification and the blueprint now describe the whole product, and a service is measured against its own version. Closed tickets stay in the backlog, so that every requirement can still be traced.
-- An unresolved event about one release no longer holds up another at 2.3.3, so a hotfix can pass, unless it is a Class D breach. A hotfix starts from the commit in production, so that it ships nothing else.
+- A later cycle could replace the specification of a running service. The requirements, the specification and the blueprint now describe the whole product, and a service is measured against its own version. Closed tickets stay in the backlog, so that every requirement can still be traced. A requirement that changes after its tickets were closed needs an open one, which 2.2.1 checks.
+- An unresolved event about one release no longer holds up another at 2.3.3, so a hotfix can pass, unless it is a Class D breach. A hotfix starts from the commit in production, so that it ships nothing else, or from the release that was rolled back if it repairs that one.
 - A path that opens without a gate is written to `gate_log.yaml` as `STARTED`, so that a later session finds it.
 - A cycle with no research question goes straight to development, in every profile that has it.
 

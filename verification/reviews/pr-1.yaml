@@ -94,3 +94,9 @@ round-9: # what changed since round 8, with its open findings
   blocking:
     D-01: "The changelog still described the rule that C-01 replaced. FIXED."
   advisory: "C-01 to C-12 are fixed. D-02 to D-07 fixed too."
+round-10: # what changed since round 9, with its open findings
+  reviewed_commit: "852f39a7fd9329469243e1c4f32e469b444aa8a4"
+  verdict: "BLOCK"
+  blocking:
+    G-01: "The fix for D-05 made the gate of 2.2.1 impossible to pass once a requirement of the cycle was delivered. FIXED."
+  advisory: "D-01 and D-03 to D-07 are fixed. The last part of D-02 and G-02 to G-07 fixed too."

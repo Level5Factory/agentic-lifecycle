@@ -1,5 +1,6 @@
 # Keep this file in governance/ beside lifecycle.yaml, and fill it in.
 # README.md in the source repository has the commands that check it.
+# License of this template: MIT OR Apache-2.0, Copyright (c) 2026 Level5Factory
 
 lifecycle:
   source: "https://github.com/Level5Factory/agentic-lifecycle"
@@ -22,7 +23,7 @@ model_map:
 # The command that decides each gate marked automated_check. It must fail with a non-zero exit.
 # Leave out the steps of phases that your profile does not have.
 automated_checks:
-  "2.2.1": "" # requirements and tickets trace to each other, and every ticket has estimates and a cap
+  "2.2.1": "" # requirements and tickets trace to each other, a requirement that changed after its tickets were closed has an open one (Git history shows it), and every ticket has estimates and a cap
   "2.2.2": "" # execution_dag.yaml has no cycle, and parallel lanes do not compete for a resource
   "2.3.1": "" # build, lint, type check and unit tests
   "2.3.2": "" # interface hashes match, and no ticket of the release is open
