@@ -28,7 +28,7 @@ def record():
     filled = copy.deepcopy(TEMPLATE)
     filled["lifecycle"]["ref"] = "0123abc"
     filled["project"] = {"name": "Example", "human_operator": "A. Person"}
-    filled["model_map"] = {tier: "some-model" for tier in filled["model_map"]}
+    filled["model_map"] = {level: {"model": "some-model", "effort": "low"} for level in filled["model_map"]}
     filled["automated_checks"] = {step: "make check" for step in filled["automated_checks"]}
     return filled
 
@@ -67,6 +67,10 @@ LIFECYCLE_FAULTS = {
     "2.2.2: needs exactly one lead": lambda d: put(step(d, "2.2.2"), "roles", {}),
     "2.2.2: has no exit gate": lambda d: step(d, "2.2.2").pop("exit_gate"),
     "2.2.2: nobody decides the gate": lambda d: step(d, "2.2.2").pop("gate_decided_by"),
+    "deciders_at_least names the level HIGH": lambda d: put(d["routing_rubric"]["model_selection"], "deciders_at_least", "HIGH"),
+    "measuring mentions step 2.9.4": lambda d: put(d["routing_rubric"]["model_selection"], "measuring", "At 2.9.4"),
+    "raised_by_task needs steps under": lambda d: d["routing_rubric"]["model_selection"]["raised_by_task"].pop("by_either_level"),
+    "raised_by_task names unknown step 2.5": lambda d: d["routing_rubric"]["model_selection"]["raised_by_task"]["by_either_level"].append("2.5"),
     "2.4.1: lead Verifier decides its own gate": lambda d: put(step(d, "2.4.1"), "gate_decided_by", ["Verifier"]),
     "2.2.2: Builder decides the gate but is not": lambda d: put(step(d, "2.2.2"), "gate_decided_by", ["Builder"]),
     "2.3.1: comprehension estimate 'M-H' is not a tier": lambda d: put(step(d, "2.3.1")["estimates"], "comprehension", "M-H"),
@@ -323,6 +327,19 @@ def test_only_the_merge_steps_of_a_left_out_phase_need_a_check(doc, record):
     assert list(v.check_adoption(doc, record)) == []
 
 
+def test_model_map_fits_any_number_of_models(doc, record):
+    record["model_map"] = {"MAX": {"model": "the-only-one", "effort": 32000}}
+    assert list(v.check_adoption(doc, record)) == []
+    record["model_map"] = {"L": {"model": "a"}, "H": {"model": "b"}, "XH": {"model": "c", "above": "H", "use_for": "Proofs"}, "MAX": {"model": "d"}}
+    assert list(v.check_adoption(doc, record)) == []
+
+
+@pytest.mark.parametrize("wrong", [None, "some-model", []])
+def test_a_model_map_of_another_kind_is_named(doc, record, wrong):
+    record["model_map"] = wrong
+    assert list(v.check_adoption(doc, record)) == ["model_map needs a model for level MAX"]
+
+
 def test_one_owner_may_merge_its_own_directories(doc, record):
     record["layout_overrides"] = {"design/": "app/", "src/": "app/"}
     assert list(v.check_adoption(doc, record)) == []
@@ -341,7 +358,23 @@ RECORD_FAULTS = {
     "project.human_operator is empty": lambda r: put(r["project"], "human_operator", ""),
     "human_operator must name a person": lambda r: put(r["project"], "human_operator", "governance"),
     "profile '['full']' is not one of": lambda r: put(r, "profile", ["full"]),
-    "model_map has no model for 'Fast / Flash'": lambda r: r["model_map"].pop("Fast / Flash"),
+    "model_map needs a model for level MAX": lambda r: r["model_map"].pop("MAX"),
+    "model_map has no model for level H": lambda r: put(r["model_map"]["H"], "effort", " "),
+    "model_map has no model for level M": lambda r: put(r["model_map"], "M", "some-model"),
+    "model_map has no model for level L": lambda r: put(r["model_map"]["L"], "model", ""),
+    "model_map has 'Hgh', which is not one of": lambda r: put(r["model_map"], "Hgh", {"model": "some-model"}),
+    "model_map has 'XH', which is not one of": lambda r: put(r["model_map"], "XH", {"model": "some-model", "above": "H"}),
+    "model_map has no model for level XN": lambda r: put(r["model_map"], "XN", {"model": "m", "effort": None}),
+    "model_map has no model for level XO": lambda r: put(r["model_map"], "XO", {"model": "m", "effort": ["low", "high"]}),
+    "or an effort that is not a word or a number": lambda r: put(r["model_map"]["MAX"], "effort", True),
+    "model_map has 'XM', which is not one of": lambda r: put(r["model_map"], "XM", {"model": "m", "above": "MAX", "use_for": "Proofs"}),
+    "model_map has 'XL', which is not one of": lambda r: put(r["model_map"], "XL", {"model": "m", "above": "nonsense", "use_for": "Proofs"}),
+    "model_map has 'XS', which is not one of": lambda r: put(r["model_map"], "XS", {"model": "m", "use_for": "Proofs"}),
+    "model_map has no model for level XT": lambda r: put(r["model_map"], "XT", "some-model"),
+    "model_map has an unknown key efort in level MAX": lambda r: put(r["model_map"], "MAX", {"model": "m", "efort": "high"}),
+    "model_map has two levels of its own above": lambda r: r["model_map"].update(
+        {name: {"model": "some-model", "above": "H", "use_for": "Proofs"} for name in ("XH", "XXH")}
+    ),
     "automated_checks has no command for step 2.3.1": lambda r: put(r["automated_checks"], "2.3.1", ""),
     "automated_checks has no command for step 2.2.1": lambda r: put(r["automated_checks"], "2.2.1", " true "),
     "automated_checks has no command for step 2.2.2": lambda r: put(r["automated_checks"], "2.2.2", True),

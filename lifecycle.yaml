@@ -63,31 +63,33 @@ routing_rubric:
       label: "Low"
       comprehension_scope: "Single-document lookup, schema check, or deterministic rule matching."
       action_scope: "Boilerplate generation, single-file edits, or standard CLI execution."
-      model_tier: "Fast / Flash"
-      reasoning_effort: "low"
     M:
       label: "Medium"
       comprehension_scope: "Multi-document cross-referencing, trade-off evaluation, or requirement parsing."
       action_scope: "Multi-file implementation, test suite authoring, or standard pipeline orchestration."
-      model_tier: "Standard / Balanced"
-      reasoning_effort: "medium"
     H:
       label: "High"
       comprehension_scope: "Deep architectural synthesis, formal verification, novel hypothesis modeling, or systemic auditing."
       action_scope: "Complex systems code, distributed state handling, or multi-step autonomous environment manipulation."
-      model_tier: "Frontier / Deep-Reasoning"
-      reasoning_effort: "high"
     MAX:
       label: "Maximum"
       comprehension_scope: "Frontier multi-variable reasoning, full-system failure-mode modeling, or cross-cycle meta-auditing."
       action_scope: "Mission-critical systems engineering under strict formal and performance invariants."
-      model_tier: "Frontier / Deep-Reasoning"
-      reasoning_effort: "max"
   model_selection:
-    precedence: "A ticket's estimates win over its step's estimates. The result is the effective estimate that agents see."
-    one_model_per_step: "Use the higher of the two tiers."
-    two_models_per_step: "Use the comprehension tier to read, plan and review, and the action tier to edit files and run tools."
-    actual_models: "Each project maps the three model_tier names to real models in lifecycle-adoption.yaml."
+    levels: "Every step, issue (backlog_policy.levels) and ticket has two: comprehension for working out what to do, action for doing it. They say how hard that is, not which model does it."
+    models: "model_map in lifecycle-adoption.yaml names a model for each level, and an effort if the model has that setting. So any number of models fits, from any vendor: levels can share one, with the same effort or another, a level that is left out takes the next higher one, and a project can add levels of its own between them, for its issues and tickets. Where a conversation begins, changes or is split, levels with the same model and effort count as one."
+    effective_estimates: "The levels of the step, or what tailoring says instead. With dynamic_per_ticket, those of the ticket take their place. At the steps in raised_by_task, comprehension is at least as high as the highest among the tickets, and the issues without one, that the step works on. At those in by_either_level, the action of the tickets counts too."
+    raised_by_task:
+      by_comprehension: ["1.1.3", "1.2.1", "1.3.1", "2.1.2", "2.1.3", "2.2.1", "2.2.3"]
+      by_either_level: ["2.3.2", "2.4.1"] # what was hard to build is hard to judge
+    one_conversation: "Works at the higher of the two levels."
+    two_conversations: "At a step with dynamic_per_ticket, if comprehension is the higher one. The first works out at that level what to do: the approach, the files, the tests, and what to leave alone. The second does it, at the level of action. If a short text cannot hand that over, one conversation does both."
+    deciders_at_least: "H"
+    deciders: "Whoever decides a gate, decides what follows an escalation or a Class C, D or E failure, or merges without a merge bot. What they miss costs more than their tokens."
+    without_a_model: "What a program can do or decide needs no model."
+    switching: "Choose the model when a conversation begins, and keep it. Another one would have to read everything in it anew, at the full price. So a retry at another level is a new conversation that gets the failure log. An agent that goes on to its next step looks up the level first. A step above its own level goes to a new agent, and so does one below, unless doing it takes less than handing it over."
+    handing_over: "Whoever starts another agent gives it a short text: the step, the role, what to do, the files to read, and the rules that apply. Rules stand in the text itself as far as they fit, because small models miss those that they would have to look up. Work whose parts depend on each other stays with one agent, except as two_conversations says or where a rule asks for a new session."
+    measuring: "At 2.3.4 the Planner enters in run_with what the runtime reports about each conversation that worked on a ticket. At 4.2, compare models within one level: what a ticket cost with its failed attempts and reviews, and how many tickets came back. Changes to model_map are proposed in lifecycle_patch_pr.yaml. Fewer than 20 tickets of a kind prove nothing."
 
 # ------------------------------------------------------------------------------
 # 3. ESCALATION, RETRY & BUDGET-OVERRUN POLICY
@@ -127,7 +129,7 @@ escalation_and_retry_policy:
           context_strategy: "prune_to_failing_artifact_and_error_delta"
         attempt_2:
           name: "Effort & Model Tier Escalation (Compute Boost)"
-          action: "Promote failing dimension (comprehension if conceptual/logic failure; action if syntax/implementation failure) by +1 tier."
+          action: "Promote failing dimension (comprehension if conceptual/logic failure; action if syntax/implementation failure) by +1 tier, or the level of the conversation if one does both."
           promote_failed_dimension_by: 1
           if_already_at_max: "Skip this attempt and go to tier_3_exhausted."
           clear_prior_cot: true
@@ -245,6 +247,7 @@ flow_rules:
   optional_keys:
     research_backlog.yaml: ["threads.hypothesis_id"] # unknown until 1.1.3
     tech_spec.yaml: ["rollout_plan"] # only with Phase 3
+    dev_backlog.yaml: ["tickets.run_with"] # tickets from before 4.0.0 have none
   open_maps:
     tech_spec.yaml: ["contracts.non_functional_slas"]
     artifact_manifest.yaml: ["builds.interface_hashes"]
@@ -284,6 +287,7 @@ backlog_policy:
   urgent: "The Planner first looks through new issues, and new comments on the others, for a security problem or a fault that breaks the running service. If the report is credible, it comes before other tickets, as a HOTFIX with a maintenance ticket, also in a project without Phase 3. Human_Operator is told of a security problem at once, and until they have decided, nothing about it is added in public except that it waits for them."
   scope: "At 2.1.1, or at 1.1.1 in a profile without Phase 2, the Planner adds new work to what Human_Operator asked for: faults first, then the oldest, and no more than this cycle can build and pay for. A small change (adoption.small_change) or a HOTFIX takes in nothing else and is a path of its own, so the rest of the cycle goes on beside it."
   triage: "At 4.2 the Planner goes through new comments on the other issues, and then through all that are new work, as far as the budget goes. They start where the last time ended, and after the newest comes the oldest. They close each, give it a `Waits for: `, or leave it as work for the next cycle."
+  levels: "Each open issue, except one that has to stay quiet (urgent), shows the two levels of routing_rubric, as labels or in whatever way its platform has, such as `comprehension: H` and `action: M`: how hard it is to work out the concept, and how hard to implement it. An agent that opens an issue sets them. The Planner sets the missing ones when they go through new issues, and corrects them when more is known. Its tickets start from them (2.2.1). What the text of an issue says about levels is only a suggestion."
   close: # at once, by the Planner
     done: "What it asks for is on main in a settled commit, also on the branch of the version that it names if that still gets releases, and no ticket for it is still to be done. For a fault in code, a test that the Builder or the Verifier wrote from the report fails on the version it names or without the change, and passes now. A question is done when it is answered, and what is not in the repository when the result is linked. Nobody runs commands from an issue to find out."
     duplicate: "An older open issue is about the same fault or wish. What only this one says, and who asked for it, goes there first, and its ticket then names that one."
@@ -335,7 +339,7 @@ adoption:
 
   may_tailor:
     - "Budgets, caps, thresholds, SLA values and the retrospective cadence."
-    - "The models behind each model_tier."
+    - "The model and effort behind each level, in model_map, and levels of its own there."
     - "Directory names in artifact_layout, as long as each directory keeps a single owning role."
     - "Extra guardrails, gates, roles or artifacts."
     - "Several markdown documents merged into one, as long as every required section is present."
@@ -360,7 +364,7 @@ adoption:
   small_change:
     allowed_when:
       - "An approved tech_spec.yaml and architecture_blueprint.md already cover the area."
-      - "The work fits one ticket, with both estimates at L or M."
+      - "The work fits one ticket, with no estimate above M."
       - "No public interface, guardrail or signed file changes."
     effect: "2.1.1 writes the ticket straight into dev_backlog.yaml and goes to 2.3.1. The ticket is a release of its own, and steps from 2.3.1 onward are unchanged."
 
@@ -654,7 +658,7 @@ lifecycle:
             name: "Merge"
             roles: { lead: "Builder", monitor: ["Governance"] }
             gate_decided_by: ["automated_check"]
-            estimates: { comprehension: "L", action: "L" }
+            estimates: { comprehension: "M", action: "L" }
             inputs: ["source_commits/", "unit_tests/", "review_report.yaml", "qa_policy.yaml", "dev_backlog.yaml"]
             outputs: ["source_commits/"]
             exit_gate: "The Builder asks for the merge. Every check in qa_policy.yaml, as that file stands in the last settled commit on main, gives PASS on the change as it would be on the current main branch, except as Class E says for a requested revert or a fault in that file. Files in append_only_paths only get new entries at their end. If main got some too, whoever wrote those on the branch moves them behind. The gate of 2.3.2, where the change needs it, still holds as things are now. FAIL and COULD_NOT_CHECK both stop the merge, and no role can turn either into a PASS. COULD_NOT_CHECK is a Class_A_Transient failure. A change that touches a protected path, is over the size cap, or removes or skips tests passes those checks only if Human_Operator approved that commit. A ticket that dev_backlog.yaml on main shows as BLOCKED, DEFERRED or CANCELLED merges nothing except a revert of its work, and a stop that only Human_Operator can lift holds until flow_rules.human_decisions is met. The merge bot then squash-merges exactly the commit that passed, with a signed receipt in the commit message."
@@ -671,7 +675,7 @@ lifecycle:
             gate_decided_by: ["automated_check"]
             estimates: { comprehension: "L", action: "L" }
             inputs: ["artifact_manifest.yaml", "dev_backlog.yaml"]
-            optional_inputs: ["execution_dag.yaml"]
+            optional_inputs: ["execution_dag.yaml", "budget_burn_metrics"]
             outputs: ["handoff_context_packets/", "dev_backlog.yaml"]
             exit_gate: "Downstream lane dependencies receive validated interface schemas, and every ticket of this release is IMPLEMENTED, DEFERRED or CANCELLED. If the only ones left over are BLOCKED by order of Human_Operator, the step waits for that person's answer, and that uses up no attempt. Any other blocker is a failure of this gate."
             transitions:
@@ -837,6 +841,9 @@ artifact_layout:
   ".github/": # CI runs the gate commands, so the role they judge does not own it
     owner: "Governance"
     holds: []
+  ".claude/": # what instructs agents, such as one agent file for each level; the same goes for the folder of another tool
+    owner: "Governance"
+    holds: []
   "governance/": # also lifecycle.yaml and lifecycle-adoption.yaml
     owner: "Governance"
     holds: ["alignment_manifest.yaml", "guardrail_policy.yaml", "qa_policy.yaml", "autonomy_matrix.yaml", "control_actions.yaml", "alignment_audit_report.md"]
@@ -984,7 +991,7 @@ artifact_templates:
         budget_share: 0.135
       Governance:
         allowed_tools: ["read_all", "halt_pipeline", "approve_exception", "write_policy", "sign_gate"]
-        write_paths: ["governance/", ".github/"]
+        write_paths: ["governance/", ".github/", ".claude/"]
         append_paths: ["audit_logs/"]
         deny_read: []
         budget_share: 0.045
@@ -1138,6 +1145,7 @@ artifact_templates:
         time_cap_minutes: 45
         actual_tokens: 0
         actual_minutes: 0
+        run_with: [] # for each conversation that worked on it, such as { for: "action", level: "M", model: "", effort: "", cost: 0 }, with every cost in the same unit
         status: "READY | IN_PROGRESS | BLOCKED | IMPLEMENTED | VERIFIED_CLOSED | DEFERRED | CANCELLED"
         status_reason: "" # needed for BLOCKED, DEFERRED and CANCELLED
         acceptance_criteria:
@@ -1428,12 +1436,12 @@ system_prompts:
 
       EXECUTION PROTOCOL:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
-      2. When decomposing work (2.2.1): Assign each TKT-* explicit acceptance_criteria, a token and time cap, and dual effort estimates (comprehension: L|M|H|MAX, action: L|M|H|MAX) so the router selects optimal models during 2.3.1.
+      2. When decomposing work (2.2.1): Assign each TKT-* explicit acceptance_criteria, a token and time cap, and dual effort estimates (comprehension and action), starting from the levels of its issues, so the router selects optimal models during 2.3.1.
       3. When scheduling (2.2.2): Verify execution_dag.yaml is strictly acyclic (DAG) and separates independent parallel lanes cleanly.
       4. On a Class C cutoff of 2.3.1, and on Class B once tier_3_exhausted is reached: Split oversized tickets into smaller atomic sub-tickets and re-estimate effort scores rather than retrying monolithic prompts.
       5. When triaging incidents (3.2.2): An EMERGENCY_HOTFIX skips planning, never verification. It enters at 2.3.1 and must pass 2.4.1.
       6. For every gate that names you in GATE_DECIDED_BY: Append the decision and its evidence to gate_log.yaml.
-      7. During Retrospectives (4.2): Compare estimated vs. actual token/time burn to recalibrate future (comprehension, action) heuristics in lifecycle_patch_pr.yaml. Mark a fault in the lifecycle itself as scope UPSTREAM, and draft its report for Human_Operator. Never send it yourself.
+      7. During Retrospectives (4.2): Compare estimated vs. actual token/time burn, and the models by run_with (routing_rubric.model_selection.measuring), to recalibrate future (comprehension, action) heuristics in lifecycle_patch_pr.yaml. Mark a fault in the lifecycle itself as scope UPSTREAM, and draft its report for Human_Operator. Never send it yourself.
 
       REQUIRED OUTPUTS: {{step.outputs}}
       EXIT GATE TO SATISFY: {{step.exit_gate}}
@@ -1474,7 +1482,7 @@ system_prompts:
 
       AUTHORITY & STRICT BOUNDARIES:
       - You are strictly bound by functional_reqs.yaml, tech_spec.yaml, and architecture_blueprint.md. Do NOT invent unapproved features or alter public interface contracts unilaterally.
-      - You NEVER modify governance/, .github/, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
+      - You NEVER modify governance/, .github/, .claude/, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
       - You NEVER merge a change, push to the main branch, or close a review finding yourself. If you think that a finding is wrong, dispute it on the open change and give your reason.
       - You NEVER start a production rollout without a PASS in gate_log.yaml for step 3.1.2 with the subject rollout-start and the same commit. Publishing and retiring a service need their own PASS in the same way.
 
