@@ -355,3 +355,14 @@ entries:
     reason: "3 BLOCKING findings in the review on GitHub"
     evidence: ["verification/reviews/pr-3.yaml#round-17", "https://github.com/Level5Factory/agentic-lifecycle/pull/3"]
     decided_at: "2026-12-22T14:03:21Z"
+  - gate_id: "GATE-033"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 3"
+    commit: "9f863a929f6e24aa6435ea2b9507f3862f524c0a"
+    attempt: 18
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "1 BLOCKING finding in the review on GitHub"
+    evidence: ["verification/reviews/pr-3.yaml#round-18", "https://github.com/Level5Factory/agentic-lifecycle/pull/3"]
+    decided_at: "2026-12-22T14:14:15Z"

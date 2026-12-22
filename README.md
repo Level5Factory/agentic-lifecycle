@@ -77,7 +77,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 1. **The author proves the tests.** At least one fails without the change, and together they catch most small faults put into it (2.3.1).
 2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It can block the change. It cannot approve it (2.3.2).
 3. **Checks decide.** Build, tests, coverage, scans, size and protected paths must all pass on the exact commit. No agent can overrule them (2.3.3).
-4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, or its review is disputed.
+4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, its review is disputed, or you ordered its work out before.
 5. **A broken main is restored first.** Then the ticket starts again with the failure log. After repeated failures, merging stops until a person allows it (`Class_E_Broken_Main`).
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.

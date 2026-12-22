@@ -41,7 +41,12 @@ round-17:
   by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/actions/runs/51076529143"
   verdict: "BLOCK"
   blocking: "Not in the rules, but around them: this file named R9-01 as open without saying what was left of it, README.md let an agreement stand in for a signature, and gate_log.yaml had no entries for these rounds. All three were corrected in the commit that adds this entry"
-last_round: "It looks at the commit that adds round-17, and its result stands on the pull request, because an entry here would change that commit."
+round-18:
+  reviewed_commit: "9f863a9"
+  by: "The review on GitHub, https://github.com/Level5Factory/agentic-lifecycle/pull/3"
+  verdict: "BLOCK"
+  blocking: "2.3.4 waited for a person whom no rule told anybody to ask. Now it waits only for the answer to that person's own order, for which there is a trigger. Four smaller points were corrected too: 2.4.1 repeats that a late review has to be finished, the prompt of Governance names qa_policy.yaml, a blocked ticket turns its change into a draft, and the validator checks who decides 2.3.2"
+last_round: "The last review looks at the commit that adds the newest entry here. Its result stands on the pull request, because an entry about it would change that commit."
 open:
   R9-01: "Its BLOCKING part, a bad commit that stayed on main because another came after it, was found gone in round 11 (188). What is left is ADVISORY: commits that arrived in one push go out and come back as one change, so a good one waits for the bad one beside it. Pushes are judged as a whole, so this stays"
   others: "R7-03, R8-04, R8-06, R10-05, R10-09, R11-07, R11-08, R13-03, R13-04, R14-07, R15-08, R16-11, R16-12, P-11, P-14, M-17, M-19 and M-20. All are ADVISORY or IMPROVEMENT, for a later change"
