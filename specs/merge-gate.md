@@ -67,7 +67,7 @@ The bot has five settings of its own, outside the repository: a private way to r
 
 ## 5. Checks
 
-"Approval" names the reason for which a person can approve `head`, so that the condition holds all the same. No approval helps against `COULD_NOT_CHECK`.
+"Approval" names the reason for which a person can approve `head`, so that the condition holds all the same. No approval helps against `COULD_NOT_CHECK` before a merge. For a commit that is on main already, a `by-hand` does (section 8).
 
 Every check also takes in `policy` and, where the last column names a reason, `approvals`.
 
@@ -95,7 +95,7 @@ What the words mean:
 
 - **Paths** in the policy are matched as in a `.gitignore` file, from the root of the repository. **Records** are the files in `record_paths` that are in neither `protected_paths` nor `lockfile_paths`. So `planning/AGENTS.md` is none.
 - **Changed** means different in `candidate` and `base`. A renamed file counts with both names.
-- **Code** is every file in `code_paths` that is not in `test_paths` or `generated_paths`. These settings, and `record_paths` for records, are part of every check that speaks of code, tests or records. If no changed code line can run, MG-10 passes. If none can be turned into a fault, MG-12 passes. Without changed code, or without a new or changed test that exists in `candidate`, MG-11 passes.
+- **Code** is every file in `code_paths` that is not in `test_paths` or `generated_paths`. These settings, and `record_paths` for records, are part of every check that speaks of code, tests or records. If no changed code line can run, MG-10 passes. If none can be turned into a fault, MG-12 passes. Without changed code, or without a new or changed test that exists in `candidate`, MG-11 has nothing to run and passes, as step 2.3.1 of the lifecycle says, for example for a change that only tidies up or deletes code. The result says so. Whether such a change lacks a test is for the review (MG-16), which looks for each requirement for the test that would fail without it.
 - **MG-04 to MG-12.** The commands come from the policy, but files they read, such as `package.json`, can come from the change. A project has to protect those files.
 - **MG-06 and MG-09.** If `base` cannot run its tests or its scan, they compare with the last settled commit that could. MG-09 scans `base` again each time, because a scanner can learn of new faults overnight.
 - **MG-10.** A changed file of a kind that the report covers, that exists in `candidate`, has lines that can run and is missing from the report gives `COULD_NOT_CHECK`, because many tools skip files that were never loaded. The pack finds out from the file itself whether it has such lines. Files of other kinds have none.
@@ -122,7 +122,7 @@ The findings are a model's opinion. They can stop a merge. A review without find
 | Evidence | Form | Signed by |
 | --- | --- | --- |
 | Review report | `review_report.yaml` as in the lifecycle's template. The bot puts a copy in `verification/`, in a directory named after the ticket, with its records (section 7). The signature covers the bytes of the file with the value of `signature` empty | The bot |
-| Approval | A signed git tag `approve/<commit>/<reason>` on that commit. The reason is one from section 5, or `by-hand` for a commit that is already on main. A commit that the person signed, as at step 0.3, counts as approved for what that commit itself changes. A tag counts while it exists, so a person takes an approval back by deleting it. The bot compares the tags with those of its last run and notes the object ids of the ones that are gone. Those never count again, a new tag does | A person |
+| Approval | A signed git tag `approve/<commit>/<reason>` on that commit. The reason is one from section 5, or `by-hand` for a commit that is already on main. The signature on a commit approves nothing, because many people sign every commit they make, so the sign-off at step 0.3 needs such a tag too. A tag counts while it exists, so a person takes an approval back by deleting it. The bot compares the tags with those of its last run and notes the object ids of the ones that are gone. Those never count again, a new tag does | A person |
 | Order to take out | A signed git tag `restore/<commit>` on a commit on main. It means the push that brought that commit (section 8), and stays open until that work is off main. If the request for it is closed, made a draft or changed, the bot builds it anew, and it tells the person whatever stops it. If that push has gone out already, the order is about its own newest request (section 8), or about the merge of that request if there is one. If its work is on main through another request, the bot tells the person which commit to order out instead. The order opens a pause for the ticket (section 7), unless that push is a revert that the bot built (section 7) and that took work out, because the order brings that work back. If that push is settled by then, it asks for a revert of it (section 7), and is also the approval `revert` | A person |
 | Resume | A signed git tag `resume/<pause id>` on the commit from which to go on. The bot gives every pause a new id, so a tag works once | A person |
 | Merge receipt | A block at the end of the squash commit's message | The bot |
@@ -184,7 +184,7 @@ Whenever a push to main is rejected: if main has moved, start again at 1. If not
 | Pause | What ends it |
 | --- | --- |
 | A person ordered a push out. This one is for the ticket of that push only. The bot asks what should happen to the work, and the Planner sets the ticket to `BLOCKED`, unless it is cancelled or deferred | `resume` on any commit of main, if the work is to go on. The bot then reopens the ticket. Any other answer leaves the pause open. If the ticket is cancelled or deferred, its event is recorded as resolved, so that it does not hold up a release, and the pause still holds |
-| Restores and reverts, counted from the receipts on main, reached `max_reverts_per_ticket`, or `max_reverts_per_hour` within 60 minutes. What a person ordered does not count, nor does reverting the work of a cancelled or deferred ticket | `resume`. The counts start again at zero |
+| Restores and reverts, counted from the receipts on main, reached `max_reverts_per_ticket`, or `max_reverts_per_hour` within 60 minutes. This one is for all. What a person ordered does not count, nor does reverting the work of a cancelled or deferred ticket | `resume`. The counts start again at zero |
 | An unresolved event that the bot did not write, and that is `Class_D` or has `resolved_by: Human_Operator`, is in `control_actions.yaml` on main, or in a request that changes only records. A `Class_D` event is for all, and so is any whose subject is not a ticket. Any other is for its ticket. The bot notes the event when it first sees it, so changing the file later has no effect | `resume` |
 | Someone rewrote the history of main (section 8). The bot tells a person the id of the commit that was there before, so that they can bring it back, and never force-pushes itself | `resume` on a commit of main that passes MG-01. It becomes the settled one, as `by-hand`, so its message names what was not settled before it, and the pushes count from there, whether GitHub lists it or not |
 
@@ -254,8 +254,8 @@ Requests:
 - A second review that no longer mentions a finding, or a pull request that then names another ticket: the finding stays open.
 - Changed acceptance criteria: a new chain starts, with the open findings. Loosened before the first review: the reviewer sees the old ones.
 - A test command that exits 0 after running no test: fails MG-05. An old security finding: passes MG-09.
-- A deleted or renamed code file, and a change only to files that coverage cannot measure: pass MG-10. A missing coverage report: `COULD_NOT_CHECK`. The same for faults that run into the time limit, where the tests alone need almost as long.
-- A receipt copied to another commit, a `resume` tag used twice, and a `size` approval renamed to `by-hand`: not valid.
+- A deleted or renamed code file, and a change only to files that coverage cannot measure: pass MG-10. A change that only deletes a permission check, without a test: passes MG-11, whose result says that nothing ran, and the review gets it. A missing coverage report: `COULD_NOT_CHECK`. The same for faults that run into the time limit, where the tests alone need almost as long.
+- A receipt copied to another commit, a `resume` tag used twice, and a `size` approval renamed to `by-hand`: not valid. A protected file changed in a commit that the person signed, without a tag: fails MG-14.
 - A finding that a second pull request for the same ticket no longer shows: still open for the first.
 - A pull request during a `Class_D` halt, also one that starts during the run, also after someone deleted the event from the file: not merged.
 - A request that waits for an approval, with nothing else happening: no new commit on main, and no command runs again.
