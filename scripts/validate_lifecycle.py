@@ -218,8 +218,8 @@ def check_core_rules(doc, steps):
     for barrier, behind, rule in BARRIERS:
         for step_id in sorted(behind & reachable_without(barrier, doc, steps)):
             yield f"{step_id} can be reached without passing {barrier} ({rule})"
-    if steps["2.3.3"].get("gate_decided_by") != [AUTOMATED]:
-        yield "2.3.3: only deterministic checks may allow a merge (CR-09)"
+    for step_id in sorted(s for s in MERGE_STEPS if steps[s].get("gate_decided_by") != [AUTOMATED]):
+        yield f"{step_id}: only deterministic checks may allow a merge (CR-09)"
     if steps["2.3.2"]["roles"].get("lead") == steps["2.3.1"]["roles"].get("lead") or not steps["2.3.2"].get("isolation"):
         yield "2.3.2: the review must be isolated and not led by the author's role (CR-10)"
     if "Independent_Review" not in doc["system_prompts"]:

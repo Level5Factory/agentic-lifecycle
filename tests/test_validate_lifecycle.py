@@ -99,6 +99,7 @@ LIFECYCLE_FAULTS = {
     "qa_policy protects no path (CR-09)": lambda d: put(d["artifact_templates"]["qa_policy"], "protected_paths", []),
     "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
     "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
+    "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),
     "2.3.2: the review must be isolated and not led": lambda d: put(step(d, "2.3.2")["roles"], "lead", "Builder"),
     "2.3.2: the review must be isolated": lambda d: step(d, "2.3.2").pop("isolation"),
     "how main is restored (CR-11)": lambda d: failures(d, "Class_E_Broken_Main").update(restore=""),
