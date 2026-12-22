@@ -131,7 +131,7 @@ If your agents start from files, take the `# ` off the last three lines of `gove
 
 ### Before anything becomes public
 
-Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session, or another person, that did not write it (`flow_rules.going_public`). If something may be out already, the agent tells you in private and writes nothing about it in public.
+Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session, or another person, that did not write it (`flow_rules.going_public`). There is one exception, for what a workflow posts in a public repository from a model that was given nothing private: the program is enough for automatic reviews, and for other text once you trust it with that. If something may be out already, the agent tells you in private and writes nothing about it in public.
 
 Set this up at step 0.2: write the lists, keep them outside the repository, choose the program, and give your agents a private way to reach you. Until then they publish nothing. In a private project the rule applies to what leaves it, such as a package or an issue somewhere else. On the day it becomes public, its whole history, the old comments and the logs go out at once, so check them before.
 
