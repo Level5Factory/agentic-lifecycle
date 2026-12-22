@@ -20,8 +20,8 @@ An issue can be in several lists. Each entry has the issue, its age, the reason,
 | Perhaps done | A merged pull request or a commit on the default branch names it, or all its tickets are `VERIFIED_CLOSED` | Whether that commit was reverted or restored since, and whether a test came with it |
 | Perhaps a duplicate | An older open issue has the same title, apart from case, numbers and punctuation, or names the same error message, or the same file and line | Both, side by side |
 | Perhaps obsolete | A file that it names by its path is gone from all of these branches | The commit that removed it |
-| Can go on | Its newest `Waits for: ` names an issue that is closed, a ticket that is `VERIFIED_CLOSED`, a date that has passed, or a person who has written since | What it waited for |
-| New work | It is open, no ticket for it is still to be done, and it has no `Waits for: ` that still holds | Its last comment |
+| Can go on | Somebody has written after its newest `Waits for: `, or that names a date that has passed, an issue or a pull request that is closed, or a ticket that is `VERIFIED_CLOSED` or `CANCELLED` | What it waited for |
+| New work | It is open, no ticket for it is still to be done, and it never had a `Waits for: ` | Its last comment |
 | Answered since | It is closed, and somebody wrote a comment afterwards | That comment |
 | Does not match | The issue is closed and its ticket is not, or the other way round, or the commit that closed it was taken out | Both states |
 | Unfinished changes | An open pull request with a failed check, an open finding, no review, or nothing left but the merge | What is missing, those furthest along first |

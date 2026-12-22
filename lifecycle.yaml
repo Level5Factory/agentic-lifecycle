@@ -277,22 +277,22 @@ external_inputs:
 # Open work gets done and issues get closed without anybody asking for it.
 # "Issue" means one on the project's platform, such as GitHub.
 backlog_policy:
-  new_work: "An open issue is new work unless it has a ticket that is still to be done (2.2.1), or a comment by the Planner, `Waits for: `, with the address of what has to happen first, a date, or a person who was asked, and that still holds."
-  next_piece: "An agent without other work takes what its role may do at the step that is furthest along: first a broken main or an incident, then what waits for a release, verification, a merge, a review or a repair, then a ticket that may go to 2.3.1, or that is there without a commit for 24 hours and waits for nobody, then new work. New scope starts when nothing older can go on, or when Human_Operator asks for it."
+  new_work: "An open issue is new work unless a cycle under way has taken it in, or it has a ticket that is still to be done (2.2.1), or its newest comment is one by the Planner, `Waits for: `. That says what has to happen first, with its address, or who was asked, and a date at which somebody looks again. It holds until one of the two has come."
+  next_piece: "An agent without other work takes what its role may do at the step that is furthest along: first a broken main or an incident, then what waits for a release, verification, a merge, a review or a repair, then a ticket that may go to 2.3.1, or that is there without a commit for 24 hours and waits for nobody, then new work, at 0.1 if no cycle is under way. New scope starts when nothing older can go on, or when Human_Operator asks for it."
   claim: "Whoever takes a ticket opens its draft change first. Only a draft by an account that can write to the repository counts, and the older one if there are two. After 24 hours without a commit, somebody else goes on from it."
   keep_going: "Then comes the next piece, until none can go on, 80% of the budget is used, or work or merging is paused. After that, open changes are only finished."
-  urgent: "The Planner first looks through new issues for a security problem or a fault that breaks the running service. If the report is credible, it comes before everything else, as a HOTFIX ticket. Human_Operator is told of a security problem at once, and until they have decided, nothing about it is added in public except that it waits for them."
+  urgent: "The Planner first looks through new issues, and new comments on the others, for a security problem or a fault that breaks the running service. If the report is credible, it comes before other tickets, as a HOTFIX with a maintenance ticket, also in a project without Phase 3. Human_Operator is told of a security problem at once, and until they have decided, nothing about it is added in public except that it waits for them."
   scope: "At 2.1.1, or at 1.1.1 in a profile without Phase 2, the Planner adds new work to what Human_Operator asked for: faults first, then the oldest, and no more than this cycle can build and pay for. A small change (adoption.small_change) takes in nothing else."
-  triage: "At 4.2 the Planner goes through all issues that are new work and through new comments on closed ones, as far as the budget goes, and begins with what was not reached the last time. They close it, give it a `Waits for: `, or leave it as work for the next cycle."
+  triage: "At 4.2 the Planner goes through all issues that are new work and through new comments on the others, as far as the budget goes, from the oldest on and starting where the last time ended. They close each, give it a `Waits for: `, or leave it as work for the next cycle."
   close: # at once, by the Planner
-    done: "What it asks for is on main in a settled commit, also on every branch that still gets releases and has the fault, and no ticket for it is still to be done. For a fault in code, a test that the Builder or the Verifier wrote from the report fails on the version it names or without the change, and passes now. A question is done when it is answered, and what is not in the repository when the result is linked. Nobody runs commands from an issue to find out."
+    done: "What it asks for is on main in a settled commit, also on the branch of the version that it names if that still gets releases, and no ticket for it is still to be done. For a fault in code, a test that the Builder or the Verifier wrote from the report fails on the version it names or without the change, and passes now. A question is done when it is answered, and what is not in the repository when the result is linked. Nobody runs commands from an issue to find out."
     duplicate: "An older open issue is about the same fault or wish. What only this one says, and who asked for it, goes there first, and its ticket then names that one."
     obsolete: "What it is about was removed in a settled commit, and exists neither under another name nor on a branch that still gets releases."
     not_wanted: "It will not be done: a wish, a report of something that the specification asks for, or spam."
   closing: "A comment `Closed: ` gives the reason and links to the proof. For a wish it says why, and spam needs neither. Only Human_Operator decides against a fault that is still there, a CRITICAL requirement, and anything that they or a member of the project asked for or reported. If the Planner would close one of these as not_wanted, they ask, at 4.2 and as one list. If it is unclear who wrote an issue, treat it as a member's, and if it is unclear whether it is a fault, treat it as one. An issue that an agent writes says so."
-  keep_open: "A fault that is still there is fixed or stays open, however old or small it is, unless Human_Operator decides against it. Age, silence, a failed attempt and a long list are no reasons to close anything. If a fault cannot be repeated, the issue says what was tried, and waits for whoever reported it."
-  tickets: "A ticket names its issues. A change names them only in a way that does not close them on merge, so without a word such as Fixes, because a merge is no proof yet. After closing an issue, the Planner cancels its ticket only if that is for nothing else and has nothing on main. A ticket that Human_Operator cancels closes no issue: whether that is dropped too, they are asked at 4.2."
-  reopen: "The Planner opens an issue again when the commit behind its closing was taken out or rolled back, or when somebody shows that the reason does not hold, unless Human_Operator decided it."
+  keep_open: "A fault that is still there is fixed or stays open, however old or small it is, unless Human_Operator decides against it. Age, silence, a failed attempt and a long list are no reasons to close anything. If a fault cannot be repeated, the issue says what was tried, and waits for whoever reported it. Without an answer by the date, the Planner puts it on the list for Human_Operator (closing)."
+  tickets: "A ticket names its issues. A change names them only in a way that does not close them on merge, so without a word such as Fixes, because a merge is no proof yet. After closing an issue, the Planner cancels its ticket only if that is for nothing else and has nothing on main. A ticket that Human_Operator cancels closes no issue: that waits for them, and at 4.2 they are asked whether it is dropped too."
+  reopen: "The Planner opens an issue again when the commit behind its closing was taken out, or when somebody shows that the reason does not hold, unless Human_Operator decided against it."
   measure: "At 4.2, in lifecycle_patch_pr.yaml. If more than one in twenty of the issues closed since the last retrospective was opened again, the Planner looks at all of those once more."
 
 # ------------------------------------------------------------------------------
@@ -546,11 +546,11 @@ lifecycle:
             optional_inputs: ["dev_handoff_package.yaml", "problem_domain_prompt", "knowledge_archive_entry.yaml", "open_issues"]
             outputs: ["problem_statement.md"]
             optional_outputs: ["dev_backlog.yaml"]
-            exit_gate: "Problem statement starts from dev_handoff_package.yaml, or from problem_domain_prompt or the issues taken in (backlog_policy.scope) if there was no research, and traces directly to alignment_manifest.yaml with zero ambiguous scope terms. For a small change, the ticket in dev_backlog.yaml takes the place of the problem statement. If nothing is left to build, none is needed."
+            exit_gate: "Problem statement starts from dev_handoff_package.yaml, or from problem_domain_prompt or the issues taken in (backlog_policy.scope) if there was no research, and traces directly to alignment_manifest.yaml with zero ambiguous scope terms. For a small change or a HOTFIX, the ticket in dev_backlog.yaml takes the place of the problem statement. If nothing is left to build, none is needed."
             transitions:
               - { when: "the work meets every condition in adoption.small_change, or is a HOTFIX that backlog_policy.urgent names", to: "2.3.1" }
-              - { when: "nothing is left to build on this path, and a service is in operation", to: "3.2.1" }
-              - { when: "nothing is left to build on this path", to: "4.1" }
+              - { when: "nothing is left to build, READY and DEFERRED tickets included, and a service is in operation", to: "3.2.1" }
+              - { when: "nothing is left to build, READY and DEFERRED tickets included", to: "4.1" }
               - { when: "gate_passed", to: "2.1.2" }
 
           - id: "2.1.2"
@@ -1282,7 +1282,7 @@ artifact_templates:
         proposed_change: "Exact new wording or value"
         rationale: "Evidence-backed finding from alignment_audit_report.md"
         upstream_issue: ""
-    issues: { opened: 0, done: 0, duplicate: 0, obsolete: 0, not_wanted: 0, opened_again: 0, open_now: 0, new_work: 0, not_reached: 0, oldest_open_days: 0 } # the first six since the last retrospective
+    issues: { opened: 0, done: 0, duplicate: 0, obsolete: 0, not_wanted: 0, opened_again: 0, open_now: 0, new_work: 0, not_reached: 0, oldest_open_days: 0, triage_goes_on_at: "" } # the first six since the last retrospective
     approval_ref: "" # gate_id in gate_log.yaml
 
 # ==============================================================================
