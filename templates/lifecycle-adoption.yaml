@@ -30,7 +30,7 @@ automated_checks:
   "2.3.2": "" # an isolated review of this commit, or of one after which only records changed, against the ticket and the specification as they now stand, has no open BLOCKING finding
   "2.3.3": "" # every check in qa_policy.yaml, on the change merged into the current main
   "2.3.4": "" # interface hashes match, and no ticket of the release is open
-  "2.3.5": "" # telemetry matches control_actions.yaml, what concerns this release is resolved, no Class_D event is open, and the newest commit on main is settled
+  "2.3.5": "" # telemetry matches control_actions.yaml, what concerns this release is resolved, no Class_D event is open, and the newest commit on main is settled and passes every check or was signed for
 
 # Directories your project names differently, for example { "src/": "lib/" }.
 layout_overrides: {}
