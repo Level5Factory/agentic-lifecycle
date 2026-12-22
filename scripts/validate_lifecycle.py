@@ -54,6 +54,7 @@ QA_KEYS = {
     "change_size": {"max_changed_lines", "max_test_lines"},
     "circuit_breaker": {"max_reverts_per_ticket", "max_reverts_per_hour"},
 }
+NEEDS_A_PERSON = {"protected_paths", "change_size", "removed_tests"}
 QA_VALUES = {"min_diff_coverage", "code_paths", "test_paths", "lockfile_paths", "record_paths", "append_only_paths", "merge_bot_public_key", "human_approvers", "bypass_grace_minutes"}
 SPECIFICATION = {"functional_reqs.yaml": "2.1.2", "tech_spec.yaml": "2.1.3", "architecture_blueprint.md": "2.2.3"}
 BRANCH_RULES = {"delete", "keep", "others", "how", "who"}
@@ -273,6 +274,8 @@ def check_core_rules(doc, steps):
             yield f"qa_policy.{name} must have {sorted(keys)} (CR-09)"
     for name in sorted(name for name in QA_VALUES if not qa_policy.get(name)):
         yield f"qa_policy.{name} is empty (CR-09)"
+    if set(qa_policy.get("needs_human_operator") or []) != NEEDS_A_PERSON or qa_policy.get("switched_off") != {}:
+        yield f"qa_policy must start with needs_human_operator {sorted(NEEDS_A_PERSON)} and nothing in switched_off (CR-09)"
     ways_back = {t["to"] for t in steps["2.4.1"].get("transitions", []) if t.get("gate") == "failed"}
     if not {*SPECIFICATION.values(), "2.3.1"} <= ways_back:
         yield "2.4.1: needs a way back for each kind of fault (CR-03)"

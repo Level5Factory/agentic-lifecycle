@@ -381,9 +381,21 @@ def test_every_part_of_the_policy_is_needed(doc, name, key):
 
 
 def test_the_validator_knows_every_key_of_the_policy():
-    others = {"file", "owner", "cycle_id", "protected_paths", "generated_paths"}  # the last may be empty
+    others = {"file", "owner", "cycle_id", "protected_paths", "generated_paths", "needs_human_operator", "switched_off"}  # each has a test or a check of its own
     assert set(POLICY) == others | v.QA_VALUES | set(v.QA_KEYS)
     assert {"checks", "test_audit", "change_size", "circuit_breaker"} == set(v.QA_KEYS)
+
+
+@pytest.mark.parametrize("name, value", [("needs_human_operator", ["change_size", "removed_tests"]), ("needs_human_operator", None), ("switched_off", {"mutations": "x"}), ("switched_off", None)])
+def test_a_project_starts_with_every_question_and_every_check(doc, name, value):
+    doc["artifact_templates"]["qa_policy"][name] = value
+    assert any("must start with needs_human_operator" in problem for problem in v.check_lifecycle(doc))
+
+
+def test_a_signed_file_always_needs_the_person():
+    assert "unless the change touches a file in flow_rules.signed_files" in step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "signed files always do" in LIFECYCLE["adoption"]["core_rules"]["CR-09"]
+    assert "which every result and receipt lists as switched off" in step(LIFECYCLE, "2.3.3")["exit_gate"]
 
 
 @pytest.mark.parametrize("path", ["/governance/*", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/"])
