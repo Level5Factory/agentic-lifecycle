@@ -381,9 +381,32 @@ def test_every_part_of_the_policy_is_needed(doc, name, key):
 
 
 def test_the_validator_knows_every_key_of_the_policy():
-    others = {"file", "owner", "cycle_id", "protected_paths", "generated_paths"}  # the last may be empty
+    others = {"file", "owner", "cycle_id", "protected_paths", "generated_paths", "needs_human_operator", "switched_off"}  # each has a test or a check of its own
     assert set(POLICY) == others | v.QA_VALUES | set(v.QA_KEYS)
     assert {"checks", "test_audit", "change_size", "circuit_breaker"} == set(v.QA_KEYS)
+
+
+@pytest.mark.parametrize("name, value", [("needs_human_operator", ["change_size", "removed_tests"]), ("needs_human_operator", None), ("switched_off", {"mutations": "x"}), ("switched_off", None)])
+def test_a_project_starts_with_every_question_and_every_check(doc, name, value):
+    doc["artifact_templates"]["qa_policy"][name] = value
+    assert any("must start with needs_human_operator" in problem for problem in v.check_lifecycle(doc))
+
+
+def test_a_signed_file_always_needs_the_person():
+    merge = step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "removes or skips tests passes those checks only if Human_Operator approved it" in merge
+    assert "All three do if the key is missing" in merge
+    assert "A change to a file in flow_rules.signed_files, or to one generated from it, always needs that person" in merge
+    assert "signed files always do" in LIFECYCLE["adoption"]["core_rules"]["CR-09"]
+    assert "Human_Operator approved what needs that by 2.3.3" in str(LIFECYCLE["adoption"]["without_a_merge_bot"]["conditions"])
+    assert "A change needs that person's approval (2.3.3, 2.4.1)" in str(LIFECYCLE["escalation_and_retry_policy"]["human_in_the_loop_triggers"])
+
+
+def test_only_a_part_of_the_test_audit_can_be_switched_off_and_the_result_says_so():
+    merge = step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "a part of test_audit that switched_off there names with a reason, which every result and receipt lists as switched off" in merge
+    assert "What switched_off there names is not asked for" in step(LIFECYCLE, "2.3.1")["exit_gate"]
+    assert "put a few faults into the code yourself" in LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
 
 
 @pytest.mark.parametrize("path", ["/governance/*", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/"])
