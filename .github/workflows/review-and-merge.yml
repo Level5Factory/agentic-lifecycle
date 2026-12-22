@@ -9,6 +9,15 @@ on:
 permissions: {}
 
 jobs:
+  # only while this pull request is a draft: whether the secret is there, not what it says
+  secret-is-there:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          THERE: ${{ secrets.PRIVATE_TERMS != '' }}
+        run: test "$THERE" = true
+
   call:
     permissions:
       contents: write
@@ -35,3 +44,4 @@ jobs:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }} # words that no review may show in public
