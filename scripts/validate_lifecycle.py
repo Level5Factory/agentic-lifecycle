@@ -19,12 +19,15 @@ import yaml
 
 AUTOMATED = "automated_check"
 HUMAN = "Human_Operator"
+RELEASE_TOOLS = {"deploy_production", "publish_release", "retire_service"}
 GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
+ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 9)}
 # Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
-STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.\d+){2,3}(?![\w]|\.\d)")
-FIXED_REF = re.compile(r"[0-9a-f]{7,40}|v?\d+\.\d+\.\d+")
+STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.[1-9]){2,3}(?!\w|\.\d)")
+COMMIT = re.compile(r"[0-9a-fA-F]{7,40}")
+NO_CHECK = {"", ":", "true", "exit 0"}
 
 
 def steps_in_order(doc):
@@ -131,13 +134,14 @@ def next_steps(step, inside, end):
     for transition in step.get("transitions", []):
         if transition["to"] == end or transition["to"] in inside:
             targets.append(transition["to"])
-            if transition["when"] == "gate_passed" and "gate" not in transition:
+            if transition["when"] == "gate_passed":
                 break
     return targets
 
 
 def check_flow(doc, steps):
     end, resume = doc["flow_rules"]["end"], doc["flow_rules"]["resume"]
+    order = list(steps)
     for step_id, step in steps.items():
         if not step.get("transitions"):
             yield f"{step_id}: has no transitions"
@@ -146,12 +150,18 @@ def check_flow(doc, steps):
                 yield f"{step_id}: transition to unknown step {transition['to']}"
             if transition.get("gate", "failed") != "failed":
                 yield f"{step_id}: a transition's gate can only be 'failed'"
+            back = order.index(transition["to"]) <= order.index(step_id) if transition["to"] in steps else False
+            if "gate" in transition and not back and (step_id, transition["to"]) != ROLLBACK:
+                yield f"{step_id}: a failed gate leads forward to {transition['to']}"
+        if step.get("transitions") and all("gate" in t for t in step["transitions"]):
+            yield f"{step_id}: has no transition for a passed gate"
 
     known_phases = {phase["phase_id"] for phase in doc["lifecycle"]}
-    produced_in = {name: set(known_phases) for name in doc["flow_rules"]["written_at_every_step"]}
+    start = doc["flow_rules"]["start"]
+    producers = {name: set(steps) for name in doc["flow_rules"]["written_at_every_step"]}
     for step_id, step in steps.items():
         for name in step["outputs"] + step.get("optional_outputs", []):
-            produced_in.setdefault(name, set()).add(phase_of(step_id))
+            producers.setdefault(name, set()).add(step_id)
 
     for name, profile in doc["adoption"]["profiles"].items():
         phases = set(profile["phases"])
@@ -161,15 +171,22 @@ def check_flow(doc, steps):
             yield f"profile {name}: must include phases {sorted(REQUIRED_PHASES)}"
         inside = {s: step for s, step in steps.items() if phase_of(s) in phases}
         edges = {s: next_steps(step, inside, end) for s, step in inside.items()}
-        seen = reachable(doc["flow_rules"]["start"], edges)
+        seen = reachable(start, edges)
         for step_id in sorted(set(inside) - seen):
             yield f"profile {name}: step {step_id} can never be reached"
         for step_id in sorted(inside):
             if end not in reachable(step_id, edges):
                 yield f"profile {name}: step {step_id} can never lead to {end}"
+            before = reachable(start, {s: to for s, to in edges.items() if s != step_id}) - {step_id}
             for item in inside[step_id]["inputs"]:
-                if item in produced_in and not produced_in[item] & phases:
-                    yield f"profile {name}: {step_id} needs {item}, which no included phase produces"
+                if item in producers and not producers[item] & before:
+                    yield f"profile {name}: {step_id} needs {item}, which no earlier step produces"
+
+
+def reachable_without(removed, doc, steps):
+    left = {s: step for s, step in steps.items() if s != removed}
+    edges = {s: next_steps(step, left, doc["flow_rules"]["end"]) for s, step in left.items()}
+    return reachable(doc["flow_rules"]["start"], edges)
 
 
 def check_core_rules(doc, steps):
@@ -179,17 +196,17 @@ def check_core_rules(doc, steps):
     if steps["0.3"].get("gate_decided_by") != [HUMAN]:
         yield f"0.3: only {HUMAN} may sign off the Phase 0 files (CR-02)"
 
-    without_vnv = {s: step for s, step in steps.items() if s != "2.4.1"}
-    edges = {s: next_steps(step, without_vnv, doc["flow_rules"]["end"]) for s, step in without_vnv.items()}
-    # 3.2.1 is where a running service is watched. What it runs was verified in an earlier cycle.
-    for released in ("2.4.2", "3.1.1", "3.1.2"):
-        if released in reachable(doc["flow_rules"]["start"], edges):
-            yield f"{released} can be reached without passing 2.4.1 (CR-03)"
+    beyond = {s for s in steps if phase_of(s) != "0"}
+    if beyond & reachable_without("0.3", doc, steps):
+        yield "work can start without passing 0.3 (CR-02)"
+    for released in sorted({"2.4.2", "3.1.1", "3.1.2"} & reachable_without("2.4.1", doc, steps)):
+        yield f"{released} can be reached without passing 2.4.1 (CR-03)"
 
     policy = doc["escalation_and_retry_policy"]
     if not policy.get("before_anything_else", {}).get("3.1.2"):
         yield "3.1.2 has no rule to roll back before anything else (CR-04)"
-    if policy["failure_taxonomy"]["Class_D_Guardrail_Breach"].get("resume_authorized_by") != HUMAN:
+    breach = policy["failure_taxonomy"]["Class_D_Guardrail_Breach"]
+    if breach.get("resume_authorized_by") != HUMAN or breach.get("retryable") is not False:
         yield f"only {HUMAN} may allow work to resume after a Class D breach (CR-05)"
 
 
@@ -239,7 +256,8 @@ def check_artifacts(doc, steps):
         elif owners.get(name, owner) != owner:
             yield f"{name}: template owner {owner} differs from artifact_layout owner {owners[name]}"
     for name, template in doc["artifact_templates"].items():
-        if "cycle_id" not in template:
+        rows = [row for value in template.values() if isinstance(value, list) for row in value]
+        if "cycle_id" not in template and not any("cycle_id" in row for row in rows if isinstance(row, dict)):
             yield f"template {name} has no cycle_id"
     for path in true_flags_in(doc["artifact_templates"]):
         yield f"template {path} starts as true, so a copy would claim something that has not happened"
@@ -261,9 +279,15 @@ def check_permissions(doc, steps):
             if path not in doc["artifact_layout"]:
                 yield f"{role} may write to {path}, which is not in artifact_layout"
     deciders = {role for step in steps.values() for role in step.get("gate_decided_by") or []}
-    for role in sorted(deciders & set(permissions)):
-        if "audit_logs/" not in permissions[role]["append_paths"] or "sign_gate" not in permissions[role]["allowed_tools"]:
+    for role, permission in permissions.items():
+        can_record = "audit_logs/" in permission["append_paths"], "sign_gate" in permission["allowed_tools"]
+        if role in deciders and not all(can_record):
             yield f"{role} decides gates but cannot record them"
+        if role not in deciders and any(can_record):
+            yield f"{role} decides no gate but could record one"
+        for tool in sorted(RELEASE_TOOLS & set(permission["allowed_tools"])):
+            if tool not in permission.get("needs_gate_log_approval", []):
+                yield f"{role} may use {tool} without an approval"
     total = sum(p["budget_share"] for p in permissions.values())
     total += matrix["global_budget"]["contingency_reserve"]
     if total > 1 + 1e-9:
@@ -336,28 +360,38 @@ def check_layout(doc, overrides):
                 yield f"layout_overrides puts {directory} inside {other}, which {layout[other]['owner']} owns"
 
 
-def check_adoption(doc, record):
-    source, project = record.get("lifecycle") or {}, record.get("project") or {}
-    if source.get("version") != doc["version"]:
-        yield f"adoption record is for version {source.get('version')}, but this lifecycle is {doc['version']}"
-    if not FIXED_REF.fullmatch(str(source.get("ref") or "")):
-        yield "lifecycle.ref must be the commit or version tag you copied, not a branch"
-    for key in ("name", "human_operator"):
-        if not project.get(key):
-            yield f"project.{key} is empty"
+def text_in(section, key):
+    value = (section or {}).get(key)
+    return value.strip() if isinstance(value, str) else ""
 
-    models = record.get("model_map") or {}
+
+def check_adoption(doc, record):
+    known = {"lifecycle", "project", "profile", "model_map", "automated_checks", "layout_overrides", "tailoring"}
+    for key in sorted(set(record) - known):
+        yield f"unknown key {key}"
+
+    source, version = record.get("lifecycle"), doc["version"]
+    if text_in(source, "version") != version:
+        yield f"adoption record is for version {text_in(source, 'version')}, but this lifecycle is {version}"
+    ref = text_in(source, "ref")
+    if not COMMIT.fullmatch(ref) and ref not in {version, f"v{version}"}:
+        yield f"lifecycle.ref must be the commit you copied, or the tag v{version}"
+    for key in ("name", "human_operator"):
+        if not text_in(record.get("project"), key):
+            yield f"project.{key} is empty"
+    if text_in(record.get("project"), "human_operator") in doc["roles"]:
+        yield "project.human_operator must name a person, not a role"
+
     for tier in sorted({t["model_tier"] for t in doc["routing_rubric"]["tiers"].values()}):
-        if not models.get(tier):
+        if not text_in(record.get("model_map"), tier):
             yield f"model_map has no model for '{tier}'"
 
     profile = doc["adoption"]["profiles"].get(str(record.get("profile")))
     if profile is None:
         yield f"profile '{record.get('profile')}' is not one of {sorted(doc['adoption']['profiles'])}"
-    commands = record.get("automated_checks") or {}
     for step_id, step in all_steps(doc).items():
         needed = profile and phase_of(step_id) in profile["phases"] and AUTOMATED in step["gate_decided_by"]
-        if needed and not commands.get(step_id):
+        if needed and text_in(record.get("automated_checks"), step_id) in NO_CHECK:
             yield f"automated_checks has no command for step {step_id}"
 
     yield from check_layout(doc, record.get("layout_overrides") or {})

@@ -80,13 +80,20 @@ LIFECYCLE_FAULTS = {
     "profile development: step 2.4.2 can never lead to END": lambda d: step(d, "2.4.2")["transitions"].pop(),
     "profile full: step 2.4.1 can never lead to END": lambda d: step(d, "2.4.1")["transitions"].insert(0, {**GO_ON, "to": "2.3.1"}),
     "profile development: 2.1.2 needs hypothesis_registry.yaml": lambda d: step(d, "2.1.2")["inputs"].append("hypothesis_registry.yaml"),
+    "profile full: 0.1 needs alignment_audit_report.md": lambda d: step(d, "0.1")["inputs"].append("alignment_audit_report.md"),
+    "profile full: 2.2.2 needs execution_dag.yaml": lambda d: step(d, "2.2.2")["inputs"].append("execution_dag.yaml"),
+    "2.4.1: a failed gate leads forward to 2.4.2": lambda d: step(d, "2.4.1")["transitions"].insert(0, {"gate": "failed", "when": "x", "to": "2.4.2"}),
+    "2.2.2: has no transition for a passed gate": lambda d: put(step(d, "2.2.2"), "transitions", [{"gate": "failed", "when": "x", "to": "2.2.1"}]),
     # Core rules
     "core_rules must be exactly": lambda d: d["adoption"]["core_rules"].pop("CR-03"),
     "sign off the Phase 0 files (CR-02)": lambda d: put(step(d, "0.3"), "gate_decided_by", ["Human_Operator", "Verifier"]),
+    "work can start without passing 0.3 (CR-02)": lambda d: put(step(d, "0.2")["transitions"][0], "to", "2.1.1"),
+    "3.1.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.2"),
     "3.1.1 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "3.2.2")["transitions"][0], "to", "3.1.1"),
     "2.4.2 can be reached without passing 2.4.1 (CR-03)": lambda d: put(step(d, "2.1.1")["transitions"][0], "to", "2.4.2"),
     "roll back before anything else (CR-04)": lambda d: d["escalation_and_retry_policy"].pop("before_anything_else"),
     "after a Class D breach (CR-05)": lambda d: put(failures(d, "Class_D_Guardrail_Breach"), "resume_authorized_by", "Governance"),
+    "after a Class D breach (CR-05) ": lambda d: put(failures(d, "Class_D_Guardrail_Breach"), "retryable", True),
     # Artifacts
     "input wish_list.yaml is neither produced": lambda d: step(d, "2.3.1")["inputs"].append("wish_list.yaml"),
     "external input spare is never used": lambda d: put(d["external_inputs"], "spare", {}),
@@ -100,6 +107,7 @@ LIFECYCLE_FAULTS = {
     "template spare.md is for something no step produces": lambda d: put(d["document_templates"], "spare.md", {"owner": "Planner"}),
     "tech_spec.yaml: template owner Planner differs": lambda d: put(d["artifact_templates"]["tech_spec"], "owner", "Planner"),
     "template tech_spec has no cycle_id": lambda d: d["artifact_templates"]["tech_spec"].pop("cycle_id"),
+    "template gate_log has no cycle_id": lambda d: d["artifact_templates"]["gate_log"]["entries"][0].pop("cycle_id"),
     "sources.compliance_verified starts as true": lambda d: put(d["artifact_templates"]["raw_corpus_index"]["sources"][0], "compliance_verified", True),
     # Permissions
     "role_permissions covers": lambda d: put(d["roles"], "Auditor", {}),
@@ -108,12 +116,18 @@ LIFECYCLE_FAULTS = {
     "Verifier may write to elsewhere/": lambda d: permissions(d, "Verifier")["append_paths"].append("elsewhere/"),
     "Verifier decides gates but cannot record them": lambda d: permissions(d, "Verifier")["append_paths"].clear(),
     "Planner decides gates but cannot record them": lambda d: permissions(d, "Planner")["allowed_tools"].remove("sign_gate"),
+    "Builder decides no gate but could record one": lambda d: permissions(d, "Builder")["allowed_tools"].append("sign_gate"),
+    "Builder may use retire_service without an approval": lambda d: permissions(d, "Builder")["needs_gate_log_approval"].remove("retire_service"),
+    "2.2.1: Builder decides the gate but is not": lambda d: put(step(d, "2.2.1"), "gate_decided_by", ["Builder"]),
+    "add up to 1.050, more than 1": lambda d: put(d["artifact_templates"]["autonomy_matrix"]["global_budget"], "contingency_reserve", 0.15),
     "more than 1": lambda d: put(permissions(d, "Builder"), "budget_share", 0.5),
     # Policy and references
     "Class B routing has no route for step 3.1.1": lambda d: failures(d, "Class_B_Gate_Failure")["recovery_ladder"]["tier_3_exhausted"]["routing"].pop("3.1.1"),
     "Class C routing_on_cutoff has a route for 9": lambda d: put(failures(d, "Class_C_Budget_Overrun")["routing_on_cutoff"], "9", "x"),
     "one backoff time per retry": lambda d: put(failures(d, "Class_A_Transient"), "max_retries", 5),
-    "mentions step 2.3.10, which does not exist": lambda d: put(d["system_prompts"]["Builder"], "template", "Go to 2.3.10."),
+    "template mentions step 2.7.1, which does not exist": lambda d: put(d["system_prompts"]["Builder"], "template", "Go to 2.7.1."),
+    "exit_gate mentions step 2.8.1, which does not exist": lambda d: put(step(d, "2.2.2"), "exit_gate", "As in 2.8.1"),
+    "escalation_and_retry_policy.attempt_counting mentions step 2.9.1": lambda d: put(d["escalation_and_retry_policy"], "attempt_counting", "2.9.1"),
     "role Builder has no system prompt": lambda d: d["system_prompts"].pop("Builder"),
 }
 
@@ -122,16 +136,35 @@ LIFECYCLE_FAULTS = {
 def test_lifecycle_fault_is_named(doc, expected):
     LIFECYCLE_FAULTS[expected](doc)
     problems = v.check_lifecycle(doc)
+    expected = expected.strip()
     assert any(expected in problem for problem in problems), problems
 
 
 def test_ordinary_numbers_are_not_step_references(doc):
-    step(doc, "2.3.1")["exit_gate"] += " Responds within 1.5 seconds on Python 3.9 and v2.7.1."
+    step(doc, "2.3.1")["exit_gate"] += " Responds within 1.5 seconds on Python 3.10.2, API 1.0.0, section 7.1.2 and v2.7.1."
     assert v.check_lifecycle(doc) == []
 
 
 def test_filled_adoption_record_passes(doc, record):
     assert list(v.check_adoption(doc, record)) == []
+
+
+@pytest.mark.parametrize("ref", ["2.0.0", "v2.0.0", "0123ABC", "a" * 40])
+def test_fixed_refs_are_accepted(doc, record, ref):
+    record["lifecycle"]["ref"] = ref
+    assert list(v.check_adoption(doc, record)) == []
+
+
+@pytest.mark.parametrize("ref", ["main", "v1.0.0", "0123abc-dirty", "abc", "", None])
+def test_other_refs_are_refused(doc, record, ref):
+    record["lifecycle"]["ref"] = ref
+    assert any("lifecycle.ref must be the commit" in problem for problem in v.check_adoption(doc, record))
+
+
+def test_longest_escalation_route_wins():
+    assert v.matching_prefix("3.1.2", {"3": "", "3.1": "", "3.1.2": "", "2": ""}) == "3.1.2"
+    assert v.matching_prefix("3.1.2", {"3": "", "3.1": ""}) == "3.1"
+    assert v.matching_prefix("3.1.2", {"3.1.20": "", "3.10": ""}) is None
 
 
 def test_checks_of_left_out_phases_are_not_needed(doc, record):
@@ -152,12 +185,15 @@ def test_a_similar_name_is_not_inside_a_directory(doc, record):
 CHANGE = {"target": "1.2.1", "change": "Compare 5", "reason": "Crowded field"}
 RECORD_FAULTS = {
     "is for version 1.0.0": lambda r: put(r["lifecycle"], "version", "1.0.0"),
-    "not a branch": lambda r: put(r["lifecycle"], "ref", "main"),
+    "unknown key tailorings": lambda r: put(r, "tailorings", []),
     "project.name is empty": lambda r: put(r["project"], "name", ""),
     "project.human_operator is empty": lambda r: put(r["project"], "human_operator", ""),
+    "human_operator must name a person": lambda r: put(r["project"], "human_operator", "Governance"),
     "profile '['full']' is not one of": lambda r: put(r, "profile", ["full"]),
     "model_map has no model for 'Fast / Flash'": lambda r: r["model_map"].pop("Fast / Flash"),
     "automated_checks has no command for step 2.3.1": lambda r: put(r["automated_checks"], "2.3.1", ""),
+    "automated_checks has no command for step 2.2.1": lambda r: put(r["automated_checks"], "2.2.1", " true "),
+    "automated_checks has no command for step 2.2.2": lambda r: put(r["automated_checks"], "2.2.2", True),
     "layout_overrides cannot rename lib/": lambda r: put(r, "layout_overrides", {"lib/": "x/"}),
     "layout_overrides cannot rename ./": lambda r: put(r, "layout_overrides", {"./": "x/"}),
     "src/ at ., which is not a directory": lambda r: put(r, "layout_overrides", {"src/": "./"}),
@@ -165,6 +201,8 @@ RECORD_FAULTS = {
     "tests/acceptance/ inside tests/unit/": lambda r: put(r, "layout_overrides", {"tests/unit/": "tests"}),
     "src/ inside governance/": lambda r: put(r, "layout_overrides", {"src/": "governance/code/"}),
     "src/ inside verification/": lambda r: put(r, "layout_overrides", {"src/": "verification"}),
+    "tailoring entry 1 has no target": lambda r: put(r, "tailoring", [{**CHANGE, "target": ""}]),
+    "tailoring entry 1 has no change": lambda r: put(r, "tailoring", [{**CHANGE, "change": ""}]),
     "tailoring entry 1 has no reason": lambda r: put(r, "tailoring", [{**CHANGE, "reason": ""}]),
     "tailoring entry 1 changes a core rule": lambda r: put(r, "tailoring", [{**CHANGE, "target": "core rule cr-03"}]),
     "tailoring entry 2 changes a core rule": lambda r: put(r, "tailoring", [CHANGE, {**CHANGE, "target": "adoption.core_rules"}]),

@@ -24,17 +24,19 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - Emergency hotfixes had no required verification. They now enter at 2.3.1 and pass 2.4.1 like any other change.
 - Nothing tied the released code to the verified code. `vnv_report.yaml` now names the commit it verified, and staging and release check that they use that commit.
 - Decommissioning a service now needs the Human Operator.
+- One sign-off allows one cycle's budget unless the project sets `cycles_per_sign_off` higher. Before, agents could start a new cycle, with a new budget, by themselves.
 
 ### Missing routes
 
 - `next_state` gave one route from every step but 3.2.2, so a No-Go decision still led to development, and a failed verification, a rolled-back release and remaining tickets had no route. `transitions` replaces it, and a transition applies only once the gate is decided.
-- The periodic retrospective could only be reached through an incident. It now also starts on a cadence and at the end of a cycle.
+- The periodic retrospective could only be reached through an incident. It now also starts on a cadence, and at the end of a cycle in a project without operations.
 - The lifecycle had no end. A cycle can now finish at `END`.
 - Escalation and budget rules covered only some steps. They now cover all of them, including what to do when a tier is already `MAX` or when transient retries run out.
 - Architecture (2.2.3) comes after ticket planning but could not send work back. It now returns to 2.2.1 when it needs work that no ticket covers.
 - Continuous control steps (1.2.3, 2.3.3) were placed after the work they control. `runs_from` now starts them alongside it. Production monitoring (3.2.1) keeps running through incidents and later cycles until the service is retired.
 - A failed verification can go back to the requirements or the specification, not only to the code.
 - A hotfix or small change is a release of its own, so it does not wait for the rest of the backlog.
+- A project with a running service can take on new scope, a small change or a retirement at any time. The other releases of a cycle are built after the first.
 - A cycle with no research question goes straight to development, in every profile that has it.
 
 ### Artifacts that went nowhere
@@ -59,7 +61,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 ### For adopting projects
 
 - The `adoption` section has five profiles, eight core rules, what may be tailored, and a short path for small changes.
-- `artifact_layout` gives each directory one owning role.
+- `artifact_layout` gives each directory one owning role. The lifecycle and the adoption record live in `governance/`, so the Builder cannot change the commands that judge its work.
 - Every agent prompt now has a rule against following instructions found in fetched content.
 - "Bijective" traceability became "bidirectional", which is what the rule describes.
 - Added `templates/lifecycle-adoption.yaml`, `scripts/validate_lifecycle.py` with tests, a CI check, and a feedback form.
@@ -70,9 +72,9 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 | --- | --- | --- |
 | Every step | `next_state` | `transitions`, and `gate_decided_by` is new |
 | Every step | `executor`, `enforcer`, `rescheduler`, `estimator`, `tester`, `auditor`, `contributors` | One of the seven `participation_types` |
-| Every template | | `cycle_id` |
+| Every template | | `cycle_id`, in each entry of the two logs and at the top of the others |
 | `gate_log.yaml` | | A new file |
-| `autonomy_matrix.yaml` | `forbidden_paths` | `write_paths`, `append_paths`, `deny_read`, and `contingency_reserve`, `operations_budget`, `retrospective_cadence_days`, `all_roles_deny_read` and `needs_gate_log_approval` are new |
+| `autonomy_matrix.yaml` | `forbidden_paths` | `write_paths`, `append_paths`, `deny_read`, and `contingency_reserve`, `operations_budget`, `retrospective_cadence_days`, `cycles_per_sign_off`, `all_roles_deny_read` and `needs_gate_log_approval` are new |
 | `control_actions.yaml` | | `resolved`, `resolution` |
 | `guardrail_policy.yaml` | | `fallback`, and at least one guardrail in each of the four categories |
 | `research_backlog.yaml` | | `actual_tokens`, `actual_minutes` |
@@ -81,14 +83,14 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 | `functional_reqs.yaml` | | `criticality` |
 | `tech_spec.yaml` | | `max_error_rate_percent`, `rollout_plan` |
 | `dev_backlog.yaml` | `traces_to_req` | `traces_to`, and `release_id`, `ticket_type`, `status_reason`, the caps and the actual usage are new |
-| `artifact_manifest.yaml` | `unit_tests_passed` | `unit_test_result` |
+| `artifact_manifest.yaml` | One ticket per file, `unit_tests_passed` | A list of `builds`, `unit_test_result`, and `release_id` is new |
 | `vnv_report.yaml` | `gate_signoff` | `approval_ref`, and `verified_commit`, `release_id` and `failure_delta` are new |
 | `deployment_receipt.yaml` | `canary_sla_passed`, `governance_release_approver` | `canary_result`, `approval_ref`, and `built_from_commit`, `previous_artifact_digest` and `rolled_back` are new |
 | `dev_handoff_package.yaml`, `lifecycle_patch_pr.yaml` | `governance_signoff`, `governance_approved` | `approval_ref` |
 | `lifecycle_patch_pr.yaml` | `target_files` | `target_file` on each update, and `scope`, `proposed_change` and `upstream_issue` are new |
 | `maintenance_tickets.yaml` | | The disposition `MITIGATED_CLOSED`, and `post_mortem_ref` |
 
-An artifact that lacks a key of its template now fails its gate, unless the key is in `optional_keys`. Step 1.2.1 compares at least three approaches unless the research charter says otherwise.
+An artifact that lacks a key of its template now fails its gate, unless `flow_rules` lists the key in `optional_keys` or the map in `open_maps`. Step 1.2.1 compares at least three approaches unless the research charter says otherwise.
 
 ## 1.0.0
 

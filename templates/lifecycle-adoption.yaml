@@ -1,10 +1,10 @@
-# Copy this file to the root of your project as lifecycle-adoption.yaml and fill it in.
-# Check it with: python validate_lifecycle.py lifecycle.yaml --adoption lifecycle-adoption.yaml
+# Keep this file in governance/ beside lifecycle.yaml, and fill it in.
+# README.md in the source repository has the commands that check it.
 
 lifecycle:
   source: "https://github.com/Level5Factory/agentic-lifecycle"
   version: "2.0.0"
-  ref: "" # the commit or version tag you copied lifecycle.yaml from, not a branch
+  ref: "" # the commit you copied lifecycle.yaml from, or its version tag; not a branch
 
 project:
   name: ""
@@ -22,8 +22,8 @@ model_map:
 # The command that decides each gate marked automated_check. It must fail with a non-zero exit.
 # Leave out the steps of phases that your profile does not have.
 automated_checks:
-  "2.2.1": "" # requirements and tickets trace to each other
-  "2.2.2": "" # execution_dag.yaml has no cycle
+  "2.2.1": "" # requirements and tickets trace to each other, and every ticket has estimates and a cap
+  "2.2.2": "" # execution_dag.yaml has no cycle, and parallel lanes do not compete for a resource
   "2.3.1": "" # build, lint, type check and unit tests
   "2.3.2": "" # interface hashes match, and no ticket of the release is open
   "2.3.3": "" # every overrun and breach in the telemetry is logged and resolved

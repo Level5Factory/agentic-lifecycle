@@ -26,7 +26,7 @@ body:
     id: evidence
     attributes:
       label: Evidence
-      description: The gate decision, log extract or numbers that show it.
+      description: The gate decision, log extract or numbers that show it. This is public too, so remove secrets and private details.
     validations:
       required: true
   - type: textarea

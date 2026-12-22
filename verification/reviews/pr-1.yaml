@@ -1,0 +1,37 @@
+# Isolated adversarial reviews of PR 1. Each round was a new session that was given the diff,
+# the files before and after, the original request and the repository rules, and nothing else.
+round-1:
+  reviewed_commit: "7cb8600199ca278121b783fbb94add8689d25a57"
+  verdict: "BLOCK"
+  blocking:
+    F-01: "Transitions fired without a decided gate. FIXED: they now need one, and failed-gate routes are marked."
+    F-02: "Concurrent steps finished the moment they started. FIXED: their gates wait for the main flow."
+    F-03: "One agent could lead a step and approve it under another role. FIXED in adoption.staffing."
+    F-04: "Nothing tied the released code to the verified code. FIXED with verified_commit and built_from_commit."
+    F-05: "Production was unmonitored during incidents and later cycles. FIXED with runs_until."
+    F-06: "Pauses and halts could still freeze a rollout half way. FIXED for every failure class."
+    F-07: "A hotfix waited for the whole backlog. FIXED with release_id."
+    F-08: "An accepted failure of a STANDARD criterion deadlocked. FIXED with DEFERRED and CANCELLED."
+    F-09: "Decommissioning had no executor, no end and no person. FIXED at 3.2.2 and 0.3."
+    F-10: "A gate made an agent post to a public repository. FIXED: Human_Operator sends the report."
+    F-11: "Two profiles forced research on every small change. FIXED at 0.3."
+    F-12: "An agent could record the person's sign-off. FIXED: it needs evidence an agent cannot make."
+    F-13: "The validator accepted lifecycles without the core rules. FIXED, and the README compares the copy with its source."
+    F-14: "Renamed directories could overlap another owner's. FIXED."
+    F-15: "Cutoff and No-Go routes needed files that could not exist. FIXED with after_a_cutoff and optional outputs."
+    F-16: "This repository did not follow its own rules. FIXED with this record, the gate log and the README's refinement pass."
+    F-17: "The changelog left out renamed and required fields. FIXED with a table."
+  advisory: "F-18 to F-33 fixed. F-34 fixed except for the license, which the maintainer decides."
+round-2:
+  reviewed_commit: "54e1283bd7c481c05bbc514d167f832fc57387bd"
+  verdict: "BLOCK"
+  blocking:
+    S-01: "Nobody could record the result of an automated check at 2.3.1. FIXED: the runtime or CI job does."
+    S-02: "The Builder could edit the file that names its own checks. FIXED: it moved to governance/."
+    S-03: "A new session could walk through a halt. FIXED: sessions read control_actions.yaml first."
+    S-04: "A running service could not take new work until the retrospective. FIXED at 3.2.1."
+    S-05: "A second release in a cycle was never built. FIXED at 2.4.2 and 3.1.2."
+    S-06: "The schema rule made projects invent measurements. FIXED with open_maps and may_be_null."
+    S-07: "Agents could give themselves a new cycle budget. FIXED with cycles_per_sign_off."
+    S-08: "Staging fixes could ship unverified. FIXED: any committed change returns to 2.3.1."
+  advisory: "S-09 to S-28 fixed."

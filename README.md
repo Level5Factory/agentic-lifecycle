@@ -20,10 +20,11 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
 ## Follow it in your project
 
-1. **Copy the files** into the root of your project. Replace `REF` with a tag or commit of this repository, so that later changes here never reach you by surprise.
+1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise.
 
    ```sh
-   REF=<tag or commit>
+   mkdir -p governance && cd governance
+   REF=<commit or version tag>
    BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
    curl -fsSLO "$BASE/lifecycle.yaml"
    curl -fsSLO "$BASE/scripts/validate_lifecycle.py"
@@ -43,8 +44,13 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 3. **Check it**, now and in CI. The script needs Python 3.10 or later and PyYAML. It finds an inconsistent lifecycle or an incomplete record. The comparison finds a copy that someone edited, which the script cannot.
 
    ```sh
-   python validate_lifecycle.py lifecycle.yaml --adoption lifecycle-adoption.yaml
-   curl -fsSL "$BASE/lifecycle.yaml" | cmp - lifecycle.yaml
+   cd governance
+   REF=$(sed -n 's/^  ref: "\([^"]*\)".*/\1/p' lifecycle-adoption.yaml)
+   BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
+   set -o pipefail
+   curl -fsSL "$BASE/lifecycle.yaml" | cmp - lifecycle.yaml &&
+     curl -fsSL "$BASE/scripts/validate_lifecycle.py" | cmp - validate_lifecycle.py &&
+     python validate_lifecycle.py lifecycle.yaml --adoption lifecycle-adoption.yaml
    ```
 
    Neither can tell whether a reason under `tailoring` is a good one. A person has to read those.
@@ -52,9 +58,11 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 4. **Tell your agents.** Put this in the file they read at the start of a session, such as `CLAUDE.md` or `AGENTS.md`:
 
    ```markdown
-   This project follows lifecycle.yaml with the profile in lifecycle-adoption.yaml.
-   Before you start, read `flow_rules`, `adoption.core_rules`, and `shared_runtime_header` and
-   your role's entry in `system_prompts`. Find the current step from the latest entries in
+   This project follows governance/lifecycle.yaml with the profile in
+   governance/lifecycle-adoption.yaml. First read governance/control_actions.yaml. If any event
+   in it is unresolved and you are not the one resolving it, stop.
+   Then read `flow_rules`, `adoption.core_rules`, and `shared_runtime_header` and your role's
+   entry in `system_prompts`. Find the current step from the latest entries in
    audit_logs/gate_log.yaml, or start at 0.1 if there are none. Then read that step and the
    templates of its outputs. `artifact_layout` says where files go, and
    `escalation_and_retry_policy` says what to do when a gate fails.
@@ -97,4 +105,4 @@ python scripts/validate_lifecycle.py lifecycle.yaml
 python -m pytest -q
 ```
 
-The validator checks that every step can be reached and can end, that no lead decides its own gate, that every input comes from somewhere and every output is used, that every failure has a route, and that each directory has one owner. It cannot judge whether a rule is a good one.
+The validator checks that every step can be reached and can end, that no lead decides its own gate, that every input exists by the time it is needed and every output is used, that every failure has a route, and that each directory has one owner. It cannot judge whether a rule is a good one.

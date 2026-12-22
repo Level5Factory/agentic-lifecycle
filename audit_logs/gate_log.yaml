@@ -1,0 +1,25 @@
+# Gate decisions on changes to this repository. New entries go at the end; none are edited.
+# A PASS here is not a merge: the maintainer merges.
+entries:
+  - gate_id: "GATE-001"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "7cb8600199ca278121b783fbb94add8689d25a57"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "17 BLOCKING findings in an isolated review"
+    evidence: ["verification/reviews/pr-1.yaml#round-1", "https://github.com/Level5Factory/agentic-lifecycle/actions/runs/51012482088"]
+    decided_at: "2026-12-22T09:12:00Z"
+  - gate_id: "GATE-002"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 1"
+    commit: "54e1283bd7c481c05bbc514d167f832fc57387bd"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Verifier"
+    reason: "8 BLOCKING findings in a new isolated review"
+    evidence: ["verification/reviews/pr-1.yaml#round-2"]
+    decided_at: "2026-12-22T09:27:00Z"
