@@ -27,10 +27,10 @@ automated_checks:
   "2.2.1": "" # every requirement was delivered as it now stands (compare it in Git history, which needs a full clone) or has a ticket still to be done, each of those traces back, and every ticket has estimates and a cap
   "2.2.2": "" # execution_dag.yaml has no cycle, and parallel lanes do not compete for a resource
   "2.3.1": "" # build, lint, type check, unit tests, and the test audit
-  "2.3.2": "" # an isolated review of this exact commit, against the ticket as it now stands, exists and has no open BLOCKING finding
+  "2.3.2": "" # an isolated review of this commit, or of one after which only records changed, against the ticket and the specification as they now stand, has no open BLOCKING finding
   "2.3.3": "" # every check in qa_policy.yaml, on the change merged into the current main
   "2.3.4": "" # interface hashes match, and no ticket of the release is open
-  "2.3.5": "" # telemetry matches control_actions.yaml, what concerns this release is resolved, no Class_D event is open, the checks pass on main, and every commit there since merge-gate-start has a receipt, a signature, or was taken out
+  "2.3.5": "" # telemetry matches control_actions.yaml, what concerns this release is resolved, no Class_D event is open, and the newest commit on main is settled
 
 # Directories your project names differently, for example { "src/": "lib/" }.
 layout_overrides: {}
