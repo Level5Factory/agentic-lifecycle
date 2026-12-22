@@ -27,6 +27,6 @@ round-21: { reviewed_commit: "1d8333c", verdict: "BLOCK", blocking: "X-01, in th
 round-22: { reviewed_commit: "38aa718", verdict: "BLOCK", blocking: "The review on GitHub: a signature on a commit counted as approval for all that it changes, and MG-11 did not say that it passes without a new test, or why" }
 round-23: { reviewed_commit: "04caba8", verdict: "BLOCK", blocking: "F-1: an agent could lift a stop that a person had ordered for a ticket, with a change to records only. Found in a look through the whole document. Its smaller points were fixed too" }
 round-24: { reviewed_commit: "6994dc9", verdict: "BLOCK", blocking: "The review on GitHub: the point about MG-11 again, because it could not see lifecycle.yaml. The specification and the pull request now quote step 2.3.1, which allows it" }
-last_round: "The review of the next commit on GitHub stands on the pull request."
-open: "S11-13, an IMPROVEMENT. Section 13 of the specification lists what the builder of the tool has to settle."
+round-25: { reviewed_commit: "ec20ded", verdict: "PASS", blocking: "None. The review on GitHub. Merged as ca3f4dd" }
+open: "S11-13, an IMPROVEMENT, and three ADVISORY points of round 25: which report may be used again after a policy was repaired, the receipt of the bot's own records, and that a push of records needs no ticket. Section 13 of the specification lists what else the builder of the tool has to settle"
 lesson: "Until round 12, each draft tried to find the push at fault, and each fix opened a new gap. Judging pushes strictly in order, going back only to the settled commit, and one pause for work that a person ordered out made the number of findings fall. The rest will only show when the tool is built and the examples are run."

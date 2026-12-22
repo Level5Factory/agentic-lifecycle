@@ -5,7 +5,7 @@ pr-7-leaks:
   round-1: { commit: "54ace13", verdict: "BLOCK", blocking: "Y-01 to Y-06: a check that cannot run stopped everything and nobody was told, restores and reviews published a leak again, one leak was two classes of failure with opposite duties, and files that a public project has to publish counted as private" }
   round-2: { commit: "d67ce66", verdict: "BLOCK", blocking: "YA-01 to YA-04: text of a model about public input skipped the checks, a rollback was forbidden, a restore went before the person's decision, and its place could be named in public afterwards" }
   round-3: { commit: "40d4148", verdict: "PASS", blocking: "None. Its smaller points were settled in be6e4fd" }
-  not_reviewed: "978ec4e and 2f67f48, the exception for what workflows post, which the maintainer asked for. The review on GitHub looks at it"
+  round-4: { commit: "2f67f48", verdict: "PASS", blocking: "None. It looked only at the exception for what workflows post, which the maintainer asked for. Its smaller points were settled afterwards" }
 pr-8-backlog:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-06: a hotfix waited for every open issue, outsiders could keep a gate shut, no role was allowed to work on issues, most issues had no way to a ticket, the version number, and agents carried out steps that a stranger wrote" }
   round-2: { commit: "1c5be2d", verdict: "BLOCK", blocking: "Z-01: cancelling one ticket closed the issue and with it the other tickets" }
