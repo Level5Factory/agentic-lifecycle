@@ -32,6 +32,8 @@ jobs:
         templates/*
         scripts/*
         tests/*
+      # The change to 2.0.0 is too large for the usual limit. Every other pull request keeps it.
+      max-tokens: ${{ github.event.pull_request.number == 1 && '140000' || '100000' }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -120,3 +120,6 @@ round-13: # the automatic review that came with PR 6, of the whole change
     AR-01: "The description still said that this pull request changes the checks and the by-hand list. FIXED: it says that main has both."
     AR-02: "GATE-001 to GATE-012 were decided by the Verifier, who leads 2.4.1, against CR-01. FIXED: GATE-013 says that they count as no decision, and Governance decides from there on."
   advisory: "AR-03, no entry for the commit after main was merged: fixed with GATE-013 and the note at the top of the log."
+after-round-13:
+  review_limit: "Two automatic reviews of a64ded1 stopped at 100,000 tokens and gave no result. review-and-merge.yml now gives this pull request 140,000."
+  validate.yml: "Removed. The tests in checks.yml load the same lifecycle.yaml and run the validator on it, so a second workflow is not needed."
