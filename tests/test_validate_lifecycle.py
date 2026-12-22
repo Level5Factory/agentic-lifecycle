@@ -98,6 +98,7 @@ LIFECYCLE_FAULTS = {
     "no Independent_Review for 2.3.2 (CR-10)": lambda d: d["system_prompts"].pop("Independent_Review"),
     "qa_policy must protect governance/ and .github/": lambda d: put(d["artifact_templates"]["qa_policy"], "protected_paths", []),
     "qa_policy must protect governance/": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove(".github/"),
+    "qa_policy must protect governance": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove("governance/"),
     "qa_policy must protect": lambda d: d["artifact_templates"].pop("qa_policy"),
     "only deterministic checks may allow a merge (CR-09)": lambda d: put(step(d, "2.3.3"), "gate_decided_by", ["Governance"]),
     "2.3.3: only deterministic checks may allow a merge": lambda d: step(d, "2.3.3")["gate_decided_by"].append("Governance"),
