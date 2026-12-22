@@ -295,6 +295,23 @@ backlog_policy:
   reopen: "The Planner opens an issue again when the commit behind its closing was taken out, or when somebody shows that the reason does not hold. If Human_Operator decided against it, they are asked instead, on the next list."
   measure: "At 4.2, in lifecycle_patch_pr.yaml. If more than one in twenty of the issues closed since the last retrospective was opened again, the Planner looks at all of those once more."
 
+# When a branch is deleted. Nobody has to ask for it.
+branch_cleanup:
+  delete: # only if all of these hold
+    - "Everything on it is on main. After a squash merge that means: its change was merged with the branch's newest commit, or everything on it, taken as one change, would alter nothing on main."
+    - "No open change uses it, as its source or as its target."
+    - "No build, test or release that uses it is under way."
+    - "It is in none of the lists under keep."
+  keep:
+    - "The default branch, protected branches, and those that the project lists."
+    - "A branch that still gets releases, and a release branch while its release is being verified, rolled out or in production."
+    - "A branch that claims a ticket or an issue, while that is open."
+    - "A branch that reserves a number or a name, until the reservation has run out."
+    - "The branch of a build whose number is recorded nowhere else. That the build has ended is not enough."
+  unmerged: "A branch with work that is not on main and with no open change is listed for its owner, with that work. It is never deleted automatically, however old it is, also if its change was closed. The owner deletes it, or says that it can go."
+  how: "First list every branch with its newest commit, what happens to it and why, and keep that list as long as the platform keeps deleted commits, because it is enough to make a branch again. Then delete each one only if it still points to the listed commit."
+  when: "A branch right after its merge, and all of them at 4.2, by whoever merges or by a tool that follows these rules. If it cannot find out whether one of them holds, the branch stays."
+
 # ------------------------------------------------------------------------------
 # 5. ADOPTION: HOW ANOTHER PROJECT FOLLOWS THIS LIFECYCLE
 # ------------------------------------------------------------------------------
@@ -339,7 +356,7 @@ adoption:
     - "Directory names in artifact_layout, as long as each directory keeps a single owning role."
     - "Extra guardrails, gates, roles or artifacts."
     - "Several markdown documents merged into one, as long as every required section is present."
-    - "backlog_policy."
+    - "backlog_policy, and branch_cleanup except unmerged."
 
   # Agents and roles need not match one to one.
   staffing: "One agent or session may hold several roles, but never the lead and a deciding role of the same step. The Builder and the Verifier of the same ticket also share no context."

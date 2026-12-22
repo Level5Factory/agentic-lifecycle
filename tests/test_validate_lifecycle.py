@@ -208,6 +208,12 @@ def test_the_leak_rule_needs_three_different_checks(doc, change):
     assert any("going_public needs" in problem for problem in v.check_lifecycle(doc))
 
 
+@pytest.mark.parametrize("name", LIFECYCLE["branch_cleanup"])
+def test_every_part_of_the_branch_rule_is_needed(doc, name):
+    del doc["branch_cleanup"][name]
+    assert f"branch_cleanup has no {name}" in v.check_lifecycle(doc)
+
+
 @pytest.mark.parametrize("name", LIFECYCLE["review_standard"])
 def test_every_part_of_the_review_standard_is_needed(doc, name):
     del doc["review_standard"][name]
