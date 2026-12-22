@@ -1,0 +1,27 @@
+# Copy this file to the root of your project as lifecycle-adoption.yaml and fill it in.
+# Check it with: python validate_lifecycle.py lifecycle.yaml --adoption lifecycle-adoption.yaml
+
+lifecycle:
+  source: "https://github.com/Level5Factory/agentic-lifecycle"
+  version: "2.0.0"
+  ref: "" # the tag or commit you copied lifecycle.yaml from
+
+project:
+  name: ""
+  human_operator: "" # the person who signs off Phase 0 and answers escalations
+
+# full | research | research_and_development | development | development_and_operations
+profile: "full"
+
+# The real model behind each tier in routing_rubric.
+model_map:
+  "Fast / Flash": ""
+  "Standard / Balanced": ""
+  "Frontier / Deep-Reasoning": ""
+
+# Directories your project names differently, for example { "src/": "lib/" }.
+layout_overrides: {}
+
+# Every other change you make to the lifecycle, with the reason. Core rules cannot be changed.
+# - { target: "1.2.1", change: "Compare at least 5 approaches", reason: "Crowded field" }
+tailoring: []

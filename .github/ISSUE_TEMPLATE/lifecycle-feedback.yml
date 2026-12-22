@@ -1,0 +1,28 @@
+name: Lifecycle feedback
+description: A project that follows the lifecycle found a fault, a gap or an unneeded rule in it.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Lifecycle version
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Step, rule or template
+      placeholder: "2.3.2, CR-07, dev_backlog"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened
+      description: This repository is public. Leave out secrets and private project details.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change

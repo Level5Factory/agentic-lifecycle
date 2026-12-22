@@ -1,0 +1,92 @@
+# Unified Agentic Lifecycle
+
+[`lifecycle.yaml`](lifecycle.yaml) is one lifecycle for projects where AI agents do the research, the development and the project management. It defines who does each step, what goes in and comes out, who decides whether the step is finished, and what happens when it fails. Projects copy it at a fixed version and follow it.
+
+```mermaid
+flowchart LR
+    P0["0 Governance<br/>goals, guardrails, budget"] --> P1["1 Research"]
+    P0 --> P2["2 Development"]
+    P1 -- "Go" --> P2
+    P1 -- "No-Go" --> P4["4 Retrospective"]
+    P2 --> P3["3 Operations"]
+    P2 -- "not operated" --> P4
+    P3 -- "fix or change" --> P2
+    P3 -- "review due" --> P4
+    P4 -- "next cycle" --> P0
+```
+
+Five agent roles do the work: Governance, Planner, Researcher, Builder and Verifier. One person, the Human Operator, signs off the goals, guardrails and budget, and answers the escalations that agents may not settle.
+
+## Follow it in your project
+
+1. **Copy the files** into the root of your project. Replace `REF` with a tag or commit of this repository, so that later changes here never reach you by surprise.
+
+   ```sh
+   REF=<tag or commit>
+   BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
+   curl -fsSLO "$BASE/lifecycle.yaml"
+   curl -fsSLO "$BASE/scripts/validate_lifecycle.py"
+   curl -fsSLO "$BASE/templates/lifecycle-adoption.yaml"
+   ```
+
+2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, and the real model behind each model tier.
+
+   | Profile | Use it for | Phases |
+   | --- | --- | --- |
+   | `full` | A question to research, a system to build, and a service to run | 0, 1, 2, 3, 4 |
+   | `research` | A study or feasibility question with no build | 0, 1, 4 |
+   | `research_and_development` | A library, tool or paper with code that is released but not operated | 0, 1, 2, 4 |
+   | `development` | A known problem to build, released but not operated | 0, 2, 4 |
+   | `development_and_operations` | A known problem to build and run as a service | 0, 2, 3, 4 |
+
+3. **Check it.** The script needs Python 3.9 or later and PyYAML. Running it in CI keeps the record honest.
+
+   ```sh
+   python validate_lifecycle.py lifecycle.yaml --adoption lifecycle-adoption.yaml
+   ```
+
+4. **Tell your agents.** Put this in the file they read at the start of a session, such as `CLAUDE.md` or `AGENTS.md`:
+
+   ```markdown
+   This project follows lifecycle.yaml with the profile in lifecycle-adoption.yaml.
+   Before you start, read `flow_rules` and `adoption.core_rules`. Find the current step from
+   the latest entries in audit_logs/gate_log.yaml, or start at 0.1 if there are none.
+   Then read that step, your role's entry in `system_prompts`, and the templates of the step's outputs.
+   Keep to the role you were given, and never decide the gate of a step you lead.
+   ```
+
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3.
+
+The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
+
+### What you can change
+
+`adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the eight rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
+
+Small changes do not need the whole development phase. When the work fits one ticket and touches no public interface or guardrail, `adoption.small_change` lets it go from step 2.1.1 straight to implementation. It is still verified before release.
+
+## How the lifecycle improves
+
+Step 4.2 of every cycle asks each project what went wrong. Faults in the lifecycle itself, rather than in the project, are marked `UPSTREAM` and reported here with the [feedback form](../../issues/new?template=lifecycle-feedback.yml). A refinement pass then:
+
+1. Goes through the open feedback and the evidence in it.
+2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
+3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
+
+| Version part | Raised when |
+| --- | --- |
+| Major | A project on the older version would have to change its files or its way of working |
+| Minor | Something is added that projects can ignore |
+| Patch | Wording is clearer and nothing else changes |
+
+To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml` and `validate_lifecycle.py`, update the version and `ref` in your adoption record, and run the check.
+
+## Work on this repository
+
+```sh
+pip install pyyaml pytest
+python scripts/validate_lifecycle.py lifecycle.yaml
+python -m pytest -q
+```
+
+The validator checks that every step can be reached and can end, that no lead decides its own gate, that every input comes from somewhere and every output is used, that every failure has a route, and that each directory has one owner. It cannot judge whether a rule is a good one.
