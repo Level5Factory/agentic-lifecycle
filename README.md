@@ -82,7 +82,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
 
-The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, the [review and merge workflow](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/review-and-merge.md) can stand in. Name jobs for coverage, the test audit and removed tests under its `checks`, and your `protected_paths` and `lockfile_paths` under `by-hand`. Its reviewer also sees the title and description of the pull request, so keep both free of arguments for the change. It knows no tickets, so nobody marks a change as ready whose ticket is blocked, deferred or cancelled. It does not run the checks again when main has moved, or restore main, so an agent session has to do that, as `adoption.without_a_merge_bot` describes.
+The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, agent sessions do its work, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
 ### What you can change
 
