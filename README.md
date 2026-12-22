@@ -24,11 +24,10 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
    ```sh
    mkdir -p governance && cd governance
-   REF=<commit or version tag>
+   REF=<a commit on main, or a version tag>
    BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
    curl -fsSLO "$BASE/lifecycle.yaml"
-   curl -fsSLO "$BASE/scripts/validate_lifecycle.py"
-   curl -fsSLO "$BASE/templates/lifecycle-adoption.yaml"
+   [ -e lifecycle-adoption.yaml ] || curl -fsSLO "$BASE/templates/lifecycle-adoption.yaml"
    ```
 
 2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, the real model behind each model tier, and the command that decides each automated gate.
@@ -41,19 +40,19 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    | `development` | A known problem to build, released but not operated | 0, 2, 4 |
    | `development_and_operations` | A known problem to build and run as a service | 0, 2, 3, 4 |
 
-3. **Check it**, now and in CI. The script needs Python 3.10 or later and PyYAML. It finds an inconsistent lifecycle or an incomplete record. The comparison finds a copy that someone edited, which the script cannot.
+3. **Check it**, from the root of your project, now and in CI. This needs Git, Python 3.10 or later and PyYAML. It finds a copy that someone edited or that never was on `main` here, an inconsistent lifecycle, and an incomplete record. It runs the validator from this repository, not from yours.
 
    ```bash
-   cd governance
-   REF=$(sed -n 's/^  ref: "\([^"]*\)".*/\1/p' lifecycle-adoption.yaml)
-   BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
-   set -o pipefail
-   curl -fsSL "$BASE/lifecycle.yaml" | cmp - lifecycle.yaml &&
-     curl -fsSL "$BASE/scripts/validate_lifecycle.py" | cmp - validate_lifecycle.py &&
-     python validate_lifecycle.py lifecycle.yaml --adoption lifecycle-adoption.yaml
+   SRC=$(mktemp -d)
+   REF=$(sed -n "s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
+   git clone -q https://github.com/Level5Factory/agentic-lifecycle "$SRC" &&
+     git -C "$SRC" merge-base --is-ancestor "$REF" origin/main &&
+     git -C "$SRC" checkout -q --detach "$REF" &&
+     cmp "$SRC/lifecycle.yaml" governance/lifecycle.yaml &&
+     python "$SRC/scripts/validate_lifecycle.py" governance/lifecycle.yaml --adoption governance/lifecycle-adoption.yaml
    ```
 
-   Neither can tell whether a reason under `tailoring` is a good one. A person has to read those.
+   It cannot tell whether a reason under `tailoring` is a good one. A person has to read those.
 
 4. **Tell your agents.** Put this in the file they read at the start of a session, such as `CLAUDE.md` or `AGENTS.md`:
 
@@ -77,11 +76,11 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 
 `adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the eight rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
 
-Small changes do not need the whole development phase. When the work fits one ticket and touches no public interface or guardrail, `adoption.small_change` lets it go from step 2.1.1 straight to implementation. It is still verified before release.
+Small changes do not need the whole development phase. When an approved specification and design already cover the area, and the work fits one ticket of at most medium effort and touches no public interface, guardrail or signed file, `adoption.small_change` lets it go from step 2.1.1 straight to implementation. It is still verified before release.
 
 ## How the lifecycle improves
 
-Step 4.2 of every cycle asks each project what went wrong. Faults in the lifecycle itself, rather than in the project, are marked `UPSTREAM`, and your Human Operator decides whether to report them here with the [feedback form](../../issues/new?template=lifecycle-feedback.yml). A refinement pass then:
+The retrospective, step 4.2, asks each project what went wrong. Faults in the lifecycle itself, rather than in the project, are marked `UPSTREAM`, and your Human Operator decides whether to report them here with the [feedback form](../../issues/new?template=lifecycle-feedback.yml). A refinement pass then:
 
 1. Goes through the open feedback and the evidence in it.
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
@@ -95,7 +94,7 @@ Step 4.2 of every cycle asks each project what went wrong. Faults in the lifecyc
 | Minor | Something is added that projects can ignore |
 | Patch | Wording is clearer and nothing else changes |
 
-To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml` and `validate_lifecycle.py`, update the version and `ref` in your adoption record, and run the check. `lifecycle.yaml` and the adoption record are signed files, so pass steps 0.1 to 0.3 before you work under the new version.
+To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml`, update the version and `ref` in your adoption record, and run the check. `lifecycle.yaml` and the adoption record are signed files, so pass steps 0.1 to 0.3 before you work under the new version.
 
 ## Work on this repository
 

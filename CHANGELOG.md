@@ -10,7 +10,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - **Verifier access.** The Verifier had to read `src/`, but `src/` was on its forbidden list and touching a forbidden path halts the pipeline. Permissions now separate reading from writing.
 - **Production deployment.** The Builder leads the rollout but had only the `deploy_staging` tool. It now has `deploy_production`, usable only after Governance approves in `gate_log.yaml`.
 - **Failed verification.** A rejected build went back to the lead of the failing step, which at 2.4.1 is the Verifier, who may not write code. It now goes to the role that owns the failing artifact.
-- **Class D breaches.** One rule sent them to Governance and another to the person. Governance now contains the breach and only the Human Operator lets work resume. The evidence is saved before anything is rolled back.
+- **Class D breaches.** One rule sent them to Governance and another to the person. Governance now contains the breach and only the Human Operator lets work resume. The evidence is saved before the workspace is rolled back. Only an unfinished rollout is ended first.
 - **Interrupted rollouts.** A budget cutoff, a pause or a halt could leave a rollout half way. Whatever the reason, the release is now rolled back first.
 
 ### Approvals
@@ -35,8 +35,12 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - Architecture (2.2.3) comes after ticket planning but could not send work back. It now returns to 2.2.1 when it needs work that no ticket covers.
 - Continuous control steps (1.2.3, 2.3.3) were placed after the work they control. `runs_from` now starts them alongside it. Production monitoring (3.2.1) keeps running through incidents and later cycles until the service is retired.
 - A failed verification can go back to the requirements or the specification, not only to the code.
+- A hotfix had no critical criterion, so its fix was not checked at 2.4.1. All criteria of a ticket without a requirement now have to pass.
 - A hotfix or small change is a release of its own, so it does not wait for the rest of the backlog.
 - A project with a running service can take on new scope, a small change or a retirement at any time. The other releases of a cycle are built after the first.
+- Nothing tied a release to what is in production, so one that was verified earlier could remove a later hotfix. Only one rollout runs at a time now, it must contain what is in production, and a faulty release is fixed or reverted before the next one starts.
+- A later cycle could replace the specification of a running service. The requirements, the specification and the blueprint now describe the whole product, and a service is measured against its own version.
+- A path that opens without a gate is written to `gate_log.yaml` as `STARTED`, so that a later session finds it.
 - A cycle with no research question goes straight to development, in every profile that has it.
 
 ### Artifacts that went nowhere
@@ -75,7 +79,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 | Every template | | `cycle_id`, in each entry of the two logs and the knowledge archive, and at the top of the others |
 | Escalation policy | `routing_by_phase`, `repeated_overrun`, `model_promotion`, `effort_promotion`, keys such as `1.x` | `routing`, `on_repeated_overrun`, `promote_failed_dimension_by`, prefixes such as `1` |
 | `gate_log.yaml` | | A new file |
-| `autonomy_matrix.yaml` | `forbidden_paths` | `write_paths`, `append_paths`, `deny_read`, and `contingency_reserve`, `operations_budget`, `retrospective_cadence_days`, `cycles_per_sign_off`, `all_roles_deny_read` and `needs_gate_log_approval` are new |
+| `autonomy_matrix.yaml` | `forbidden_paths` | `write_paths`, `append_paths`, `deny_read`, and `contingency_reserve`, `operations_budget`, `retrospective_cadence_days`, `cycles_per_sign_off`, `all_roles_deny_read` and `needs_gate_log_approval` are new. So are the tools `write_research`, `sign_gate` for Planner and Governance, `deploy_production`, `publish_release`, `retire_service` and `write_acceptance_tests` |
 | `control_actions.yaml` | | `subject`, `resolved_by`, `resolved`, `resolution`, and the class `Class_A_Transient` |
 | `knowledge_archive_entry.yaml` | One entry per file | A list of `entries` |
 | `guardrail_policy.yaml` | | `fallback`, and at least one guardrail in each of the four categories |

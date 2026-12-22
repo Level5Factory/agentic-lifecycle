@@ -422,10 +422,12 @@ class UniqueKeyLoader(yaml.SafeLoader):
     """YAML silently keeps the last of two equal keys. Refuse them instead."""
 
     def construct_mapping(self, node, deep=False):
-        keys = [self.construct_object(key, deep=True) for key, _ in node.value]
-        for key in keys:
-            if keys.count(key) > 1:
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=True)
+            if key in seen:
                 raise yaml.YAMLError(f"key '{key}' appears twice{node.start_mark}")
+            seen.add(key)
         return super().construct_mapping(node, deep)
 
 
