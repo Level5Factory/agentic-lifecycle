@@ -4,7 +4,7 @@
 lifecycle:
   source: "https://github.com/Level5Factory/agentic-lifecycle"
   version: "2.0.0"
-  ref: "" # the tag or commit you copied lifecycle.yaml from
+  ref: "" # the commit or version tag you copied lifecycle.yaml from, not a branch
 
 project:
   name: ""
@@ -18,6 +18,15 @@ model_map:
   "Fast / Flash": ""
   "Standard / Balanced": ""
   "Frontier / Deep-Reasoning": ""
+
+# The command that decides each gate marked automated_check. It must fail with a non-zero exit.
+# Leave out the steps of phases that your profile does not have.
+automated_checks:
+  "2.2.1": "" # requirements and tickets trace to each other
+  "2.2.2": "" # execution_dag.yaml has no cycle
+  "2.3.1": "" # build, lint, type check and unit tests
+  "2.3.2": "" # interface hashes match, and no ticket of the release is open
+  "2.3.3": "" # every overrun and breach in the telemetry is logged and resolved
 
 # Directories your project names differently, for example { "src/": "lib/" }.
 layout_overrides: {}

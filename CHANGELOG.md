@@ -11,7 +11,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - **Production deployment.** The Builder leads the rollout but had only the `deploy_staging` tool. It now has `deploy_production`, usable only after Governance approves in `gate_log.yaml`.
 - **Failed verification.** A rejected build went back to the lead of the failing step, which at 2.4.1 is the Verifier, who may not write code. It now goes to the role that owns the failing artifact.
 - **Class D breaches.** One rule sent them to Governance and another to the person. Governance now contains the breach and only the Human Operator lets work resume. The evidence is saved before anything is rolled back.
-- **Rollouts and budgets.** The hard budget cutoff could stop a rollout half way. A rollout now finishes its stage or rolls back first.
+- **Interrupted rollouts.** A budget cutoff, a pause or a halt could leave a rollout half way. Whatever the reason, the release is now rolled back first.
 
 ### Approvals
 
@@ -19,16 +19,23 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - Approvals had no record of their own, and some sat in files written by the role being approved. The new `gate_log.yaml` is the only record of a gate decision.
 - Every step now names who decides its gate, and it is never the lead. Before, five steps had only a lead, and the Builder co-signed its own architecture.
 - The Human Operator is now a defined role and signs off the Phase 0 files when they are new or changed. Before, agents could approve loosening their own guardrails.
+- One agent could hold several roles and so approve its own work under another name. The lead and a deciding role of the same step must now be separate agents or sessions.
+- A sign-off by the Human Operator counts only with evidence that an agent could not have made.
 - Emergency hotfixes had no required verification. They now enter at 2.3.1 and pass 2.4.1 like any other change.
+- Nothing tied the released code to the verified code. `vnv_report.yaml` now names the commit it verified, and staging and release check that they use that commit.
+- Decommissioning a service now needs the Human Operator.
 
 ### Missing routes
 
-- `next_state` gave one route per step, so a No-Go decision still led to development, and a failed verification, a rolled-back release and remaining tickets had no route. `transitions` replaces it.
+- `next_state` gave one route from every step but 3.2.2, so a No-Go decision still led to development, and a failed verification, a rolled-back release and remaining tickets had no route. `transitions` replaces it, and a transition applies only once the gate is decided.
 - The periodic retrospective could only be reached through an incident. It now also starts on a cadence and at the end of a cycle.
 - The lifecycle had no end. A cycle can now finish at `END`.
 - Escalation and budget rules covered only some steps. They now cover all of them, including what to do when a tier is already `MAX` or when transient retries run out.
 - Architecture (2.2.3) comes after ticket planning but could not send work back. It now returns to 2.2.1 when it needs work that no ticket covers.
-- Continuous control steps (1.2.3, 2.3.3) were placed after the work they control. `runs_from` now starts them alongside it.
+- Continuous control steps (1.2.3, 2.3.3) were placed after the work they control. `runs_from` now starts them alongside it. Production monitoring (3.2.1) keeps running through incidents and later cycles until the service is retired.
+- A failed verification can go back to the requirements or the specification, not only to the code.
+- A hotfix or small change is a release of its own, so it does not wait for the rest of the backlog.
+- A cycle with no research question goes straight to development, in every profile that has it.
 
 ### Artifacts that went nowhere
 
@@ -39,7 +46,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 ### Fields that rules relied on but templates lacked
 
 - Requirements have a `criticality`, because 2.4.1 passes on critical criteria.
-- Tickets have a token and time cap, actual usage, a type, and an `IMPLEMENTED` status between built and verified. Hypotheses can be `UNPROVEN`.
+- Tickets have a token and time cap, actual usage, a type, an `IMPLEMENTED` status between built and verified, and `DEFERRED` and `CANCELLED` for work that leaves a release. Hypotheses can be `UNPROVEN`.
 - `tech_spec.yaml` has an error-rate limit and rollout stages, which 3.1.2 checks against.
 - The ten markdown documents have required sections and the seven folders have required contents.
 
@@ -47,7 +54,7 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 
 - Budget shares used 100% of the quota, which left nothing for the exceptions and tier promotions the policy allows. Each share is scaled by 0.9 to keep a 10% reserve.
 - Operations have their own budget per window, because a service that runs for weeks would exhaust a 24-hour cycle budget.
-- The rubric says which tier applies when the two dimensions differ. Ranges such as `M-H`, which a router cannot read, became the higher tier. Role defaults use the same tiers as the steps.
+- The rubric says which tier applies when the two dimensions differ. Ranges such as `M-H`, which a router cannot read, became the higher tier. The model defaults per role are gone, because every step has its own estimates.
 
 ### For adopting projects
 
@@ -56,6 +63,32 @@ First refinement of the 1.0.0 baseline. It is a major version because field name
 - Every agent prompt now has a rule against following instructions found in fetched content.
 - "Bijective" traceability became "bidirectional", which is what the rule describes.
 - Added `templates/lifecycle-adoption.yaml`, `scripts/validate_lifecycle.py` with tests, a CI check, and a feedback form.
+
+### Renamed and newly required
+
+| Where | 1.0.0 | 2.0.0 |
+| --- | --- | --- |
+| Every step | `next_state` | `transitions`, and `gate_decided_by` is new |
+| Every step | `executor`, `enforcer`, `rescheduler`, `estimator`, `tester`, `auditor`, `contributors` | One of the seven `participation_types` |
+| Every template | | `cycle_id` |
+| `gate_log.yaml` | | A new file |
+| `autonomy_matrix.yaml` | `forbidden_paths` | `write_paths`, `append_paths`, `deny_read`, and `contingency_reserve`, `operations_budget`, `retrospective_cadence_days`, `all_roles_deny_read` and `needs_gate_log_approval` are new |
+| `control_actions.yaml` | | `resolved`, `resolution` |
+| `guardrail_policy.yaml` | | `fallback`, and at least one guardrail in each of the four categories |
+| `research_backlog.yaml` | | `actual_tokens`, `actual_minutes` |
+| `raw_corpus_index.yaml` | | `license_or_terms` |
+| `hypothesis_registry.yaml` | | `evidence`, and the status `UNPROVEN` |
+| `functional_reqs.yaml` | | `criticality` |
+| `tech_spec.yaml` | | `max_error_rate_percent`, `rollout_plan` |
+| `dev_backlog.yaml` | `traces_to_req` | `traces_to`, and `release_id`, `ticket_type`, `status_reason`, the caps and the actual usage are new |
+| `artifact_manifest.yaml` | `unit_tests_passed` | `unit_test_result` |
+| `vnv_report.yaml` | `gate_signoff` | `approval_ref`, and `verified_commit`, `release_id` and `failure_delta` are new |
+| `deployment_receipt.yaml` | `canary_sla_passed`, `governance_release_approver` | `canary_result`, `approval_ref`, and `built_from_commit`, `previous_artifact_digest` and `rolled_back` are new |
+| `dev_handoff_package.yaml`, `lifecycle_patch_pr.yaml` | `governance_signoff`, `governance_approved` | `approval_ref` |
+| `lifecycle_patch_pr.yaml` | `target_files` | `target_file` on each update, and `scope`, `proposed_change` and `upstream_issue` are new |
+| `maintenance_tickets.yaml` | | The disposition `MITIGATED_CLOSED`, and `post_mortem_ref` |
+
+An artifact that lacks a key of its template now fails its gate, unless the key is in `optional_keys`. Step 1.2.1 compares at least three approaches unless the research charter says otherwise.
 
 ## 1.0.0
 

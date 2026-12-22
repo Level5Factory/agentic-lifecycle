@@ -23,6 +23,13 @@ body:
     validations:
       required: true
   - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: The gate decision, log extract or numbers that show it.
+    validations:
+      required: true
+  - type: textarea
     id: proposal
     attributes:
       label: Proposed change

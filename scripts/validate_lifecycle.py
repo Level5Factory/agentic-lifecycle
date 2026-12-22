@@ -4,31 +4,37 @@
     python scripts/validate_lifecycle.py lifecycle.yaml
     python scripts/validate_lifecycle.py lifecycle.yaml --adoption lifecycle-adoption.yaml
 
-Exits with 1 and lists every problem found. Needs Python 3.9+ and PyYAML.
+Exits with 1 and lists every problem found. Needs Python 3.10+ and PyYAML.
+
+It checks structure. It cannot tell whether a rule or a tailoring reason is sensible, or
+whether a copy of lifecycle.yaml was edited: compare the copy with its source for that.
 """
 
 import argparse
+import posixpath
 import re
 import sys
 
 import yaml
 
 AUTOMATED = "automated_check"
+HUMAN = "Human_Operator"
 GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
-STEP_REFERENCE = re.compile(r"(?<![\w.])\d\.\d(?:\.\d){0,2}(?![\w.]*\d)")
+CORE_RULES = {f"CR-{number:02}" for number in range(1, 9)}
+# Two-part ids such as 4.2 look like ordinary numbers in prose, so only longer ones are checked.
+STEP_REFERENCE = re.compile(r"(?<![\w.])[0-4](?:\.\d+){2,3}(?![\w]|\.\d)")
+FIXED_REF = re.compile(r"[0-9a-f]{7,40}|v?\d+\.\d+\.\d+")
 
 
-def all_steps(lifecycle):
-    steps = {}
-    for phase in lifecycle["lifecycle"]:
-        groups = [phase] + phase.get("sub_phases", [])
-        for group in groups:
-            for step in group.get("steps", []):
-                if step["id"] in steps:
-                    raise ValueError(f"step {step['id']} is defined twice")
-                steps[step["id"]] = step
-    return steps
+def steps_in_order(doc):
+    for phase in doc["lifecycle"]:
+        for group in [phase] + phase.get("sub_phases", []):
+            yield from group.get("steps", [])
+
+
+def all_steps(doc):
+    return {step["id"]: step for step in steps_in_order(doc)}
 
 
 def phase_of(step_id):
@@ -83,6 +89,10 @@ def reachable(start, edges):
 
 
 def check_steps(doc, steps):
+    ids = [step["id"] for step in steps_in_order(doc)]
+    for step_id in sorted({i for i in ids if ids.count(i) > 1}):
+        yield f"step {step_id} is defined twice"
+
     roles, kinds = set(doc["roles"]), set(doc["participation_types"])
     tiers = set(doc["routing_rubric"]["tiers"])
     for step_id, step in steps.items():
@@ -96,6 +106,8 @@ def check_steps(doc, steps):
         if not isinstance(lead, str):
             yield f"{step_id}: needs exactly one lead"
 
+        if not step.get("exit_gate"):
+            yield f"{step_id}: has no exit gate"
         deciders = step.get("gate_decided_by") or []
         if not deciders:
             yield f"{step_id}: nobody decides the gate"
@@ -113,14 +125,27 @@ def check_steps(doc, steps):
             yield f"{step_id}: runs_from names unknown step {step['runs_from']}"
 
 
+def next_steps(step, inside, end):
+    """Where a step can lead within a profile. Nothing after a plain gate_passed can be taken."""
+    targets = []
+    for transition in step.get("transitions", []):
+        if transition["to"] == end or transition["to"] in inside:
+            targets.append(transition["to"])
+            if transition["when"] == "gate_passed" and "gate" not in transition:
+                break
+    return targets
+
+
 def check_flow(doc, steps):
-    end = doc["flow_rules"]["end"]
+    end, resume = doc["flow_rules"]["end"], doc["flow_rules"]["resume"]
     for step_id, step in steps.items():
         if not step.get("transitions"):
             yield f"{step_id}: has no transitions"
         for transition in step.get("transitions", []):
-            if transition["to"] != end and transition["to"] not in steps:
+            if transition["to"] not in {end, resume, *steps}:
                 yield f"{step_id}: transition to unknown step {transition['to']}"
+            if transition.get("gate", "failed") != "failed":
+                yield f"{step_id}: a transition's gate can only be 'failed'"
 
     known_phases = {phase["phase_id"] for phase in doc["lifecycle"]}
     produced_in = {name: set(known_phases) for name in doc["flow_rules"]["written_at_every_step"]}
@@ -135,23 +160,37 @@ def check_flow(doc, steps):
         if not REQUIRED_PHASES <= phases:
             yield f"profile {name}: must include phases {sorted(REQUIRED_PHASES)}"
         inside = {s: step for s, step in steps.items() if phase_of(s) in phases}
-        edges = {
-            s: [t["to"] for t in step.get("transitions", []) if t["to"] == end or t["to"] in inside]
-            for s, step in inside.items()
-        }
+        edges = {s: next_steps(step, inside, end) for s, step in inside.items()}
         seen = reachable(doc["flow_rules"]["start"], edges)
         for step_id in sorted(set(inside) - seen):
             yield f"profile {name}: step {step_id} can never be reached"
         for step_id in sorted(inside):
             if end not in reachable(step_id, edges):
                 yield f"profile {name}: step {step_id} can never lead to {end}"
-
-        replaced = profile.get("replaces_inputs", {})
-        for step_id, step in inside.items():
-            for item in step["inputs"]:
-                item = replaced.get(item, item)
+            for item in inside[step_id]["inputs"]:
                 if item in produced_in and not produced_in[item] & phases:
                     yield f"profile {name}: {step_id} needs {item}, which no included phase produces"
+
+
+def check_core_rules(doc, steps):
+    """The core rules that show in the structure. CR-01 is in check_steps."""
+    if set(doc["adoption"]["core_rules"]) != CORE_RULES:
+        yield f"core_rules must be exactly {sorted(CORE_RULES)}"
+    if steps["0.3"].get("gate_decided_by") != [HUMAN]:
+        yield f"0.3: only {HUMAN} may sign off the Phase 0 files (CR-02)"
+
+    without_vnv = {s: step for s, step in steps.items() if s != "2.4.1"}
+    edges = {s: next_steps(step, without_vnv, doc["flow_rules"]["end"]) for s, step in without_vnv.items()}
+    # 3.2.1 is where a running service is watched. What it runs was verified in an earlier cycle.
+    for released in ("2.4.2", "3.1.1", "3.1.2"):
+        if released in reachable(doc["flow_rules"]["start"], edges):
+            yield f"{released} can be reached without passing 2.4.1 (CR-03)"
+
+    policy = doc["escalation_and_retry_policy"]
+    if not policy.get("before_anything_else", {}).get("3.1.2"):
+        yield "3.1.2 has no rule to roll back before anything else (CR-04)"
+    if policy["failure_taxonomy"]["Class_D_Guardrail_Breach"].get("resume_authorized_by") != HUMAN:
+        yield f"only {HUMAN} may allow work to resume after a Class D breach (CR-05)"
 
 
 def check_artifacts(doc, steps):
@@ -206,7 +245,7 @@ def check_artifacts(doc, steps):
         yield f"template {path} starts as true, so a copy would claim something that has not happened"
 
 
-def check_permissions(doc):
+def check_permissions(doc, steps):
     matrix = doc["artifact_templates"]["autonomy_matrix"]
     permissions = matrix["role_permissions"]
     agents = set(doc["roles"]) - {"Human_Operator"}
@@ -221,6 +260,10 @@ def check_permissions(doc):
         for path in permission["write_paths"] + permission["append_paths"]:
             if path not in doc["artifact_layout"]:
                 yield f"{role} may write to {path}, which is not in artifact_layout"
+    deciders = {role for step in steps.values() for role in step.get("gate_decided_by") or []}
+    for role in sorted(deciders & set(permissions)):
+        if "audit_logs/" not in permissions[role]["append_paths"] or "sign_gate" not in permissions[role]["allowed_tools"]:
+            yield f"{role} decides gates but cannot record them"
     total = sum(p["budget_share"] for p in permissions.values())
     total += matrix["global_budget"]["contingency_reserve"]
     if total > 1 + 1e-9:
@@ -268,8 +311,9 @@ def check_lifecycle(doc):
     for found in (
         check_steps(doc, steps),
         check_flow(doc, steps),
+        check_core_rules(doc, steps),
         check_artifacts(doc, steps),
-        check_permissions(doc),
+        check_permissions(doc, steps),
         check_policy(doc, steps),
         check_references(doc, steps),
     ):
@@ -277,41 +321,80 @@ def check_lifecycle(doc):
     return problems
 
 
+def check_layout(doc, overrides):
+    layout = doc["artifact_layout"]
+    for directory in overrides:
+        if directory not in layout or directory == "./":
+            yield f"layout_overrides cannot rename {directory}"
+    final = {d: posixpath.normpath(overrides.get(d, d)) for d in layout if d != "./"}
+    for directory, path in final.items():
+        if path == "." or path.startswith(("/", "..")):
+            yield f"layout_overrides puts {directory} at {path}, which is not a directory inside the project"
+        for other, other_path in final.items():
+            inside = path == other_path or path.startswith(other_path + "/")
+            if inside and layout[directory]["owner"] != layout[other]["owner"]:
+                yield f"layout_overrides puts {directory} inside {other}, which {layout[other]['owner']} owns"
+
+
 def check_adoption(doc, record):
     source, project = record.get("lifecycle") or {}, record.get("project") or {}
     if source.get("version") != doc["version"]:
         yield f"adoption record is for version {source.get('version')}, but this lifecycle is {doc['version']}"
-    if not source.get("ref"):
-        yield "lifecycle.ref is empty: name the tag or commit you copied"
+    if not FIXED_REF.fullmatch(str(source.get("ref") or "")):
+        yield "lifecycle.ref must be the commit or version tag you copied, not a branch"
     for key in ("name", "human_operator"):
         if not project.get(key):
             yield f"project.{key} is empty"
-    if record.get("profile") not in doc["adoption"]["profiles"]:
-        yield f"profile '{record.get('profile')}' is not one of {sorted(doc['adoption']['profiles'])}"
 
     models = record.get("model_map") or {}
     for tier in sorted({t["model_tier"] for t in doc["routing_rubric"]["tiers"].values()}):
         if not models.get(tier):
             yield f"model_map has no model for '{tier}'"
 
-    for directory in record.get("layout_overrides") or {}:
-        if directory not in doc["artifact_layout"]:
-            yield f"layout_overrides renames {directory}, which is not in artifact_layout"
-    final = [(record.get("layout_overrides") or {}).get(d, d) for d in doc["artifact_layout"]]
-    for directory in sorted({d for d in final if final.count(d) > 1}):
-        yield f"layout_overrides gives {directory} to more than one owner's directory"
+    profile = doc["adoption"]["profiles"].get(str(record.get("profile")))
+    if profile is None:
+        yield f"profile '{record.get('profile')}' is not one of {sorted(doc['adoption']['profiles'])}"
+    commands = record.get("automated_checks") or {}
+    for step_id, step in all_steps(doc).items():
+        needed = profile and phase_of(step_id) in profile["phases"] and AUTOMATED in step["gate_decided_by"]
+        if needed and not commands.get(step_id):
+            yield f"automated_checks has no command for step {step_id}"
+
+    yield from check_layout(doc, record.get("layout_overrides") or {})
 
     for number, change in enumerate(record.get("tailoring") or [], start=1):
         for key in ("target", "change", "reason"):
             if not change.get(key):
                 yield f"tailoring entry {number} has no {key}"
-        if change.get("target") in doc["adoption"]["core_rules"]:
-            yield f"tailoring entry {number} changes {change['target']}, a core rule that every project keeps"
+        named = re.findall(r"cr-\d+", str(change.get("target")).lower())
+        if named or "core_rules" in str(change.get("target")):
+            yield f"tailoring entry {number} changes a core rule, which every project keeps"
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """YAML silently keeps the last of two equal keys. Refuse them instead."""
+
+    def construct_mapping(self, node, deep=False):
+        keys = [self.construct_object(key, deep=True) for key, _ in node.value]
+        for key in keys:
+            if keys.count(key) > 1:
+                raise yaml.YAMLError(f"key '{key}' appears twice{node.start_mark}")
+        return super().construct_mapping(node, deep)
 
 
 def load(path):
     with open(path, encoding="utf-8") as handle:
-        return yaml.safe_load(handle)
+        return yaml.load(handle, Loader=UniqueKeyLoader)
+
+
+def problems_from(path, check):
+    """Run a check on a file, and report a file that cannot be read as one more problem."""
+    try:
+        return list(check(load(path)))
+    except (OSError, yaml.YAMLError) as error:
+        return [f"{path}: {error}"]
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        return [f"{path}: not laid out as expected ({type(error).__name__}: {error})"]
 
 
 def main(argv=None):
@@ -320,18 +403,15 @@ def main(argv=None):
     parser.add_argument("--adoption", help="a project's lifecycle-adoption.yaml")
     args = parser.parse_args(argv)
 
-    doc = load(args.lifecycle)
-    try:
-        problems = check_lifecycle(doc)
-    except KeyError as missing:
-        sys.exit(f"{args.lifecycle}: {missing} is missing. This script checks lifecycle files from version 2.0.0 on.")
-    if args.adoption:
-        problems.extend(check_adoption(doc, load(args.adoption) or {}))
+    problems = problems_from(args.lifecycle, check_lifecycle)
+    if args.adoption and not problems:
+        doc = load(args.lifecycle)
+        problems = problems_from(args.adoption, lambda record: check_adoption(doc, record))
 
     for problem in problems:
         print(f"- {problem}")
     checked = args.lifecycle + (f" and {args.adoption}" if args.adoption else "")
-    print(f"{checked}: {len(problems)} problem(s)" if problems else f"{checked}: OK (version {doc['version']})")
+    print(f"{checked}: {len(problems)} problem(s)" if problems else f"{checked}: OK")
     return 1 if problems else 0
 
 

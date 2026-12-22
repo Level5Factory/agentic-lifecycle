@@ -13,6 +13,7 @@ flowchart LR
     P3 -- "fix or change" --> P2
     P3 -- "review due" --> P4
     P4 -- "next cycle" --> P0
+    P0 -- "nothing new to build" --> P3
 ```
 
 Five agent roles do the work: Governance, Planner, Researcher, Builder and Verifier. One person, the Human Operator, signs off the goals, guardrails and budget, and answers the escalations that agents may not settle.
@@ -29,7 +30,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    curl -fsSLO "$BASE/templates/lifecycle-adoption.yaml"
    ```
 
-2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, and the real model behind each model tier.
+2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, the real model behind each model tier, and the command that decides each automated gate.
 
    | Profile | Use it for | Phases |
    | --- | --- | --- |
@@ -39,19 +40,24 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    | `development` | A known problem to build, released but not operated | 0, 2, 4 |
    | `development_and_operations` | A known problem to build and run as a service | 0, 2, 3, 4 |
 
-3. **Check it.** The script needs Python 3.9 or later and PyYAML. Running it in CI keeps the record honest.
+3. **Check it**, now and in CI. The script needs Python 3.10 or later and PyYAML. It finds an inconsistent lifecycle or an incomplete record. The comparison finds a copy that someone edited, which the script cannot.
 
    ```sh
    python validate_lifecycle.py lifecycle.yaml --adoption lifecycle-adoption.yaml
+   curl -fsSL "$BASE/lifecycle.yaml" | cmp - lifecycle.yaml
    ```
+
+   Neither can tell whether a reason under `tailoring` is a good one. A person has to read those.
 
 4. **Tell your agents.** Put this in the file they read at the start of a session, such as `CLAUDE.md` or `AGENTS.md`:
 
    ```markdown
    This project follows lifecycle.yaml with the profile in lifecycle-adoption.yaml.
-   Before you start, read `flow_rules` and `adoption.core_rules`. Find the current step from
-   the latest entries in audit_logs/gate_log.yaml, or start at 0.1 if there are none.
-   Then read that step, your role's entry in `system_prompts`, and the templates of the step's outputs.
+   Before you start, read `flow_rules`, `adoption.core_rules`, and `shared_runtime_header` and
+   your role's entry in `system_prompts`. Find the current step from the latest entries in
+   audit_logs/gate_log.yaml, or start at 0.1 if there are none. Then read that step and the
+   templates of its outputs. `artifact_layout` says where files go, and
+   `escalation_and_retry_policy` says what to do when a gate fails.
    Keep to the role you were given, and never decide the gate of a step you lead.
    ```
 
@@ -67,11 +73,13 @@ Small changes do not need the whole development phase. When the work fits one ti
 
 ## How the lifecycle improves
 
-Step 4.2 of every cycle asks each project what went wrong. Faults in the lifecycle itself, rather than in the project, are marked `UPSTREAM` and reported here with the [feedback form](../../issues/new?template=lifecycle-feedback.yml). A refinement pass then:
+Step 4.2 of every cycle asks each project what went wrong. Faults in the lifecycle itself, rather than in the project, are marked `UPSTREAM`, and your Human Operator decides whether to report them here with the [feedback form](../../issues/new?template=lifecycle-feedback.yml). A refinement pass then:
 
 1. Goes through the open feedback and the evidence in it.
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
+4. Has the change reviewed in a separate session that sees only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
+5. Waits for the maintainer to merge it. Agents do not merge changes to the lifecycle.
 
 | Version part | Raised when |
 | --- | --- |
