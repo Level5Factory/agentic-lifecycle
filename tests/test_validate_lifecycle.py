@@ -268,6 +268,11 @@ def test_command_says_where_a_key_cannot_be_used(tmp_path, capsys, key):
     assert code == 1 and "unhashable key" in out and "line 2" in out
 
 
+def test_command_never_runs_what_a_file_asks_for(tmp_path, capsys):
+    code, out = run(tmp_path, capsys, f"a: !!python/object/apply:os.mkdir ['{tmp_path / 'made'}']\n")
+    assert code == 1 and "file.yaml" in out and not (tmp_path / "made").exists()
+
+
 def test_command_reports_a_missing_file(tmp_path, capsys):
     assert v.main([str(tmp_path / "absent.yaml")]) == 1
 

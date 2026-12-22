@@ -5,7 +5,8 @@
 # Adopting:  see README.md, then the `adoption` section below
 # Changes:   see CHANGELOG.md
 # Checking:  python scripts/validate_lifecycle.py lifecycle.yaml
-# License:   MIT OR Apache-2.0, Copyright (c) 2026 Level5Factory
+# Copyright (c) 2026 Level5Factory
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # ==============================================================================
 
 version: "2.0.0"
@@ -208,7 +209,7 @@ flow_rules:
   before_the_first_sign_off: "Until 0.3 has passed once, role_permissions in artifact_templates.autonomy_matrix apply as they stand."
   signed_files: ["alignment_manifest.yaml", "guardrail_policy.yaml", "autonomy_matrix.yaml", "lifecycle.yaml", "lifecycle-adoption.yaml"]
   signed_file_changes: "A signed file changes only through 0.1 to 0.3, and the last signed version applies until 0.3 passes. If that interrupts other work, the work resumes at the step it left."
-  living_documents: "functional_reqs.yaml, tech_spec.yaml and architecture_blueprint.md describe the whole product. A later cycle extends or changes them and never starts them anew, and dev_backlog.yaml keeps the tickets that are VERIFIED_CLOSED. A running service and its hotfixes are measured against the version in its built_from_commit, and a repair of a rolled-back release against the version in that release."
+  living_documents: "functional_reqs.yaml, tech_spec.yaml and architecture_blueprint.md describe the whole product. A later cycle extends or changes them and never starts them anew, and dev_backlog.yaml keeps the tickets that are VERIFIED_CLOSED. A running service and every release, hotfixes and repairs included, are measured against the version in their own commit."
   several_incidents: "At 3.2.2, each maintenance ticket takes its own transition."
   root_files: "The path ./* means the files directly in the project's root, and nothing inside its directories."
   schema_validation: "A YAML artifact passes when it has every key of its template in artifact_templates, except optional_keys, with values of the same kind. The keys inside open_maps are examples: use the ones that fit, or none. The values in may_be_null can be null."
@@ -515,7 +516,7 @@ lifecycle:
             inputs: ["functional_reqs.yaml", "tech_spec.yaml"]
             optional_inputs: ["architecture_blueprint.md", "maintenance_tickets.yaml", "dev_backlog.yaml"]
             outputs: ["dev_backlog.yaml"]
-            exit_gate: "Bidirectional traceability check passes (every requirement maps to >= 1 ticket, and one that changed after its last ticket was closed to an open one; every ticket traces to a requirement or a maintenance ticket), every ticket has estimates and a budget cap, and READY and DEFERRED tickets of earlier cycles are carried over or CANCELLED."
+            exit_gate: "Bidirectional traceability check passes (every requirement maps to a VERIFIED_CLOSED ticket that delivered it as it now stands, or to a ticket still to be done, which is one that is neither VERIFIED_CLOSED nor CANCELLED; every ticket still to be done traces to a requirement or a maintenance ticket), every ticket has estimates and a budget cap, and READY and DEFERRED tickets of earlier cycles are carried over or CANCELLED."
             transitions:
               - { when: "gate_passed", to: "2.2.2" }
 

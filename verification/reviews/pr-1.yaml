@@ -100,3 +100,9 @@ round-10: # what changed since round 9, with its open findings
   blocking:
     G-01: "The fix for D-05 made the gate of 2.2.1 impossible to pass once a requirement of the cycle was delivered. FIXED."
   advisory: "D-01 and D-03 to D-07 are fixed. The last part of D-02 and G-02 to G-07 fixed too."
+round-11: # what changed since round 10, with its open findings
+  reviewed_commit: "4005b0be1a7f6ba53fcbe50afcca7a78da6f1f38"
+  verdict: "BLOCK"
+  blocking:
+    H-01: "A repair of a rolled-back release was measured against a frozen specification, so a corrected one could never pass. FIXED: every release is measured against the version in its own commit."
+  advisory: "G-01, G-02 and G-04 to G-07 are fixed. H-02 to H-08 fixed too."
