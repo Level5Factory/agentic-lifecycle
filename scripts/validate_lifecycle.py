@@ -26,7 +26,7 @@ REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
 CLOSE_REASONS = {"done", "duplicate", "obsolete", "not_wanted"}
-BACKLOG_RULES = {"next_piece", "claim", "keep_going", "urgent", "triage", "closing", "keep_open", "tickets", "reopen", "measure"}
+BACKLOG_RULES = {"new_work", "next_piece", "claim", "keep_going", "urgent", "scope", "triage", "closing", "keep_open", "tickets", "reopen", "measure"}
 TRIAGE_STEPS = {"1.1.1", "2.1.1", "4.2"}
 LEAK_RULES = {"covers", "passed", "private", "programs", "already_out"}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
@@ -245,7 +245,9 @@ def check_core_rules(doc, steps):
     if not all(policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get(rule) for rule in ("settled", "restore")):
         yield "Class E does not say when a commit is settled and how main is restored (CR-11)"
     leaks = doc["flow_rules"].get("going_public") or {}
-    if len(set(leaks.get("checks") or [])) != 3 or not all(leaks.get(key) for key in LEAK_RULES):
+    checks = leaks.get("checks")
+    three = isinstance(checks, list) and len(checks) == 3 == len({str(check).strip() for check in checks} - {""})
+    if not three or not all(leaks.get(key) for key in LEAK_RULES):
         yield f"going_public needs three different checks and {sorted(LEAK_RULES)} (CR-12)"
     texts = {
         "shared_runtime_header": doc["system_prompts"].get("shared_runtime_header"),
@@ -390,6 +392,8 @@ def check_backlog(doc, steps):
         yield "open_issues must not be trusted, because anybody can write one (CR-08)"
     for step_id in sorted(s for s in TRIAGE_STEPS if "open_issues" not in steps[s].get("optional_inputs", [])):
         yield f"{step_id}: triage needs open_issues"
+    if "backlog_policy.triage" not in steps["4.2"].get("exit_gate", ""):
+        yield "4.2: the gate does not ask for backlog_policy.triage"
     permissions = doc["artifact_templates"]["autonomy_matrix"]["role_permissions"]
     if {role for role, may in permissions.items() if "update_issues" in may["allowed_tools"]} != {"Planner"}:
         yield "only the Planner closes and opens issues, so only it has update_issues"

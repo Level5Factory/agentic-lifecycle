@@ -88,15 +88,15 @@ The merge bot that does all of this does not exist yet, so nothing enforces it. 
 
 A free agent finishes what is furthest along and takes the next piece, without asking you. New work starts when nothing older can go on, or when you ask for it. Something has to start a session, though, so let one run on a schedule. Each cycle needs your signature, unless you raise `cycles_per_sign_off`.
 
-The Planner closes an issue at once when it is done, a duplicate, obsolete or not wanted, always with the reason and a link to the proof. At every retrospective they go through the open ones, as far as the budget goes. Afterwards each has a ticket, says what it waits for, or is closed. A fault that is still there is never closed to make the list shorter. You decide on such faults, on those that nobody can repeat, and on what you or a member of the project asked for. You get all of these as one list, once in each retrospective. Of a credible security problem you hear at once.
+The Planner closes an issue at once when it is done, a duplicate, obsolete or not wanted, and says why. At every retrospective they go through all issues that nobody is working on, as far as the budget goes. A fault that is still there is never closed to make the list shorter. Only you can decide against such a fault, or against something that you or a member of the project asked for. You are asked about these as one list, once in each retrospective. Of a credible security problem you hear at once.
 
 The rule is `backlog_policy`. [`specs/issue-list.md`](specs/issue-list.md) describes a tool that finds the issues to look at. It does not exist yet.
 
 ### Before anything becomes public
 
-Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session or another person that knows nothing of the work (`flow_rules.going_public`). If something may be out already, the agent tells you in private and writes nothing about it in public.
+Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session, or another person, that did not write it (`flow_rules.going_public`). If something may be out already, the agent tells you in private and writes nothing about it in public.
 
-Set this up at step 0.2: write the lists, keep them outside the repository, choose the program, and give your agents a private way to reach you. Until then they publish nothing. In a private project the rule asks for nothing until the day it becomes public. Then the whole history, the old comments and the logs go out at once, so check them before.
+Set this up at step 0.2: write the lists, keep them outside the repository, choose the program, and give your agents a private way to reach you. Until then they publish nothing. In a private project the rule applies to what leaves it, such as a package or an issue somewhere else. On the day it becomes public, its whole history, the old comments and the logs go out at once, so check them before.
 
 ### What you can change
 
