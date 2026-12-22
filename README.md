@@ -84,6 +84,14 @@ The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, nee
 
 The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
+### How the backlog is cleared
+
+A free agent finishes what is furthest along and takes the next piece, without asking you. New work starts when nothing older can go on, or when you ask for it. Something has to start a session, though, so let one run on a schedule. Each cycle needs your signature, unless you raise `cycles_per_sign_off`.
+
+The Planner closes an issue at once when it is done, a duplicate, obsolete or not wanted, and says why. At every retrospective they go through the issues that have no ticket and wait for nothing, as far as the budget goes. A fault that is still there is never closed to make the list shorter. Only you can decide against such a fault, or against something that you or a member of the project asked for. You are asked as one list in each retrospective, and only about those that the Planner would close, that nobody can repeat, or whose ticket you cancelled. Of anything that may be a security problem or a leak you hear at once and in private.
+
+The rule is `backlog_policy`. [`specs/issue-list.md`](specs/issue-list.md) describes a tool that finds the issues to look at. It does not exist yet.
+
 ### Before anything becomes public
 
 Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session, or another person, that did not write it (`flow_rules.going_public`). There is one exception, for what a workflow posts in a public repository from a model that was given nothing private: the program is enough for automatic reviews, and for other text once you trust it with that. If something may be out already, the agent tells you in private and writes nothing about it in public.

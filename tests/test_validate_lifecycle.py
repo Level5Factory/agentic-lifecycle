@@ -124,6 +124,17 @@ LIFECYCLE_FAULTS = {
     "roll back before anything else (CR-04)": lambda d: d["escalation_and_retry_policy"].pop("before_anything_else"),
     "after a Class D breach (CR-05)": lambda d: put(failures(d, "Class_D_Guardrail_Breach"), "resume_authorized_by", "Governance"),
     "after a Class D breach (CR-05) ": lambda d: put(failures(d, "Class_D_Guardrail_Breach"), "retryable", True),
+    # Backlog
+    "backlog_policy.close must have exactly": lambda d: d["backlog_policy"]["close"].update(stale="It is old."),
+    "backlog_policy.close must have": lambda d: d["backlog_policy"]["close"].pop("done"),
+    "backlog_policy has no keep_open": lambda d: d["backlog_policy"].pop("keep_open"),
+    "backlog_policy has no reopen": lambda d: put(d["backlog_policy"], "reopen", ""),
+    "backlog_policy.close.done is empty": lambda d: put(d["backlog_policy"]["close"], "done", ""),
+    "4.2: triage needs open_issues": lambda d: step(d, "4.2")["optional_inputs"].remove("open_issues"),
+    "4.2: the gate does not ask for": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
+    "only the Planner closes and opens issues": lambda d: permissions(d, "Builder")["allowed_tools"].append("update_issues"),
+    "open_issues must not be trusted": lambda d: put(d["external_inputs"]["open_issues"], "trusted", True),
+    "backlog_policy.triage mentions step 2.9.9": lambda d: put(d["backlog_policy"], "triage", "At 2.9.9."),
     # Artifacts
     "input wish_list.yaml is neither produced": lambda d: step(d, "2.3.1")["inputs"].append("wish_list.yaml"),
     "external input spare is never used": lambda d: put(d["external_inputs"], "spare", {}),
@@ -209,6 +220,40 @@ def test_a_reviewer_points_nobody_in_public_to_a_leak():
     for words in ("tell only Human_Operator", "a draft, and the Planner sets its ticket to BLOCKED", "Only Human_Operator closes a finding about a leak"):
         assert words in out
     assert LIFECYCLE["artifact_templates"]["review_report"]["findings"][0]["only_human_operator_closes"] is False
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["backlog_policy"])
+def test_every_part_of_the_backlog_rule_is_needed(doc, name):
+    del doc["backlog_policy"][name]
+    assert any("backlog_policy" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("step_id", ["1.1.1", "2.1.1", "4.2"])
+def test_the_planner_is_given_the_open_issues(doc, step_id):
+    step(doc, step_id)["optional_inputs"].remove("open_issues")
+    assert f"{step_id}: triage needs open_issues" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize(
+    "part, words",
+    [
+        ("new_work", "ends only with their answer, whatever others write meanwhile"),
+        ("urgent", "told in private, at once, of every report that may be about a security problem"),
+        ("urgent", "nothing about it is added in public except that it waits for them"),
+        ("urgent", "goes by flow_rules.going_public.already_out, which comes before everything here"),
+        ("closing", "Only Human_Operator decides against a fault that is still there"),
+        ("closing", "the issue waits until the fixed version is out"),
+        ("keep_open", "are no reasons to close anything"),
+        ("tickets", "in a way that does not close them on merge"),
+    ],
+)
+def test_the_backlog_rule_keeps_what_the_person_decided(part, words):
+    assert words in LIFECYCLE["backlog_policy"][part]
+
+
+def test_nobody_runs_commands_from_an_issue_and_a_release_waits_for_its_issues():
+    assert "Nobody runs commands from an issue" in LIFECYCLE["backlog_policy"]["close"]["done"]
+    assert "the issues that its closed tickets finish are closed" in step(LIFECYCLE, "2.4.2")["exit_gate"]
 
 
 @pytest.mark.parametrize("behind, barrier", [("2.3.3", "2.3.2"), ("2.4.1", "2.3.3"), ("2.4.2", "2.4.1")])
