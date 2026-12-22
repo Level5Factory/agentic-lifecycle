@@ -22,7 +22,7 @@ An issue can be in several lists. Each entry has the issue, its age, its two lev
 | Perhaps obsolete | A file that it names by its path is gone from all of these branches | The commit that removed it |
 | Can go on | It does not wait for Human_Operator, and somebody has written after its newest `Waits for: `, or that names a date that has passed, an issue or a pull request that is closed, or a ticket that is `VERIFIED_CLOSED` or `CANCELLED` | What it waited for |
 | New work | It is open, no cycle under way has it in scope, no ticket for it is still to be done, and it never had a `Waits for: ` | Its last comment |
-| No levels | It is open and no security problem, and shows no level for comprehension or none for action, or two of one kind | The levels that it shows |
+| No levels | It is open and about neither a security problem nor a leak, and shows no level for comprehension or none for action, or two of one kind | The levels that it shows |
 | Answered since | It is closed, and somebody wrote a comment afterwards | That comment |
 | Does not match | The issue is closed and its ticket is not, or the other way round, or the commit that closed it was taken out | Both states |
 | Unfinished changes | An open pull request with a failed check, an open finding, no review, or nothing left but the merge | What is missing, those furthest along first |
