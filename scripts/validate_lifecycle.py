@@ -24,7 +24,7 @@ RELEASE_TOOLS = {"deploy_production", "publish_release", "retire_service"}
 GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
-CORE_RULES = {f"CR-{number:02}" for number in range(1, 12)}
+CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
 # Steps that nothing may go around: the step, what lies behind it, and the core rule.
 BARRIERS = [
@@ -240,6 +240,11 @@ def check_core_rules(doc, steps):
         yield f"only {HUMAN} may allow work to resume after a Class D breach (CR-05)"
     if not all(policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get(rule) for rule in ("settled", "restore")):
         yield "Class E does not say when a commit is settled and how main is restored (CR-11)"
+    leaks = doc["flow_rules"].get("going_public") or {}
+    if len(leaks.get("checks") or []) != 3 or not all(leaks.get(key) for key in ("covers", "passed", "already_out")):
+        yield "going_public must name three checks, what they cover and what to do about a leak (CR-12)"
+    if "going_public" not in doc["system_prompts"].get("shared_runtime_header", ""):
+        yield "shared_runtime_header does not tell agents about going_public (CR-12)"
 
 
 def check_artifacts(doc, steps):

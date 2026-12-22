@@ -20,7 +20,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
 ## Follow it in your project
 
-1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise.
+1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise. A version that the [changelog](CHANGELOG.md) calls unfinished still changes: take the one before it.
 
    ```sh
    mkdir -p governance && cd governance
@@ -84,9 +84,13 @@ The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, nee
 
 The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
+### Before anything becomes public
+
+Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session that knows nothing of the work (`flow_rules.going_public`). Keep the lists outside the repository. If something may be out already, the agent tells you in private and writes nothing about it in public. In a private project the rule starts to matter on the day it becomes public: check its whole history first.
+
 ### What you can change
 
-`adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the eleven rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
+`adoption.may_tailor` lists what is yours to set, and `adoption.core_rules` lists the twelve rules that every project keeps. Record any other change, with its reason, under `tailoring` in your adoption record.
 
 Small changes do not need the whole development phase. When an approved specification and design already cover the area, and the work fits one ticket of at most medium effort and touches no public interface, guardrail or signed file, `adoption.small_change` lets it go from step 2.1.1 straight to implementation. It is still verified before release.
 
@@ -109,6 +113,8 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml`, update the version and `ref` in your adoption record, and run the check. `lifecycle.yaml` and the adoption record are signed files, so pass steps 0.1 to 0.3 before you work under the new version.
 
 ## Work on this repository
+
+This repository is public, so `flow_rules.going_public` applies to every push and every comment here.
 
 ```sh
 pip install pyyaml pytest

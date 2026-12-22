@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.0 (unfinished)
+
+Several changes are collected here, so that projects have to upgrade only once. Until this version has a date, use 3.0.0, from the last commit on `main` before this entry. It is a major version because of the new core rule.
+
+- **Three checks before anything becomes public** (`CR-12`, `flow_rules.going_public`), asked for by the maintainer. A program with private lists, the sender's own reading and a session that looks only for leaks each have to pass, on files, commit messages, comments and everything else that people outside can read. A review comes too late for this, because it takes place after the push. A leak that may be out already is told to Human_Operator in private, and nothing public points to it. That holds for records and tickets too, also for the ticket about a leaked secret (Class E).
+
+To upgrade: write down what is private in your project outside the repository, set up a program for the first check, and name further kinds of private information in `guardrail_policy.yaml` under `secrecy`.
+
 ## 3.0.0 (2026-12-22)
 
 Review and QA for every change, from a proposal by the maintainer. It is a major version because every change except to records now passes two more steps, and two steps have new ids.
