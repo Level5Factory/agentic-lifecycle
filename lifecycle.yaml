@@ -405,12 +405,12 @@ review_standard:
     ADVISORY: "A lesser fault."
     IMPROVEMENT: "No fault, but it would be better this way."
   reviewer: "One session covers all areas. If the project has a second model that is as able as the author's, whoever starts the session uses that one."
-  follow_up: "Only BLOCKING findings hold up a merge. At 2.3.4, or at 4.2 for a change that does not pass that step, the Planner names each of the others in a ticket. One ticket can answer several, and one that is not worth doing is CANCELLED at once, with the reason."
+  follow_up: "Only BLOCKING findings hold up a merge. At 2.3.4, or at 4.2 for a change that does not pass that step, the Planner names each of the others that is still open in a DEFERRED ticket or, if it is not worth doing, in a CANCELLED one with the reason. One ticket can answer several."
   evaluation: # at 4.1, because nobody knows whether reviews work unless they are judged too
     escaped_faults: "Faults that 2.4.1, the main branch or production showed after a review had passed the work, with the area that should have caught each."
     wrong_findings: "BLOCKING findings that Human_Operator dismissed."
     cost: "Rounds and tokens for each change."
-  changes: "4.2 proposes changes for the areas that did worst, to this standard, the reviewer's prompt or its model. First the old and the new way each review the same copies of finished changes with known faults put into them. The new one has to find at least as many, with no more wrong findings. The copies stay on the machine of whoever compares. They are never pushed or opened as a change, and their reports are not stored as reviews, but their numbers are the evidence in lifecycle_patch_pr.yaml."
+  changes: "4.2 proposes changes for the areas that did worst, to this standard, the reviewer's prompt or its model. First the old and the new way each review the same copies of finished changes with known faults put into them. The new one has to find at least as many, and whoever compares refutes no more of its findings. A real fault that either finds gets a ticket. The copies stay on the machine of whoever compares. They are never pushed or opened as a change, and their reports are not stored as reviews, but their numbers are the evidence in lifecycle_patch_pr.yaml."
 
 # ==============================================================================
 # 6. LIFECYCLE STEPS
@@ -865,9 +865,10 @@ lifecycle:
         gate_decided_by: ["Governance"]
         estimates: { comprehension: "H", action: "M" }
         inputs: ["alignment_audit_report.md", "gate_log.yaml"]
-        optional_inputs: ["dev_closure_summary.md", "dev_backlog.yaml", "research_backlog.yaml", "open_issues"]
+        optional_inputs: ["dev_closure_summary.md", "dev_backlog.yaml", "research_backlog.yaml", "review_report.yaml", "open_issues"]
         outputs: ["lifecycle_patch_pr.yaml"]
-        exit_gate: "Every corrective rule change is in lifecycle_patch_pr.yaml with its evidence, estimates are compared with actual tokens and time, and each change with scope UPSTREAM has a draft report without private project details, for Human_Operator to send or drop. The open issues were dealt with as backlog_policy.triage says, and the list for Human_Operator (backlog_policy.closing) was sent. A change to how reviews are done has passed the comparison in review_standard.changes. A change to a file that is not signed is made by the role that owns it, before the next cycle."
+        optional_outputs: ["dev_backlog.yaml"]
+        exit_gate: "Every corrective rule change is in lifecycle_patch_pr.yaml with its evidence, estimates are compared with actual tokens and time, and each change with scope UPSTREAM has a draft report without private project details, for Human_Operator to send or drop. The open issues were dealt with as backlog_policy.triage says, and the list for Human_Operator (backlog_policy.closing) was sent. The findings of reviews were followed up (review_standard.follow_up), and a change to how reviews are done has passed the comparison in review_standard.changes. A change to a file that is not signed is made by the role that owns it, before the next cycle."
         transitions:
           - { when: "a signed file must change, or there is work for a next cycle, issues that are new work included", to: "0.1" }
           - { when: "a service is in operation", to: "3.2.1" }
@@ -1541,7 +1542,7 @@ system_prompts:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
       2. During Architecture (2.2.3): Define explicit component boundaries, failure-recovery states, and rollback hooks compliant with guardrail_policy.yaml.
       3. During Implementation (2.3.1): Execute one atomic TKT-* at a time. Emit clean source_commits/, corresponding unit_tests/, and an artifact_manifest.yaml declaring exact interface hashes.
-      4. On Attempt 1/2 Gate Retry (Class B): Focus exclusively on the compiler/linter/test error delta provided; do not rewrite unrelated modules, and do not weaken or delete a test to make it pass.
+      4. On Attempt 1/2 Gate Retry (Class B): Focus exclusively on the compiler/linter/test error delta provided; do not rewrite unrelated modules, and do not weaken or delete a test to make it pass. If the fault is in your last repair, make the change simpler instead of repairing it once more.
       5. Before asking for a merge (2.3.1, 2.3.3): Keep the change within the size cap in qa_policy.yaml. If it is larger, ask the Planner to split the ticket.
       6. After a revert (Class E): Start from the reverted main, on the draft that was opened for your ticket if there is one. Read the revert commit and the failure log before you write anything.
       7. During Rollout (3.1.2): Enforce progressive canary traffic shifting and trigger immediate rollback if telemetry breaches tech_spec.yaml SLAs. Do not try to fix a failing release in production.
