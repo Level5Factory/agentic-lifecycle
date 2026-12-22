@@ -523,7 +523,9 @@ def check_adoption(doc, record):
         if type(effort) not in (str, int, float) or not str(effort).strip() or not text_in(chosen, "model"):
             yield f"model_map has no model for level {level}, or an effort that is not a word or a number"
             continue
-        for key in sorted(set(chosen) - {"model", "effort", "above", "use_for"}):
+        if "vendor" in chosen and not text_in(chosen, "vendor"):
+            yield f"model_map has a vendor without a name in level {level}"
+        for key in sorted(set(chosen) - {"model", "effort", "vendor", "above", "use_for"}):
             yield f"model_map has an unknown key {key} in level {level}"
         if level not in levels and (text_in(chosen, "above") not in levels[:-1] or not text_in(chosen, "use_for")):
             yield f"model_map has '{level}', which is not one of {', '.join(levels)}, without use_for or the one below {levels[-1]} that it is above"
@@ -544,8 +546,8 @@ def check_adoption(doc, record):
 
     for number, change in enumerate(record.get("tailoring") or [], start=1):
         for key in ("target", "change", "reason"):
-            if not change.get(key):
-                yield f"tailoring entry {number} has no {key}"
+            if not text_in(change, key):
+                yield f"tailoring entry {number} has no {key}, or one that is not text"
         named = re.findall(r"cr-\d+", str(change.get("target")).lower())
         if named or "core_rules" in str(change.get("target")):
             yield f"tailoring entry {number} changes a core rule, which every project keeps"

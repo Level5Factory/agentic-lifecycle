@@ -20,17 +20,18 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
 ## Follow it in your project
 
-1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise. A version that ends in `-dev` is unfinished and still changes: take the one before it.
+1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise. A version that ends in `-dev` is unfinished and still changes: take the one before it, and follow its README.
 
    ```sh
    mkdir -p governance && cd governance
    REF=<a commit on main, or a version tag>
    BASE=https://raw.githubusercontent.com/Level5Factory/agentic-lifecycle/$REF
    curl -fsSLO "$BASE/lifecycle.yaml"
-   [ -e lifecycle-adoption.yaml ] || curl -fsSLO "$BASE/templates/lifecycle-adoption.yaml"
+   for f in lifecycle-adoption.yaml models.toml agent.md; do [ -e "$f" ] || curl -fsSLO "$BASE/templates/$f"; done
+   curl -fsSLO https://raw.githubusercontent.com/Level5Factory/common-agent-infrastructure-operations/111bb05b59d04dca31cad6526502ed8442172b4c/tools/models.py
    ```
 
-2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, the real model and effort behind each level ([values to start with, labels and agent files](#which-model-does-what)), and the command that decides each automated gate.
+2. **Fill in `lifecycle-adoption.yaml`**: the version you copied, the person who signs off, your profile, the real model and effort behind each level ([values to start with, and how agents get their model](#which-model-does-what)), and the command that decides each automated gate.
 
    | Profile | Use it for | Phases |
    | --- | --- | --- |
@@ -66,9 +67,13 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    where files go, and `escalation_and_retry_policy` says what to do when a gate fails.
    If you review at 2.3.2, read only what you were given. Without a merge bot, see `adoption.without_a_merge_bot`.
    Keep to the role you were given, and never decide the gate of a step you lead.
-   Start an agent or a session for a step with the model and effort that `model_map` in the adoption
-   record has for its level, as `routing_rubric.model_selection` says, also for your own next step, and never
-   change the model of a conversation that is under way. An issue that you open shows its two levels.
+   Before you start an agent or a session for a step, also for your own next step, ask which model and effort it gets:
+   `python3 governance/models.py STEP TICKET --role ROLE --settings governance/models.toml`. In place of TICKET, name
+   every ticket that the step works on, with spaces between them, and for an issue without a ticket its two levels,
+   such as H,M. If its own work failed before, add `--after` and the situation, such as Class_B_Gate_Failure.attempt_2,
+   and `--failed` with the part that was wrong, comprehension or action. If it decides what follows a failure, or merges
+   without a merge bot, add `--decides`. The rules are in `routing_rubric.model_selection`. Never change the model of a
+   conversation that is under way. An issue that you open shows its two levels.
    ```
 
 5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`).
@@ -114,17 +119,15 @@ Nobody has shown yet what this saves in a real project, so measure it: `run_with
 
 **Issues** show their two levels where your platform has room for them. On GitHub, for example, these are labels: `for l in L M H MAX; do gh label create "comprehension: $l"; gh label create "action: $l"; done`
 
-**Agents** get their model when they are started. In Claude Code, for example, a session cannot choose its own, but it can hand work to an agent that has another one, though never the review of its own change. Make an agent for each level with the values of `model_map`, such as `.claude/agents/level-m.md`, and always change both together. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
+**Agents** get their model when they are started, and [`models.py`](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/111bb05b59d04dca31cad6526502ed8442172b4c/docs/models.md) says which one, from these rules and your record. It asks no model itself, and needs Python 3.11 or later and PyYAML. Put your vendor's name into `governance/models.toml`, and try it from the root of your project:
 
-```markdown
----
-name: level-m
-description: Does work at level M of governance/lifecycle.yaml. Its task needs the step, the role, the files to read and every rule that applies.
-model: opus
-effort: medium
----
-Do what your task says, in the role that it names. If something that you need is missing, or the plan cannot work, stop and say so.
+```sh
+python3 governance/models.py 2.3.1 H,M --role Builder --settings governance/models.toml
 ```
+
+It cannot apply what you write under `tailoring`. So if that changes the levels of a step, its roles or who decides its gate, write that into `governance/models.toml` too, and say so in the entry, because the answers for that step show it as `not taken into account`.
+
+If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
 
 ### Before anything becomes public
 

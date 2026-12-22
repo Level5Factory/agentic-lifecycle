@@ -1,0 +1,51 @@
+# Which model and effort does which step. models.py reads this, see "Which model does what" in README.md of the source repository.
+# Keep it in governance/. The rules stay in lifecycle.yaml and the models in lifecycle-adoption.yaml: this only says where.
+# Copyright (c) 2026 Level5Factory
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+parts = ["comprehension", "action"]
+levels = { from = "governance/lifecycle.yaml#routing_rubric.tiers" }
+decide_at_least = { from = "governance/lifecycle.yaml#routing_rubric.model_selection.deciders_at_least" }
+without_model = ["Human_Operator", "automated_check"]
+
+[models]  # put the name of your vendor, or of the program that starts your agents, in place of your-vendor
+"your-vendor" = { from = "governance/lifecycle-adoption.yaml#model_map" }
+
+# If tailoring changes the levels of a step, its roles or who decides its gate, write that under [steps] too, for example:
+# "2.3.4".levels = { comprehension = "M", action = "L" }
+# "2.3.4".decide = ["Governance"]
+[steps]
+from = "governance/lifecycle.yaml#lifecycle"
+keys = { levels = "estimates", decide = "gate_decided_by" }
+"2.3.1".roles.lead = ["Builder", "Governance", "Planner", "Researcher", "Verifier"]  # each for its own files: flow_rules.reaching_main
+"2.3.3".roles.lead = ["Builder", "Governance", "Planner", "Researcher", "Verifier"]
+"2.3.2".roles.also = "Independent_Review"  # the name in contexts for the session that reviews
+
+[issues]
+from = "planning/dev_backlog.yaml#tickets"  # if layout_overrides has another name for planning/, write it here too
+keys = { id = "ticket_id", levels = "estimates" }
+
+[issues_at]
+replace = ["2.3.1"]  # dynamic_per_ticket
+raise = { from = "governance/lifecycle.yaml#routing_rubric.model_selection.raised_by_task.by_comprehension" }
+raise_by_both = { from = "governance/lifecycle.yaml#routing_rubric.model_selection.raised_by_task.by_either_level" }
+
+[after]  # escalation_and_retry_policy.failure_taxonomy
+Class_A_Transient = {}
+Class_B_Gate_Failure = {}
+"Class_B_Gate_Failure.attempt_1" = {}
+"Class_B_Gate_Failure.attempt_2" = { raise = true, otherwise = "skip attempt_2 and go to tier_3_exhausted" }
+"Class_B_Gate_Failure.tier_3_exhausted" = { decide = ["Builder", "Governance", "Planner", "Researcher", "Verifier"] }
+Class_C_Budget_Overrun = {}
+Class_D_Guardrail_Breach = { decide = "Governance" }
+Class_E_Broken_Main = {}
+
+[notes]
+from = "governance/lifecycle-adoption.yaml#tailoring"
+keys = { id = "target", text = "change" }
+every = ["routing_rubric", "escalation_and_retry_policy"]
+
+# If your agents start from files, use this with the same name as under [models]. The folder is that of Claude Code, for example.
+# [agents."your-vendor"]
+# files = ".claude/agents/level-{level}.md"
+# template = "governance/agent.md"
