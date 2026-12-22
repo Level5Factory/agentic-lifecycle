@@ -182,14 +182,14 @@ escalation_and_retry_policy:
       description: "A commit on the main branch turns out to be bad, or got there without the gate."
       triggers: ["post_merge_check_failed", "commit_without_merge_receipt"]
       retryable: false
-      order: "Merges happen one at a time, and the next one waits until the checks have passed on main. Those are all in qa_policy.yaml except diff_coverage and test_audit, which need a change to look at. So whatever a merge breaks is always the newest commit, and nothing good lies on top of it. Only a change that repairs a check failing on main does not wait."
+      order: "Merges happen one at a time, and the next one waits until the checks have passed on main. Those are all in qa_policy.yaml except diff_coverage and test_audit, which need a change to look at. So whatever a merge breaks is always the newest commit, and nothing good lies on top of it. Only a change that repairs a failure which confirm left in does not wait."
       confirm: "Run the failed check three times on the new commit and on the one before it. It fails every time on the new commit only: restore. It also fails on the one before: take nothing out, and open a ticket, because now only a change that repairs it can pass. The runs differ: the check is unreliable, so take nothing out and open a ticket for the check."
-      restore: "Add a commit whose files are exactly those of the last commit that passed. It needs no 2.3.2, no approval and no size cap, because that state had them. History is never rewritten. Log entries that this takes out go back in with the next change to the records."
-      leaked_secret: "Revoke a secret that got into any commit, log or report at once. Taking the commit out does not remove it from the history. Whatever publishes a log or a report blanks out secrets first."
+      restore: "Add a commit whose files are exactly those of the last settled commit: one that passed, that Human_Operator signed for, or that confirm left in. It needs no 2.3.2, no approval and no size cap, because that state had them. Its message names the settled commit and the failed run, and counts as its receipt. History is never rewritten. Log entries that this takes out go back in with the next change to the records."
+      leaked_secret: "Ask Human_Operator at once to revoke a secret that got into any commit, log or report, on any branch. Taking the commit out does not remove it from the history. Whatever publishes a log or a report blanks out secrets first."
       rework: "Reopen the ticket with the failure log and the restoring commit. The Builder starts a new branch from the restored main and goes through 2.3.1 again. Fixing forward on the broken main is not allowed."
-      commit_without_merge_receipt: "Pause merging, and put the commit through 2.3.2 and 2.3.3 now. If it passes, it gets its receipt late and merging goes on. If not, tell Human_Operator. That person's signature settles it, whatever the checks say. If only an approval is missing or a check could not run, wait. If a check failed, restore once bypass_grace_minutes have passed since that person was told. The work is still in the history and can come back as an ordinary change."
+      commit_without_merge_receipt: "Pause merging, and put the commit through 2.3.2 and 2.3.3 now. If it passes, it gets its receipt late and merging goes on. If not, tell Human_Operator. That person's signature settles it, whatever the checks say. If only an approval is missing, a finding is disputed or a check could not run, wait. If a check failed and confirm says restore, or a BLOCKING finding is open, restore once bypass_grace_minutes have passed since that person was told. The work is still in the history and can come back as an ordinary change."
       requested_revert: "A revert that someone asks for, for example with the label revert-agent, is an ordinary change made with git revert. It goes first in the queue and passes 2.3.2 and 2.3.3. Tests that came with the reverted commit do not count as removed."
-      circuit_breaker: "When a limit in qa_policy.yaml is reached, stop all merging except restoring. Only Human_Operator lets it resume, and the counts then start again at zero. Until then, changes that touch only record_paths still merge, so that the pause and its end can be recorded, but not on top of a commit that has not been judged yet."
+      circuit_breaker: "When a limit in qa_policy.yaml is reached, stop all merging except restoring. Reverts that abandon a release do not count. Only Human_Operator lets it resume, and the counts then start again at zero. Until then, changes that touch only record_paths still merge, so that the pause and its end can be recorded, but not on top of a commit that has not been judged yet."
 
   human_in_the_loop_triggers:
     - "One of flow_rules.signed_files is new or has changed (0.3)."
@@ -199,7 +199,7 @@ escalation_and_retry_policy:
     - "Any macro-stage (1, 2, or 3) fails Tier 3 cross-role escalation twice without reaching closure."
     - "A change touches a protected path, is over the size cap, or removes or skips tests (2.3.3), or a BLOCKING finding is disputed (2.3.2)."
     - "Merging is paused by the circuit breaker, or by a commit that got onto main without passing (Class E)."
-    - "The merge gate is to start (flow_rules.merge_gate_start)."
+    - "The merge gate is to start (flow_rules.merge_gate_start), or a secret leaked and has to be revoked (Class E)."
     - "A service is to be decommissioned (3.2.2)."
     - "A report about the lifecycle is ready to leave the project (4.2)."
     - "A route above, or the exception_approver of a guardrail, names Human_Operator."
@@ -213,17 +213,17 @@ flow_rules:
   resume: "RESUME" # as a target: the step that was interrupted
   transitions: "Taken only after everyone in gate_decided_by has decided, except those marked gate: any. Checked from top to bottom; the first that applies is taken. One that leads into a phase outside the project's profile is skipped."
   gate_passed: "A transition without a gate key applies only when the gate passed. One with gate: any applies at once, without waiting for the gate. Whoever takes it appends an entry for the step it leads to, with the result STARTED, so that a later session finds that path."
-  starting_work: "Read control_actions.yaml first. An unresolved event stops work on the step and subject it names, for everyone but its resolved_by. An unresolved Class_D event stops all work. Neither ever stops the monitoring at 3.2.1, the rollback of an unfinished rollout, or the restoring of the last healthy release. Then find the current step in gate_log.yaml. For a ticket from 2.3.1 to 2.3.3, look at its open change instead: without one, or with a draft, it is at 2.3.1. Without a report that covers its newest commit, or with a disputed finding, it is at 2.3.2. With any other open BLOCKING finding it is at 2.3.1, otherwise at 2.3.3. With a merge receipt on main, and not taken out again, it has reached 2.3.4. A PASS with the subject rollout-start and no later rollout-complete means that the rollout is still under way."
+  starting_work: "Read control_actions.yaml first. An unresolved event stops work on the step and subject it names, for everyone but its resolved_by. An unresolved Class_D event stops all work. Neither ever stops the monitoring at 3.2.1, the rollback of an unfinished rollout, or the restoring of the last healthy release. Then find the current step in gate_log.yaml. For a ticket from 2.3.1 to 2.3.3, look at its open change instead: without one, or with a draft, it is at 2.3.1. Without a report that covers its newest commit it is at 2.3.2, with an open BLOCKING finding at 2.3.1, with only disputed ones at 2.3.2, otherwise at 2.3.3. With a merge receipt on main that is newer than its last FAIL, and not taken out again, it has reached 2.3.4. A PASS with the subject rollout-start and no later rollout-complete means that the rollout is still under way."
   gate_failed: "A transition with gate: failed applies only when it did not. It counts as an attempt only if it says that attempts remain. If none applies, the failure follows Class_B_Gate_Failure."
-  reaching_main: "Whatever step it comes from, a change reaches the main branch only through the checks of 2.3.3. One that touches only record_paths in qa_policy.yaml needs no ticket and no 2.3.2, because the gate of the step that wrote it decides on its content. Any other change needs both 2.3.2 and 2.3.3. One without a ticket, for example to a signed file, the requirements or the design, is reviewed against the step that asked for it. A signature at 0.3 is also the approval that 2.3.3 asks for, if it is on the same commit."
+  reaching_main: "Whatever step it comes from, a change reaches the main branch only through the checks of 2.3.3. One that touches only record_paths in qa_policy.yaml needs no ticket and no 2.3.2, because the gate of the step that wrote it decides on its content. Any other change needs both 2.3.2 and 2.3.3. One without a ticket, for example to a signed file, the requirements or the design, is reviewed against the step that asked for it. A signature at 0.3 is also the approval that 2.3.3 asks for."
   merge_gate_start: "The merge gate starts at a commit on main that has the signed qa_policy.yaml and that Human_Operator names, recorded with the subject merge-gate-start. That commit and all before it count as passed. Until then, Human_Operator merges."
   rework: "Before a ticket returns to 2.3.1, the Planner sets it back to READY."
   gate_decided_by: "Every role listed must accept. automated_check means the command that the project names in lifecycle-adoption.yaml decides, and the lead cannot override it. The command is in a signed file. Governance approves any change to the settings it reads. The Verifier does so instead if Governance made the change or leads the step. Both are recorded in gate_log.yaml with the changed file as the subject."
-  human_decisions: "A decision by Human_Operator counts only with evidence of something that person did where no agent can act for them, such as a signed commit or an approval from their own account."
+  human_decisions: "A decision by Human_Operator, such as an approval, a dismissal or the end of a pause, counts only with evidence of something that person did where no agent can act for them, such as a signed commit or an approval from their own account. It holds for exactly what that person saw. If anything but record_paths changes afterwards, even for the better, ask again."
   optional_inputs: "Used when they exist, for example on a second cycle or on rework."
   optional_outputs: "Produced only in the case that the exit gate or a transition names."
   concurrent_steps: "A step with runs_from starts together with the step it names. Its gate and transitions are looked at only when the main flow reaches it, unless it also has runs_until: then it keeps running beside all later work, and each of its transitions starts a separate path."
-  release_scope: "Tickets with the same release_id are built, verified and released together. A HOTFIX or SMALL_CHANGE ticket is a release of its own and needs no lane in execution_dag.yaml. Every change is merged into main. A HOTFIX, and any other release while main holds unverified work of another one, is also put on a branch that starts at the commit in production or published last, so that it ships nothing else. If it repairs a release that was rolled back, the branch starts from that release, together with what has reached production since. 2.4.1 and Phase 3 then use that branch, and what differs there from the merged change passes 2.3.2 first. Where nothing was released yet, the two are verified as one release. Files that describe one release, such as vnv_report.yaml, are kept in a subdirectory named after its release_id, and a review_report.yaml in one named after its ticket."
+  release_scope: "Tickets with the same release_id are built, verified and released together. A HOTFIX or SMALL_CHANGE ticket is a release of its own and needs no lane in execution_dag.yaml. Every change is merged into main. A HOTFIX, and any other release while main holds unverified work of another one or a change that caused a rollback, is also put on a branch that starts at the commit in production or published last, so that it ships nothing else. If it repairs a release that was rolled back, the branch starts from that release, together with what has reached production since. 2.4.1 and Phase 3 then use that branch, and what differs there from the merged change passes 2.3.2 first. Where nothing was released yet, the two are verified as one release. Files that describe one release, such as vnv_report.yaml, are kept in a subdirectory named after its release_id, and a review_report.yaml in one named after its ticket, or after the step or release branch if it has none."
   before_the_first_sign_off: "Until 0.3 has passed once, role_permissions in artifact_templates.autonomy_matrix apply as they stand."
   signed_files: ["alignment_manifest.yaml", "guardrail_policy.yaml", "qa_policy.yaml", "autonomy_matrix.yaml", "lifecycle.yaml", "lifecycle-adoption.yaml"]
   signed_file_changes: "A signed file changes only through 0.1 to 0.3, and the last signed version applies until 0.3 passes. If that interrupts other work, the work resumes at the step it left."
@@ -309,17 +309,16 @@ adoption:
   # Agents and roles need not match one to one.
   staffing: "One agent or session may hold several roles, but never the lead and a deciding role of the same step. The Builder and the Verifier of the same ticket also share no context."
 
-  # Merging is automatic: nobody is asked unless a human_in_the_loop_trigger applies.
-  # 2.3.3 and Class E describe a merge bot. Until a project has one, a session or a CI workflow stands in for it.
+  # Merging is automatic: nobody is asked unless a human_in_the_loop_trigger applies. Until a project has the bot of 2.3.3, this stands in for it.
   without_a_merge_bot:
-    who: "A session that is neither the author nor a reviewer of the change, or a CI workflow (README.md names one), and only one at a time. It judges nothing: it looks up each condition and merges only if all of them hold."
+    who: "A session that is neither the author nor a reviewer of the change, or a CI workflow (README.md names one), and only one at a time. Whoever coordinates the project's sessions starts it when 2.3.2 has passed. It judges nothing: it looks up each condition and merges only if all of them hold."
     conditions: # a commit that only restores, as in Class E, needs none of them
       - "CI ran every command in qa_policy.yaml on the exact head commit merged into the current main, and every one passed. If main has moved since, CI runs again."
       - "2.3.2 has passed for that commit, or the change touches only record_paths."
       - "The change touches no protected path, is within the size cap, and removes or skips no test, or Human_Operator approved that commit in a way that flow_rules.human_decisions accepts."
-      - "The checks passed on main after the last merge, or this change repairs the one that fails. No event in control_actions.yaml pauses merging, or the change touches only record_paths."
+      - "The checks passed on main after the last merge, or this change repairs a failure that confirm in Class E left in. No event in control_actions.yaml pauses merging, or the change touches only record_paths."
     reviews: "The author may start the session for 2.3.2, but gives it only what isolation.sees lists, and keeps every report, also when a review is run again."
-    merge: "Squash-merge with the expected head commit given to the merge call, so that a later push makes it fail. The squash commit's message names the reviewed commit, the CI run and the review report, and stands in for the receipt."
+    merge: "Squash-merge with the expected head commit given to the merge call, so that a later push makes it fail. The squash commit's message names the reviewed commit, the CI run and the review report (or says that it touches records only), and stands in for the receipt."
     after_a_merge: "The same session runs the checks again on main. If they fail, it follows Class E."
     limits: "Nothing enforces this. An agent with write access could still merge or push. At every 2.3.5 gate, look for commits on main whose message lacks those names, and ask Human_Operator about each. Never take one of those out unasked, because without signatures nobody can tell who made it."
 
@@ -607,7 +606,7 @@ lifecycle:
             inputs: ["source_commits/", "unit_tests/", "dev_backlog.yaml", "tech_spec.yaml", "qa_policy.yaml"]
             optional_inputs: ["functional_reqs.yaml"]
             outputs: ["review_report.yaml"]
-            exit_gate: "review_report.yaml comes from an isolated session, covers the exact commit to be merged or one after which only record_paths changed, was made against the ticket and the specification as they now stand, and has no open BLOCKING finding. The reviewer can block a merge but never approve one. A finding closes only when a new isolated review was given it, repeated its evidence on a changed commit and found it gone, or when Human_Operator dismisses it. The Builder can dispute one, with a reason, but cannot close it."
+            exit_gate: "review_report.yaml comes from an isolated session, covers the exact commit to be merged or one after which only record_paths changed, was made against the ticket and the specification as they now stand, and has no open BLOCKING finding. The reviewer can block a merge but never approve one. A finding closes only when a new isolated review was given it, repeated its evidence on a changed commit and found it gone, or when Human_Operator dismisses it. The Builder can dispute one by giving the reason on the open change, but cannot close it. If Human_Operator rejects the dispute, it is OPEN again."
             transitions:
               - { gate: "failed", when: "the only open findings are disputed, and Human_Operator has not decided yet", to: "2.3.2" }
               - { gate: "failed", when: "BLOCKING findings are open and attempts remain", to: "2.3.1" }
@@ -622,7 +621,7 @@ lifecycle:
             outputs: ["source_commits/"]
             exit_gate: "The Builder asks for the merge. Every check in qa_policy.yaml gives PASS on the change as it would be on the current main branch. FAIL and COULD_NOT_CHECK both stop the merge, and no role can turn either into a PASS. COULD_NOT_CHECK is a Class_A_Transient failure. A change that touches a protected path, is over the size cap, or removes or skips tests passes those checks only if Human_Operator approved that commit. The merge bot then squash-merges exactly the commit that passed, with a signed receipt in the commit message (specs/merge-gate.md)."
             transitions:
-              - { gate: "failed", when: "only the approval of Human_Operator is missing, or merging is paused", to: "2.3.3" }
+              - { gate: "failed", when: "only the approval of Human_Operator is missing, merging is paused, or the same check fails on main", to: "2.3.3" }
               - { gate: "failed", when: "the change conflicts with the current main", to: "2.3.1" }
               - { gate: "failed", when: "a check failed and attempts remain", to: "2.3.1" }
               - { when: "gate_passed", to: "2.3.4" }
@@ -649,7 +648,7 @@ lifecycle:
             inputs: ["live_execution_logs", "budget_burn_metrics", "guardrail_policy.yaml", "autonomy_matrix.yaml"]
             optional_inputs: ["source_commits/"]
             outputs: ["control_actions.yaml"]
-            exit_gate: "Zero unresolved guardrail violations or budget overruns across active execution lanes: the runtime telemetry shows none that control_actions.yaml lacks, every event there about this release is resolved, and no Class_D event is open. The checks pass on the main branch. Every commit on it since merge-gate-start has a receipt, was settled by Human_Operator, or was taken out again."
+            exit_gate: "Zero unresolved guardrail violations or budget overruns across active execution lanes: the runtime telemetry shows none that control_actions.yaml lacks, every event there about this release is resolved, and no Class_D event is open. The checks pass on the main branch. Every commit on it since merge-gate-start has a receipt, was signed for by Human_Operator, or was taken out again."
             transitions:
               - { when: "gate_passed", to: "2.4.1" }
 
@@ -664,7 +663,7 @@ lifecycle:
             inputs: ["source_commits/", "unit_tests/", "artifact_manifest.yaml", "dev_backlog.yaml", "functional_reqs.yaml", "tech_spec.yaml"]
             outputs: ["vnv_report.yaml", "acceptance_tests/"]
             optional_outputs: ["dev_backlog.yaml"]
-            exit_gate: "100% pass rate on CRITICAL acceptance criteria and on every criterion of a ticket that traces to no requirement, zero regression failures, and SLA compliance confirmed, all on the commit named in verified_commit. That commit holds no work of a ticket of another release that is not VERIFIED_CLOSED. For every failed STANDARD criterion the Planner adds a DEFERRED ticket for the next cycle, with a reason that Governance accepts. Governance cannot pass a report that the Verifier marked FAIL."
+            exit_gate: "100% pass rate on CRITICAL acceptance criteria and on every criterion of a ticket that traces to no requirement, zero regression failures, and SLA compliance confirmed, all on the commit named in verified_commit. The only tickets whose work that commit holds are VERIFIED_CLOSED ones and the IMPLEMENTED ones of this release. Work of a DEFERRED or CANCELLED ticket is reverted first. For every failed STANDARD criterion the Planner adds a DEFERRED ticket for the next cycle, with a reason that Governance accepts. Governance cannot pass a report that the Verifier marked FAIL."
             transitions:
               - { gate: "failed", when: "a requirement is wrong and attempts remain", to: "2.1.2" }
               - { gate: "failed", when: "the specification is wrong and attempts remain", to: "2.1.3" }
@@ -892,13 +891,12 @@ artifact_templates:
     change_size:
       max_changed_lines: 300 # added plus deleted, without tests, records, lockfiles and generated files
       max_test_lines: 600
-    # Paths are patterns as in .gitignore, from the root of the repository.
-    code_paths: ["src/", "deploy/"]
+    code_paths: ["src/", "deploy/"] # all paths are patterns as in .gitignore; one that starts with / matches only in the root
     test_paths: ["tests/"]
     generated_paths: []
-    lockfile_paths: ["*.lock", "package-lock.json", "pnpm-lock.yaml", "*.lockfile", "go.sum", "npm-shrinkwrap.json", "packages.lock.json"]
+    lockfile_paths: ["*.lock", "package-lock.json", "pnpm-lock.yaml", "*.lockfile", "go.sum", "npm-shrinkwrap.json", "packages.lock.json", "bun.lockb", ".terraform.lock.hcl"]
     protected_paths: ["governance/", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/"] # and all lockfile_paths; add the files that configure your checks, such as pyproject.toml
-    record_paths: ["planning/*", "!planning/functional_reqs.yaml", "research/", "release/", "verification/", "audit_logs/", "governance/control_actions.yaml", "governance/alignment_audit_report.md"] # never protected
+    record_paths: ["/planning/*", "!/planning/functional_reqs.yaml", "/research/", "/release/", "/verification/", "/audit_logs/", "/governance/control_actions.yaml", "/governance/alignment_audit_report.md"] # never protected, and never in code_paths or test_paths
     append_only_paths: ["audit_logs/"]
     merge_bot_public_key: "ssh-ed25519 ..."
     human_approvers: # a person approves with a signed tag on the exact commit; agents never hold these keys
@@ -1144,7 +1142,7 @@ artifact_templates:
     file: "review_report.yaml"
     owner: "Verifier"
     cycle_id: "cycle-001"
-    ticket_id: "TKT-001"
+    ticket_id: "TKT-001" # or the step or release that asked for the change
     base_commit: "abc1234" # in later rounds, the commit reviewed last
     reviewed_commit: "def5678"
     session_id: ""
@@ -1158,9 +1156,8 @@ artifact_templates:
         problem: "What goes wrong, and for whom"
         evidence: "Failing test, command and output, or the lines that contradict the specification"
         status: "OPEN | DISPUTED | FIXED | DISMISSED"
-        dispute_reason: "" # from the Builder
+        dispute_reason: "" # copied from the open change by whoever starts the reviews; no reviewer is given it
         closed_by: "" # a review session, or Human_Operator
-    checked_without_fault: []
 
   # Phase 2.4.1
   vnv_report:
@@ -1432,7 +1429,7 @@ system_prompts:
       2. During Architecture (2.2.3): Define explicit component boundaries, failure-recovery states, and rollback hooks compliant with guardrail_policy.yaml.
       3. During Implementation (2.3.1): Execute one atomic TKT-* at a time. Emit clean source_commits/, corresponding unit_tests/, and an artifact_manifest.yaml declaring exact interface hashes.
       4. On Attempt 1/2 Gate Retry (Class B): Focus exclusively on the compiler/linter/test error delta provided; do not rewrite unrelated modules, and do not weaken or delete a test to make it pass.
-      5. Before asking for a merge (2.3.3): Keep the change within the size cap in qa_policy.yaml, and split it if it is larger. NEVER merge it, push to the main branch, or close a review finding yourself.
+      5. Before asking for a merge (2.3.3): Keep the change within the size cap in qa_policy.yaml. If it is larger, ask the Planner to split the ticket. NEVER merge it, push to the main branch, or close a review finding yourself.
       6. After a revert (Class E): Start a new branch from the reverted main. Read the revert commit and the failure log before you write anything.
       7. During Rollout (3.1.2): Enforce progressive canary traffic shifting and trigger immediate rollback if telemetry breaches tech_spec.yaml SLAs. Do not try to fix a failing release in production.
 

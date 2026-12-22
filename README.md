@@ -64,6 +64,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    for unresolved events, and then find the current step. It is 0.1 if audit_logs/gate_log.yaml
    has no entries. Then read that step and the templates of its outputs. `artifact_layout` says
    where files go, and `escalation_and_retry_policy` says what to do when a gate fails.
+   For 2.3.3, follow `adoption.without_a_merge_bot` until the project has a merge bot.
    Keep to the role you were given, and never decide the gate of a step you lead.
    ```
 
@@ -81,7 +82,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
 
-What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, the [review and merge workflow](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/review-and-merge.md) can stand in. Name jobs for coverage, the test audit and removed tests under its `checks`, and your signed files under `by-hand`. Its reviewer also sees the title and description of the pull request, so keep both free of arguments for the change. It does not run the checks again when main has moved, or restore main, so an agent session has to do that, as `adoption.without_a_merge_bot` describes.
+What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). It does not exist yet, so nothing enforces this. Until it does, the [review and merge workflow](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/review-and-merge.md) can stand in. Name jobs for coverage, the test audit and removed tests under its `checks`, and your `protected_paths` under `by-hand`. Its reviewer also sees the title and description of the pull request, so keep both free of arguments for the change. It does not run the checks again when main has moved, or restore main, so an agent session has to do that, as `adoption.without_a_merge_bot` describes.
 
 ### What you can change
 

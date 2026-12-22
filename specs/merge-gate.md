@@ -2,7 +2,7 @@
 
 What a tool has to check, take in, record and do so that the merge rules in [`lifecycle.yaml`](../lifecycle.yaml) hold without GitHub branch protection. The rules are in steps 2.3.1 to 2.3.5, in `Class_E_Broken_Main`, in `flow_rules` and in the `qa_policy` template. If this file and the lifecycle differ, the lifecycle applies.
 
-**Status: draft 3. Nothing here is built yet, so nothing enforces it.** It is meant to become a pack for Agent Verifier. It assumes no format for rule files or findings.
+**Status: draft 4. Nothing here is built yet, so nothing enforces it.** It is meant to become a pack for Agent Verifier. It assumes no format for rule files or findings.
 
 ## 1. The idea
 
@@ -12,7 +12,7 @@ At any time one commit on main is the **settled** commit: the newest one that pa
 2. It merges one change at a time, and settles it before the next.
 3. If anything else turns up on main, it is judged by the same checks, late, one commit after the other. If one fails and no person signs for it, the bot adds a commit that restores the files of the settled commit.
 
-A restore is therefore always exact and has no conflicts. After a merge by the bot it takes out nothing good.
+A restore is therefore always exact and has no conflicts. The bot restores only when every commit after the settled one has been judged.
 
 ## 2. Parts
 
@@ -34,9 +34,9 @@ Because the checks change nothing, an author can run them before asking for a me
 | `base` | The settled commit, which has to be the newest on main |
 | `candidate` | `head` merged into `base`, built by the bot. Checks that run code run it on this, so the branch need not be updated when main moves |
 | `policy` | `qa_policy.yaml` from the settled commit, never from the change |
-| `reports` | Every signed review report for this ticket, from `state`. The copies in the change are only for readers, so deleting one hides nothing |
+| `reports` | Every signed review report for this ticket, for this pull request, or for any commit between `base` and `head`, from `state`. So naming another ticket hides nothing. The copies in the change are only for readers, and deleting one changes nothing |
 | `approvals` | The signed tags of the people in `human_approvers` (section 6) |
-| `state` | The settled commit and the results it got, open pauses, recent restores and reverts, all review reports, and approvals already seen. The bot keeps it outside the repository |
+| `state` | The settled commit and the results it got, open pauses, recent restores and reverts, all review reports, approvals already seen, how often something was tried, and what a person was told and when. The bot keeps it outside the repository |
 
 Each command in the policy also writes a report that a program can read. The pack says which formats it reads. If a report is missing, the result is `COULD_NOT_CHECK`.
 
@@ -44,12 +44,12 @@ Each command in the policy also writes a report that a program can read. The pac
 | --- | --- |
 | `tests` | Every test with its full name and result, skipped ones included |
 | `secrets`, `security`, `lint_and_format`, `build_and_types` | Every finding with its rule, file and line |
-| `diff_coverage` | For each file, the lines that ran and the lines that could have run |
+| `diff_coverage` | For each file, the lines that ran and the lines that could have run. A changed code file that the report leaves out is `COULD_NOT_CHECK`, because many tools skip files that were never loaded |
 | `test_audit` | The result of each test without the code change, and for each mutation its place and whether a test caught it |
 
-Every run and every review session starts in a new environment. It has no key of the bot, no secrets and no token that can write, and nothing is carried over from the run of another change, except a cache of dependencies that it can only read.
+Every run and every review session starts in a new environment. It has no key of the bot, no secrets and no token that can write, and nothing is carried over from the run of another change, except a cache of dependencies that it can only read. It reaches no network beyond what it needs to fetch dependencies, or for a review session to reach its model.
 
-The bot has two settings of its own, outside the repository: the time limit for one command (30 minutes unless set) and the longest time between two runs (60 minutes unless set).
+The bot has two settings of its own, outside the repository: the time limit for one command, or for one fault in `test_audit` (30 minutes unless set), and the longest time between two runs (60 minutes unless set).
 
 ## 4. Results
 
@@ -57,20 +57,20 @@ The bot has two settings of its own, outside the repository: the time limit for 
 | --- | --- | --- |
 | `PASS` | The check ran and its condition holds | Goes on |
 | `FAIL` | The check ran and its condition does not hold | No merge. It is not run again on the same candidate in the hope of a pass |
-| `COULD_NOT_CHECK` | An input is missing or unreadable, a tool is missing, crashed or ran out of time, or the output makes no sense | No merge. The bot tries up to three times in all, then tells a person and goes on with the next request |
+| `COULD_NOT_CHECK` | An input is missing or unreadable, a tool is missing, crashed or ran out of time, or the output makes no sense | No merge. The bot retries as `Class_A_Transient` in the lifecycle says, then tells a person and goes on with the next request |
 
 - A change can merge only if every check that applies gives `PASS`. A check that gave no result is `COULD_NOT_CHECK`.
 - A crash of the tool itself must also read as `COULD_NOT_CHECK`. The three results need different exit codes, and none of them may be a shell's own error code.
-- Before the bot publishes a result, a report or a log, it blanks out secrets.
+- Before the bot signs or publishes a result, a report or a log, it blanks out secrets.
 - Each result names the check, `head`, `base`, the digest of the policy, and the tool with its version. A `FAIL` also has the file, the line and the reason.
 
 ## 5. Checks
 
-"Approval" names the reason for which a person can approve `head`, so that the condition holds all the same. No approval helps against `COULD_NOT_CHECK`.
+"Approval" names the reason for which a person can approve `head`, so that the condition holds all the same. No approval helps against `COULD_NOT_CHECK`, except `by-hand` for a commit that is already on main (section 8).
 
 | Id | Check | `PASS` when | Settings in the policy | Approval |
 | --- | --- | --- | --- | --- |
-| MG-01 | Policy | The policy in `base` and the one in `candidate` both parse, have every key of the template, and hold no placeholder | | None |
+| MG-01 | Policy | The policy in `base` and the one in `candidate` both parse, have every key of the template in the `lifecycle.yaml` beside them, and hold no placeholder | | None |
 | MG-02 | Not paused | No pause is open, or only `record_paths` change | | None |
 | MG-03 | Merges cleanly | `head` merges into `base` without a conflict | | None |
 | MG-04 | Build and types | The command exits 0, with warnings treated as errors | `checks.build_and_types` | None |
@@ -93,18 +93,22 @@ What the words mean:
 - **Changed** means different in `candidate` and `base`. A renamed file counts with both names.
 - **Code** is every file in `code_paths` that is not in `test_paths` or `generated_paths`. A change without code passes MG-10, MG-11 and MG-12, and so does one whose code has no line that can run, for MG-10, or be changed into a fault, for MG-12. A change without new or changed tests passes MG-11, and MG-12 decides.
 - **MG-04 to MG-12.** The commands come from the policy, but files they read, such as `package.json`, can come from the change. A project has to protect those files.
-- **MG-06 and MG-09.** If `base` cannot run its tests or its scan, for example because main is broken, they compare with the last settled commit that could.
+- **MG-06 and MG-09.** If `base` cannot run its tests or its scan, for example because main is broken, they compare with the last settled commit that could. MG-09 scans `base` again each time, because a scanner can learn of new faults overnight.
 - **MG-11.** A test also fails here when it only misses the code it imports. That proves little, so MG-12 has to pass too.
-- **MG-12.** The bot picks the faults from `head` and a secret of its own, so that an author cannot try commits until the easy ones come up. A run that never ends counts as caught. The ones not caught are listed.
+- **MG-12.** The bot picks the faults from the changed code lines and a secret of its own, so the same code always gets the same faults. Those that were not caught stay in the set of that pull request, so an author cannot try versions until easy ones come up. A run that never ends counts as caught. The ones not caught are listed.
 - **Loosened assertions** cannot be found reliably without judgment. MG-12 and the review have to catch them.
 
 **MG-16, Reviewed.** It proves that a review of this exact change took place, not that the reviewer was right. A change to `record_paths` only passes without one. Any other passes when:
 
 1. Every report for this ticket has the bot's valid signature and names this repository. All of them count, also when a review was run again.
 2. The first report covers the whole change. Each later one starts at the commit where the one before it ended. After the last one, only `record_paths` changed.
-3. Each report lists what the reviewer was given, and that is exactly what the bot builds from those commits, the rules, the findings still open, and the ticket and its specification as they now stand. If the ticket or the specification changes, the review starts again.
+3. Each report lists what the reviewer was given, and that is exactly what the bot builds from those commits, the rules, the findings still open, and the description and acceptance criteria of the ticket and its specification as they now stand.
 4. The bot itself started every session, new, with the prompt `Independent_Review` and nothing else in it.
-5. No BLOCKING finding is open. It closes only when a later report, about a changed commit, says that its evidence was repeated and the fault is gone, or when a person dismisses it.
+5. No BLOCKING finding is open. It closes only when a later report, about a changed commit, says that its evidence was repeated and the fault is gone, or when a person dismisses it. A dismissal holds for that finding, also after later commits.
+
+The review starts again when those criteria or the specification change, when work starts on a new branch, or when the bot gets a new key. Conditions 2 and 3 then look only at the reports since. Findings still open in older ones are given to the new review and stay open until it closes them.
+
+The Builder disputes a finding by giving the reason on the pull request. The bot marks it `DISPUTED`, tells a person once, and gives the reason to no reviewer. If only disputed findings are open, the approval is what is missing. If the person signs `refuse`, they are open again.
 
 The findings are a model's opinion. They can stop a merge. A review without findings only means that the other checks decide.
 
@@ -112,7 +116,7 @@ The findings are a model's opinion. They can stop a merge. A review without find
 
 | Id | Case | `PASS` when | Checks that do not apply |
 | --- | --- | --- | --- |
-| MG-17 | A revert that someone asked for | The files are exactly what `git revert` of the named commits gives. If a person signed for one of them, it needs the approval `revert` | MG-10, MG-11 and MG-12, because this code was on main before. MG-06 applies, but tests that came with the reverted commits do not count as gone |
+| MG-17 | A revert that someone asked for | Outside `record_paths`, the files are exactly what `git revert` of the named commits gives, the newest first and with `-m 1` for a merge commit. Nothing in `record_paths` is taken back. If a person signed for one of them, it needs the approval `revert` | MG-10, MG-11 and MG-12, because this code was on main before. MG-06 applies, but tests that came with the reverted commits do not count as gone |
 | MG-18 | A restore by the bot | The files are exactly those of the settled commit | All others, because this state has passed |
 
 ## 6. Evidence
@@ -120,10 +124,13 @@ The findings are a model's opinion. They can stop a merge. A review without find
 | Evidence | Form | Signed by |
 | --- | --- | --- |
 | Review report | `review_report.yaml` as in the lifecycle's template. The bot commits it to the branch, in `verification/`, in a directory named after the ticket. The signature covers the bytes of the file with the value of `signature` empty | The bot |
-| Approval | A signed git tag `approve/<commit>/<reason>` on that commit. The message names the repository and the commit. A dismissal has the finding in its reason, and the digest of its report in the message | A person |
+| Approval | A signed git tag `approve/<commit>/<reason>` on that commit. The message names the repository. A dismissal has the finding in its reason, and the digest of its report in the message | A person |
+| Refusal | A signed git tag `refuse/<commit>`, with the same message. It ends the waiting for an approval | A person |
 | Resume | A signed git tag `resume/<pause id>` on the commit from which to go on. The bot gives every pause a new id, so a tag works once | A person |
 | Receipt | A block at the end of the squash commit's message | The bot |
-| Settled | A signed git tag `settled/<commit>`, whose message says how: `start`, `merge`, `late`, `by-hand` or `restore`, with the results of all checks. A commit judged late, signed for or restored has no receipt, and this tag is its record | The bot |
+| Settled | A signed git tag `settled/<commit>`, whose message says how: `start`, `merge`, `late`, `by-hand` or `restore`, with the results of all checks. For a commit that was judged late, signed for or restored, this tag is its receipt | The bot |
+
+The name inside a signed tag has to be the name of the ref that points to it. Commit, reason and pause are read from there, so that a signature given for one purpose is worth nothing for another.
 
 An approval or a review of a commit stays valid while only `record_paths` change after it. It also counts for a commit on main whose files are exactly that commit merged into its parent, so nothing is lost if a person presses the merge button.
 
@@ -153,16 +160,16 @@ The keys:
 
 ## 7. What the bot does
 
-**Switching it on.** A person gives the bot, outside the repository, the name of the repository, the commit to start from, and their public key. That commit has to be on main and contain a policy that passes MG-01. It becomes the settled commit, so it and all older ones are left alone. The bot starts the same way if it loses its state.
+**Switching it on.** A person gives the bot, outside the repository, the name of the repository, the commit to start from, and their public key. That commit has to be on main and contain a policy that passes MG-01 and that was signed off at step 0.3. The bot first runs the checks of step 5 below on it. If one cannot run, it does not start. If one fails, it opens a ticket for the repair. The commit then becomes the settled one, recorded in `gate_log.yaml` with the subject `merge-gate-start`, so it and all older ones are left alone. The bot starts the same way if it loses its state.
 
 **The loop.** It runs after every push, and at the latest when the time between two runs is over.
 
-1. If the newest commit on main is not the settled one, do section 8 first.
-2. Take the next request: reverts that someone asked for first, then in the order they came. Start a review if there is no valid one. Run the checks, the cheap ones first (MG-01 to MG-03 and MG-13 to MG-16). What is known about `base` from settling it is not run again.
-3. If one does not pass, write the results to the pull request and take the next request. This one gets another turn when it has a new commit or a new approval, a pause ends, or main has moved. A conflict (MG-03) goes back to the Builder and uses up no attempt.
-4. If all pass, build one commit with the parent `base`, the files of `candidate` and the receipt, and push it to main **without force**. If git rejects the push, main has moved: go back to 1. Then close the pull request with a link to the commit.
+1. If the newest commit on main is not the settled one, do section 8 first. If its files are those of the settled commit, only settle it.
+2. Take the next request: reverts that someone asked for first, then in the order they came. Run the checks, the cheap ones first: MG-01 to MG-03 and MG-13 to MG-15, then the commands. If all of these pass and there is no valid review, start one, and take the next request until it is there. Except for MG-09, what is known about `base` from settling it is not run again.
+3. If one does not pass, write the results to the pull request and take the next request. This one gets another turn when it has a new commit or a new approval, a pause ends, main has moved, or, after `COULD_NOT_CHECK`, an hour has passed. A conflict (MG-03) goes back to the Builder and uses up no attempt.
+4. If all pass, and the pull request is still open, ready and has the same code, build one commit with the parent `base`, the files of `candidate` and the receipt, and push it to main **without force**. If the push is rejected because main has moved, go back to 1. If it is rejected for any other reason, that is `COULD_NOT_CHECK`. Then close the pull request with a link to the commit.
 5. Run MG-04, MG-05, MG-07, MG-08 and MG-09 on main, and whatever the project runs only there. If they pass, the commit is settled.
-6. If one fails, run it three times on this commit and on its parent:
+6. If one fails, run it three times on this commit and on its parent. If several fail and the outcomes differ, a restore comes before a pause, and a pause before settling.
 
 | This commit | Its parent | Then |
 | --- | --- | --- |
@@ -171,35 +178,35 @@ The keys:
 | Anything else | | Settle it, and open a ticket for the unreliable check |
 | Either gives `COULD_NOT_CHECK` | | Pause |
 
-Nobody is asked unless an approval is missing or a pause is open. If the bot stops half way, it starts again at 1: a commit with a valid receipt whose `base` is the settled commit continues at 5. Closing a pull request and reopening a ticket can be repeated without harm, so the bot does both again whenever main shows that they are due.
+Nobody is asked unless an approval is missing or a pause is open. If the bot stops half way, it starts again at 1: a commit with a valid receipt whose `base` is the settled commit continues at 5. Before it closes, opens or reopens anything, it looks whether that was already done for the same commit.
 
-**Restore.** Add a commit on top of main with exactly the files of the settled commit, and settle it.
+**Restore.** Only if the newest commit on main is the last one that was judged. Otherwise section 8 judges the rest first. Add a commit on top of main with exactly the files of the settled commit, naming that commit and the failed run, and settle it. If the push is rejected, go back to 1. Log entries that this takes out go back in with the next change to records.
 
-**Reopen.** Reopen the ticket's issue with a link to the restoring commit and the failure log, with secrets removed. The Planner sets the ticket back to `READY`. The next attempt starts a new branch from the restored main.
+**Reopen.** Once for each restore or revert, and never for a cancelled ticket, reopen the ticket's issue with a link to the restoring commit and the failure log, with secrets removed. The Planner sets the ticket back to `READY`. The next attempt starts a new branch from the restored main.
 
-**Revert on request.** When a pull request whose commit is on main gets the label `revert-agent`, whether GitHub shows it as merged or as closed, open a pull request with the `git revert` of its commit. It passes the gate like any other change, with the exceptions in MG-17. Once it is settled, reopen the ticket as after a restore. If there is a conflict, open a ticket for the Builder instead. Whoever sets the label only asks for a change and gets no more power than that.
+**Revert on request.** When a pull request whose commit is on main gets the label `revert-agent`, whether GitHub shows it as merged or as closed, open a pull request with the `git revert` of its commit or commits, and take the label off. It names the reverted ticket, and the review judges it against the request to revert, not against the ticket's criteria. It passes the gate like any other change, with the exceptions in MG-17. Once it is settled, reopen the ticket as after a restore. If there is a conflict, open a ticket for the Builder instead. Whoever sets the label only asks for a change and gets no more power than that.
 
-**Pauses.** While one is open, nothing merges, but a restore still works.
+**Pauses.** While one is open, nothing merges except changes to `record_paths`, and those only when main is settled. A restore still works.
 
 | Pause | What ends it |
 | --- | --- |
 | Restores and reverts reached `max_reverts_per_ticket`, or `max_reverts_per_hour` within 60 minutes | `resume`. The counts start again at zero |
 | Main has a commit that is not settled | Settling it (section 8) |
-| History was rewritten, or a check could not run three times | `resume`. The commit that the tag is on becomes the settled one, as `by-hand`, if it is on main and its policy passes MG-01 |
+| History was rewritten, or a check could not run in step 6 | `resume`. The commit that the tag is on becomes the settled one, as `by-hand`, if it is on main and its policy passes MG-01 |
 
 ## 8. Something else is on main
 
 1. **The settled commit is no longer part of main.** Someone rewrote the history. Pause and tell a person, with the id of the settled commit, so that they can bring it back. The bot never force-pushes.
-2. **There are commits after the settled one.** Pause, and judge them one at a time, the oldest first, along the first parents. `base` is the settled commit and `head` the next one. All checks apply except MG-02. The ticket is the one that the commit or its pull request names. If there is none, the bot opens one, and the review judges the commit against the living documents of the lifecycle.
+2. **There are commits after the settled one.** Pause, and judge them one at a time, the oldest first. They are the commits that `git log --first-parent --ancestry-path <settled>..main` lists. Commits behind a merge commit are judged and counted with it, because a merge can leave out what is on main. `base` is the settled commit and `head` the next one. All checks apply except MG-02. The ticket is the one that the commit or its pull request names. If there is none, the bot opens one, and the review judges the commit against the living documents of the lifecycle.
 
 | Result | Then |
 | --- | --- |
 | All pass | Settle it as `late`, and go on with the next commit |
-| Only an approval is missing, or a check could not run | Tell a person, and wait as long as it takes |
-| A check failed, and there are newer commits | Judge it together with the next one, which may repair it |
-| A check failed, and it is the newest | Tell a person at once what is there, what failed and how to sign for it. Restore when `bypass_grace_minutes` have passed since then on the bot's own clock, unless there are more than `max_commits_taken_out` commits to take out. Those wait for a person |
+| Only an approval is missing, or a check could not run | Tell a person, and wait as long as it takes. `refuse` makes it a failed check |
+| A check failed or an undisputed BLOCKING finding is open, and there are newer commits | Judge it together with the next one, which may repair it |
+| The same, and it is the newest | Run what failed three times on both, as in step 6. If only that failed and step 6 would settle the commit, settle it as `late`. Otherwise tell a person at once what is there, what failed and how to sign for it. Restore when `bypass_grace_minutes` have passed since then on the bot's own clock, unless there are more than `max_commits_taken_out` commits to take out. Those wait for a person |
 
-The approval `by-hand` on a commit settles it and all before it, whatever failed, except MG-01: without a policy that it can read, the gate cannot go on.
+The approval `by-hand` on a commit settles it and all before it, whatever failed, except MG-01: without a policy that it can read, the gate cannot go on. After a restore it has no effect. After a secret (MG-08), only a signature keeps the commit, because no later one can repair it.
 
 So a good merge by hand passes, and nobody has to do anything. One that only lacks an approval waits for it. Only a failure is taken out, together with what was pushed on top of it before anyone repaired it. All of that stays in the history. Git regards it as merged, so it comes back through a new branch that reverts the restoring commit.
 
@@ -211,7 +218,7 @@ In every agent session, hooks refuse:
 
 - **Merging a pull request** or turning on GitHub's auto-merge, whether with `gh`, the REST or GraphQL API, or a connector's tool.
 - **Changing main**: `git push` in any form that reaches it (`HEAD:main`, `+main`, `:main`, `--all`, `--mirror`, or a plain push from a branch that tracks it), and the API calls that write a ref, a file or a merge to it. Some of those use the default branch when none is named.
-- **Making, moving or deleting** tags named `approve/`, `resume/` or `settled/`.
+- **Making, moving or deleting** tags named `approve/`, `refuse/`, `resume/` or `settled/`.
 - **Changing the hooks** or their settings.
 
 A hook that cannot tell what a command would do refuses it, and says how to ask for a merge instead. Hooks save honest agents from mistakes. An agent that works around them is caught by section 8.
@@ -249,7 +256,12 @@ Each check needs at least one example for each of its three results. These shoul
 - A push that only touches a protected path and passes everything else: waits for a person, and is not taken out.
 - A check that crashes on a commit pushed by hand: waits, and nothing is taken out.
 - A merge by hand that passes, one that a person signs for, and one that nobody signs for.
-- A branch that takes main in as its second parent, pushed to main: restored to the settled files.
+- A commit that takes main in as its second parent and drops what was there: judged as one change against the settled commit.
+- A push by hand with an open BLOCKING finding: not a missing approval, so it is taken out unless a person signs.
+- A finding on a commit whose pull request then names another ticket: stays open.
+- A `size` approval whose tag object is also given the name of another approval: valid for `size` only.
+- A good push while the checks of the last merge still run, which then fail: judged before anything is restored.
+- A second attempt after a restore: the old reports do not block it, and their open findings do not get lost.
 - The label `revert-agent` on a change that tightened the policy: fails MG-14 without an approval.
 
 ## 12. Until it exists
