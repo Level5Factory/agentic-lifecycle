@@ -236,8 +236,8 @@ def check_core_rules(doc, steps):
     breach = policy["failure_taxonomy"]["Class_D_Guardrail_Breach"]
     if breach.get("resume_authorized_by") != HUMAN or breach.get("retryable") is not False:
         yield f"only {HUMAN} may allow work to resume after a Class D breach (CR-05)"
-    if not policy["failure_taxonomy"].get("Class_E_Broken_Main", {}).get("restore"):
-        yield "Class E has no rule to restore a broken main branch (CR-11)"
+    if not {"settled", "restore"} <= set(policy["failure_taxonomy"].get("Class_E_Broken_Main", {})):
+        yield "Class E does not say when a commit is settled and how main is restored (CR-11)"
 
 
 def check_artifacts(doc, steps):
