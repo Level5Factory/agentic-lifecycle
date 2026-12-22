@@ -1,12 +1,12 @@
 # Changelog
 
-## 4.0.0 (unfinished)
+## 4.0.0-dev
 
-Several changes are collected here, so that projects have to upgrade only once. Until this version has a date, use 3.0.0, from the last commit on `main` before this entry. It is a major version because of the new core rule.
+Several changes are collected here, so that projects have to upgrade only once. Until `-dev` is gone from the number, use 3.0.0, at the commit that merged pull request 3. It is a major version because of the new core rule.
 
-- **Three checks before anything becomes public** (`CR-12`, `flow_rules.going_public`), asked for by the maintainer. A program with private lists, the sender's own reading and a session that looks only for leaks each have to pass, on files, commit messages, comments and everything else that people outside can read. A review comes too late for this, because it takes place after the push. A leak that may be out already is told to Human_Operator in private, and nothing public points to it. That holds for records and tickets too, also for the ticket about a leaked secret (Class E).
+- **Three checks before anything becomes public** (`CR-12`, `flow_rules.going_public`), asked for by the maintainer. A program with private lists, the sender's own reading, and a new session or another person who looks only for leaks each have to pass, on files, commit messages, comments and everything else that people outside can read. A review comes too late for this, because it takes place after the push. A leak that may be out already is told to Human_Operator in private, and nothing public points to it, no record, ticket, review report or restore either. Work that leaked is not opened again before the leak is taken out. Human_Operator is also asked when something private is to go out, or when one of the checks cannot run.
 
-To upgrade: write down what is private in your project outside the repository, set up a program for the first check, and name further kinds of private information in `guardrail_policy.yaml` under `secrecy`.
+To upgrade a project that is public, or has a public part: write down what is private, outside the repository, and choose a program for the first check. Name further kinds of private information in `guardrail_policy.yaml` under `secrecy`, look once at what your workflows can print, and give your agents a private way to reach Human_Operator. The gate of 0.2 asks for all of this.
 
 ## 3.0.0 (2026-12-22)
 

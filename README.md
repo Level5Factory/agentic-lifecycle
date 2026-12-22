@@ -20,7 +20,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
 ## Follow it in your project
 
-1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise. A version that the [changelog](CHANGELOG.md) calls unfinished still changes: take the one before it.
+1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise. A version that ends in `-dev` is unfinished and still changes: take the one before it.
 
    ```sh
    mkdir -p governance && cd governance
@@ -44,7 +44,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
    ```bash
    SRC=$(mktemp -d)
-   REF=$(sed -n "/^lifecycle:/,/^[^ #[:space:]]/s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z.]*\).*/\1/p" governance/lifecycle-adoption.yaml)
+   REF=$(sed -n "/^lifecycle:/,/^[^ #[:space:]]/s/^  ref: *[\"']\{0,1\}\([0-9A-Za-z][0-9A-Za-z.-]*\).*/\1/p" governance/lifecycle-adoption.yaml)
    git clone -q https://github.com/Level5Factory/agentic-lifecycle "$SRC" &&
      git -C "$SRC" merge-base --is-ancestor "$REF" origin/main &&
      git -C "$SRC" checkout -q --detach "$REF" &&
@@ -86,7 +86,9 @@ The merge bot that does all of this does not exist yet, so nothing enforces it. 
 
 ### Before anything becomes public
 
-Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session that knows nothing of the work (`flow_rules.going_public`). Keep the lists outside the repository. If something may be out already, the agent tells you in private and writes nothing about it in public. In a private project the rule starts to matter on the day it becomes public: check its whole history first.
+Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session or another person that knows nothing of the work (`flow_rules.going_public`). If something may be out already, the agent tells you in private and writes nothing about it in public.
+
+Set this up at step 0.2: write the lists, keep them outside the repository, choose the program, and give your agents a private way to reach you. Until then they publish nothing. In a private project the rule asks for nothing until the day it becomes public. Then the whole history, the old comments and the logs go out at once, so check them before.
 
 ### What you can change
 
@@ -109,6 +111,8 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 | Major | A project on the older version would have to change its files or its way of working |
 | Minor | Something is added that projects can ignore |
 | Patch | Wording is clearer and nothing else changes |
+
+Several changes can be collected under one new version, so that projects upgrade once. Its number ends in `-dev` until the last of them is on `main`.
 
 To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml`, update the version and `ref` in your adoption record, and run the check. `lifecycle.yaml` and the adoption record are signed files, so pass steps 0.1 to 0.3 before you work under the new version.
 
