@@ -624,6 +624,19 @@ def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
     assert not any("above the same one" in problem for problem in v.check_adoption(doc, record))
 
 
+@pytest.mark.parametrize("where, words", [
+    (("artifact_templates", "qa_policy", "checks", "security"), "that the last settled commit on main"),
+    (("backlog_policy", "urgent"), "security scans, none older than a day, of the last settled commit on main and of what is released"),
+    (("routing_rubric", "model_selection", "handing_over"), "gets only what isolation there lists for its round"),
+    (("flow_rules", "gate_decided_by"), "nobody can pass it that way"),
+])
+def test_corrections_from_reviews_stay(where, words):
+    text = LIFECYCLE
+    for key in where:
+        text = text[key]
+    assert words in text
+
+
 def test_command_passes_on_the_real_file_and_a_filled_record(tmp_path, capsys, record):
     code, out = run(tmp_path, capsys, yaml.safe_dump(record), ROOT / "lifecycle.yaml", "--adoption", "FILE")
     assert (code, out.count("OK")) == (0, 1)
