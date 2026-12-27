@@ -98,7 +98,7 @@ LIFECYCLE_FAULTS = {
     "improvement.progress has no stalled": lambda d: d["improvement"]["progress"].pop("stalled"),
     "Class C has no end": lambda d: failures(d, "Class_C_Budget_Overrun").pop("on_repeated_overrun"),
     "document_plan and document_lifecycle.kinds name different": lambda d: d["document_lifecycle"]["kinds"].pop("WIKI"),
-    "human_in_the_loop_triggers does not name document_lifecycle.withdraw": lambda d: put(d["escalation_and_retry_policy"], "human_in_the_loop_triggers", ["(document_lifecycle.publish)"]),
+    "human_in_the_loop_triggers does not name document_lifecycle.correct": lambda d: put(d["escalation_and_retry_policy"], "human_in_the_loop_triggers", ["(document_lifecycle.publish)"]),
     "human_in_the_loop_triggers does not name document_lifecycle.publish": lambda d: put(d["escalation_and_retry_policy"], "human_in_the_loop_triggers", ["When a paper goes out."]),
     "human_in_the_loop_triggers does not name adoption.tools.another_machine": lambda d: d["escalation_and_retry_policy"]["human_in_the_loop_triggers"].pop(-3),
     "document_lifecycle.plan mentions step 2.9.6": lambda d: put(d["document_lifecycle"], "plan", "As in 2.9.6."),
@@ -328,6 +328,11 @@ def test_whoever_checks_a_document_gets_the_plan_and_the_sources():
     prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
     assert "what the documents rest on that the gate asks about, also if it is a record" in str(steps["2.3.2"]["isolation"]["sees"])
     assert "what the documents rest on that the change touches or makes due" in prompt and "whether the change leaves it true (document_lifecycle.check)" in prompt
+
+
+def test_no_ticket_has_a_criterion_about_a_document():
+    assert "acceptance_criteria: # none about a document" in (ROOT / "lifecycle.yaml").read_text(encoding="utf-8")
+    assert "acceptance_criteria (none about a document)" in LIFECYCLE["system_prompts"]["Planner"]["template"]
 
 
 def test_every_status_of_a_document_is_explained():

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6535827f9e331b2c134dba56f8e8b98090b275201c368f954b1be580ead82207",
+  "pageVersion": "sha256:e54301af0f73ad0969cb4f414b76aeb60bba1de236b92e9c25dcf9eb9d8fdb0b",
   "claims": [
     {
       "id": "claim_e59702b71de94ff3a4127812f723fa12",
@@ -111,11 +111,11 @@
       "statement": "The tests check that no text of the lifecycle is lost and that nothing comes twice.",
       "evidence": [
         {
-          "resource": "repo://tests/test_guide.py#L142-L144",
+          "resource": "repo://tests/test_guide.py#L141-L143",
           "version": "repo-lines-v1:sha256:281755956bbc29cd96c7608d2feff7338284bc768a0358d9149d9c1e95242466:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2U3ZTcxZWY5MzEyYjMxYmVjYTBhMGQ1ODVmYWE2MGMwNzM5NzU3OThkMzQ2ZGM1MWUwZjI5MWJmMTEzYjRkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE0MGVkYTc2ZDMyNGI5MTBjODZlYTE0Njk4Yzg0ZmYzMzc4MDA2NzZjZWM3ZmQwNTk4YjJmZTk2OGU3MzE4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzA3YjJkMjliMGZiYThkZjE3MDZjNTdlZTQ0YmUzMTg3MjI3ZGYxODQ3OWQyMTQ2MWFmMDU1MTZhYWUyNmQ0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTA4M2NkNGI1NGRmZjNmN2MxYTNlOWU4ZGY4MzU2MGY0Yzk5ZDdjMDI2YTNhNjcwZGY3MmJjMjU3N2NiOGRiNyJ9"
         },
         {
-          "resource": "repo://tests/test_guide.py#L224-L226",
+          "resource": "repo://tests/test_guide.py#L223-L225",
           "version": "repo-lines-v1:sha256:71acbe84e2f6eba237564e32d768afb12da5ea810e9ccde29243abfc3711c1fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU5OGM2MTA5YTM5ZTkxMTU1MDYwY2Y1Mzc1NDE2YmIxZjNmNmU4NWM2NzRjYzhiNmM3Mjc3ZWMwYWU3Nzk4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQwMTc2ZGE5YTgzODFiYjNkMzYzNmUzYWI5MDNiYjFmMDc0Mjk3YTRiNGU1Nzc3ZDg1YzMyOWRiNWFlZTBjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmM2ZTE3ZTRiY2Q2ZTE5OTUyNGU1NDEzYWMzODBiZTM0YTAwODhlMzE4NThhMmIxZDQ3ZWVlNzFjN2RiNjkxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY0NjkzZDY4MWZmNjU5NGQ1YzAyMWRiYjUwOWYxNGQyYzRmYWU3MTAxMTVjOTg0YmVkM2U2ZDJjMzYyMWQ5ZiJ9"
         }
       ]
@@ -125,7 +125,7 @@
       "statement": "A test holds the names and the size in templates/prompteng.toml against the lifecycle.",
       "evidence": [
         {
-          "resource": "repo://tests/test_guide.py#L413-L421",
+          "resource": "repo://tests/test_guide.py#L412-L420",
           "version": "repo-lines-v1:sha256:e8d3634a25050acca7a117a42e6dda01860ca163abb162af9e3ae84ff1006c88:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdhZmYxYjdhZmZhYzliNGI4OWM4ZWE0MzEyOTQ2ZmRiMjIxYjJjNzExYzBmNjc1MWEwNzU0ZjIyNmNlZjg5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBiMGRhODAzMWQ2YzIzMTRhNmNiNTliYTYxNjNjYzE2ZWZiNzU4YjM3YWE4NTFjYWU5MTRkMmFmZjA2Mzk4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNlMGFmZjg3YTgzMzlmMjNjZWVlYzI5MDdhNTBjNDEwMzkxNzY2YzUwZTVkZmM3YmM4ZjM0NzIwZTFjMjNiYiJ9"
         }
       ]
@@ -153,6 +153,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T17:38:05.418Z"
+    "at": "2026-12-27T18:04:04.264Z"
   }
 }

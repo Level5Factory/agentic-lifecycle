@@ -9,7 +9,7 @@ links:
     to: concepts-lifecycle-file
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T17:53:13.168Z
+    at: 2026-12-27T18:03:12.398Z
 sources:
   - id: openwiki-source-ed7f7179a13ceb9b0f408e1d
     resource: repo://scripts/validate_lifecycle.py

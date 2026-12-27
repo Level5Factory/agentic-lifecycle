@@ -52,7 +52,7 @@ ALSO = {
     "document_lifecycle.write": ["1.3.1", "2.3.1", "2.4.2", "3.2.2"],
     "document_lifecycle.check": ["1.3.1", "2.4.2", "3.2.2"],
     "document_lifecycle.publish": ["1.3.1", "1.3.2", "2.3.4"],
-    **{f"document_lifecycle.{rule}": ["4.2"] for rule in ("correct", "withdraw")},
+    "document_lifecycle.correct": ["4.2"],
     "routing_rubric.tiers": ["2.2.1"],
     **{f"review_standard.{rule}": ["4.1", "4.2"] for rule in ("areas", "severity")},
     **{f"Class_E_Broken_Main.{rule}": ["2.3.3"] for rule in ("settled", "order", "requested_revert", "circuit_breaker")},

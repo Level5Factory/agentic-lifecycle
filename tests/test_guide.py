@@ -127,7 +127,6 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "publish: \"At 1.3.2": "1.3.1 1.3.2 2.3.4",
         "keep_true": "2.3.1 2.3.2 4.2",
         "correct: \"DOC": "4.2",
-        "withdraw: \"DOC": "4.2",
         "age: \"Documents": "4.1",
         "gate_decided_by": " ".join(STEPS),
     }.items(),

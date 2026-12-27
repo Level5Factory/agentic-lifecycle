@@ -206,7 +206,7 @@ escalation_and_retry_policy:
     - "Class E: merging is paused, a commit got onto main without passing, a check cannot run on main, a secret has to be revoked, something private may be public or is to go out, or a check for leaks cannot run (flow_rules.going_public), or work that this person ordered out, blocked, deferred or cancelled is to go on (2.3.4, flow_rules.human_decisions). Or the merge gate is to start (flow_rules.merge_gate_start)."
     - "Work has stalled, and only this person knows the answer or may end it (improvement.progress.then)."
     - "A service is to be decommissioned (3.2.2)."
-    - "A PUBLICATION in document_plan.yaml is to go out, or to be corrected or withdrawn (document_lifecycle.publish, document_lifecycle.withdraw)."
+    - "A PUBLICATION in document_plan.yaml is to go out, or to be corrected or withdrawn (document_lifecycle.publish, document_lifecycle.correct)."
     - "What another machine costs or is sent is to change (adoption.tools.another_machine)."
     - "A report about the lifecycle is ready to leave the project, or there are issues or branches that only this person decides on (4.2, backlog_policy.closing)."
     - "A route above, or the exception_approver of a guardrail, names Human_Operator."
@@ -478,26 +478,24 @@ improvement:
 # How documents and reports are planned, written, checked, published, kept true and withdrawn
 # ------------------------------------------------------------------------------
 document_lifecycle:
-  starts: "With the first entry in document_plan.yaml, which the Planner makes once somebody who took no part in the work needs a document. Documents that are there already are entered when a ticket touches them, not all at once."
+  starts: "With the first entry in document_plan.yaml, which the Planner makes once somebody who took no part in the work needs a document. Documents that are there already are entered when a ticket touches them, not all at once. A document in a folder where its author may not write waits until autonomy_matrix.yaml has been signed with that folder (0.3)."
   kinds: # each for readers who took no part in the work; other files only serve the next step
     DOCUMENTATION: "How to use, run or change the product as it is now, in README.md and a folder such as docs/. The Builder writes it."
     WIKI: "How the code works now. The Builder has it written from the code by a tool that notes which lines each statement rests on."
     REPORT: "What was found, done or decided up to a date, such as feasibility_report.md, dev_closure_summary.md or the post-mortem of an incident. Whoever leads the step writes it."
     PUBLICATION: "A paper, an article, a talk or the like, for a place that is not the project's own. From what the records show, the Researcher writes it in research/ at 1.3.1, or the Builder in a ticket."
 
-  plan: "When the Planner scopes research (1.1.1), writes a small change (2.1.1), cuts work into tickets (2.2.1) or closes an incident (3.2.2), they enter each document that is needed in document_plan.yaml, with the ticket for what it describes, if there is one. That ticket gets no acceptance criterion about the document, because the tasks in reader_test take its place. They ask first what readers need and nobody has written. A document by which nobody would do or decide anything is not written. One document explains a thing, and the others link to it."
+  plan: "When the Planner scopes research (1.1.1), writes a small change (2.1.1), cuts work into tickets (2.2.1) or closes an incident (3.2.2), they enter each document that is needed in document_plan.yaml, with the ticket for what it describes, if there is one. They ask first what readers need and nobody has written. A document by which nobody would do or decide anything is not written. One document explains a thing, and the others link to it."
 
   write: "DOCUMENTATION and WIKI are out with the merge, so what is not released yet names the version that brings it. A REPORT begins with its answer, or with the decision that it asks for. It gives numbers with their range, period and number of cases, names the record behind each claim about the work, and says what was not looked at, what speaks against it and what did not work. It never takes the place of an older one, but gets a subdirectory for its cycle, release or incident. A PUBLICATION names as its author a person who answers for it, never an agent, and any text says that AI wrote it where the law or its place asks for that. How to write is in the project's own file that project.writing_standard in the adoption record names. Before the check, the author tries the links and the examples, asks whether the reader finds what each task needs, compares each statement with its source, and only then works on the wording. Later changes touch only the passages that need it."
 
   check: "A session that did not write the document opens the source of each new or changed statement on which a reader would act. It also does the tasks in reader_test that these bear on, with nothing but the document, to find what is missing. If it manages them, that proves little. It also compares the text with document_lifecycle.write. For a change to main this session is the reviewer (2.3.2), and for a document among the records whoever decides the gate of its step."
 
-  publish: "At 1.3.2 and 2.3.4 the Planner enters PUBLISHED for each document that is out, and as checked_at the commit on main at which it was found true. For the others they do that at 4.2 (document_lifecycle.keep_true). A PUBLICATION goes out only once they have asked Human_Operator, who approves this very text for that place (flow_rules.human_decisions), anew after any change, also in a record, and sends it off or says who does."
+  publish: "At 1.3.2 and 2.3.4, or else at 4.2, the Planner enters PUBLISHED for each document that is out, and as checked_at the commit on main at which it was found true. A PUBLICATION goes out only once they have asked Human_Operator, who approves this very text for that place (flow_rules.human_decisions), anew after any change, also in a record, and sends it off or says who does."
 
-  keep_true: "An entry that is not WITHDRAWN is due when it is DOUBTED, or PLANNED although its ticket or step is over, when something in rests_on has changed since checked_at, when its look_again_at has come, or when somebody had to ask what it should have told them. A WIKI's own tool says when it is due, and is told of each correction. In a ticket the Builder writes the documents that name it, corrects the others in document_plan.yaml that it makes wrong, and leaves the rest as they are, which the reviewer checks. At 4.2 the Planner goes through all that are due: what is out and right gets PUBLISHED, a new checked_at and, if needed, look_again_at, and what is missing or wrong becomes a ticket. For a REPORT or PUBLICATION, see document_lifecycle.publish, document_lifecycle.correct and document_lifecycle.withdraw."
+  keep_true: "An entry that is not WITHDRAWN is due when it is DOUBTED, or PLANNED although its ticket or step is over, when something in rests_on has changed since checked_at, when its look_again_at has come, or when somebody had to ask what it should have told them. A WIKI's own tool says when it is due, and is told of each correction. In a ticket the Builder writes the documents that name it, corrects the others in document_plan.yaml that it makes wrong, and leaves the rest alone. The reviewer checks that. At 4.2 the Planner goes through all that are due. What is out and right gets PUBLISHED, a new checked_at and, if needed, look_again_at. A PUBLICATION that is not out yet needs the approval of Human_Operator first (document_lifecycle.publish). What is missing gets a ticket or a place in the next cycle (1.1.1), or its entry goes. For what is wrong, document_lifecycle.correct says what to do."
 
-  correct: "DOCUMENTATION and a WIKI are just changed. If a REPORT or PUBLICATION has reached its readers, an error that could change what they do or conclude is corrected in place, with a dated note at the top on what was wrong, and they are told. While it is unclear whether a conclusion holds, the note says so, and the status is DOUBTED."
-
-  withdraw: "DOCUMENTATION that describes nothing any more is deleted, with its entry and the links to it. A REPORT or PUBLICATION whose conclusion no longer holds becomes WITHDRAWN: it stays where it is, with a note at the top on since when and why, and the Planner looks for what rests on it in other documents, tickets and knowledge_archive_entry.yaml. Human_Operator asks the place of a PUBLICATION to correct or withdraw it."
+  correct: "DOCUMENTATION and a WIKI are changed in a ticket, or deleted, with the entry and all links, once they describe nothing any more. In a REPORT or PUBLICATION that has reached its readers, whoever leads the step that wrote it corrects what could change what they do or conclude, with a dated note at the top on what was wrong, and tells them. While it is unclear whether a conclusion holds, the note says so, and the status is DOUBTED. If it does not hold, that is WITHDRAWN: the document stays, the note says since when and why, and the Planner looks for what rests on it in documents, tickets and knowledge_archive_entry.yaml. Human_Operator asks the place of a PUBLICATION to correct or withdraw it."
 
   measures: # for 4.1
     statements: "Of up to 20 statements picked at random from published documents, how many are wrong when the Verifier opens their sources. And which errors readers reported, each with the check that should have found it."
@@ -784,7 +782,7 @@ lifecycle:
             gate_decided_by: ["automated_check"]
             estimates: { comprehension: "H", action: "M" }
             isolation: # the reviewer starts in a new session and is given nothing else
-              sees: ["the diff and the code it applies to, without commit messages and records (flow_rules.reaching_main), but with the names of the records it changes", "the ticket, with every change to its criteria since it was first READY, and the specification it traces to", "for a change without a ticket, the step that asked for it", "for a requested revert, the request and the reverted commits, against which it is judged instead", "qa_policy.yaml, guardrail_policy.yaml and the repository's rules", "whether people outside the project can or will read the change, and what Human_Operator has allowed to go out in it", "document_plan.yaml, if there is one, what the documents rest on that the gate asks about, also if it is a record, and the standard in project.writing_standard"]
+              sees: ["the diff and the code it applies to, without commit messages and records (flow_rules.reaching_main), but with the names of the records it changes", "the ticket, with every change to its criteria since it was first READY, and the specification it traces to", "for a change without a ticket, the step that asked for it", "for a requested revert, the request and the reverted commits, against which it is judged instead", "qa_policy.yaml, guardrail_policy.yaml and the repository's rules", "whether people outside the project can or will read the change, and what Human_Operator has allowed to go out in it", "document_plan.yaml as it is on main, if there is one, what the documents rest on that the gate asks about, also if it is a record, and the standard in project.writing_standard"]
               never_sees: ["the author's reasoning, plan or chat", "the author's summary of the change"]
               first_round: "The whole change, with every finding from other changes for the same ticket or the same work that Human_Operator has not dismissed."
               later_rounds: "What changed since the last reviewed commit, with the open findings in the reviewers' own words. Another session does it, repeats the evidence of each finding, and reopens what earlier rounds passed only with proof of a new fault."
@@ -1303,23 +1301,23 @@ artifact_templates:
         run_with: [] # for each conversation that worked on it, such as { for: "action", level: "M", vendor: "", model: "", effort: "", cost: 0 }, with every cost in the same unit
         status: "READY | IN_PROGRESS | BLOCKED | IMPLEMENTED | VERIFIED_CLOSED | DEFERRED | CANCELLED"
         status_reason: "" # needed for BLOCKED, DEFERRED and CANCELLED
-        acceptance_criteria:
+        acceptance_criteria: # none about a document, which has its reader_test; [] if a ticket is only for one
           - "Criterion 1 verifiable by automated test"
         dependencies: []
 
   # Phase 1.1.1, 1.3.2, 2.1.1, 2.2.1, 2.3.4, 3.2.2 & 4.2
-  document_plan: # document_lifecycle says how it is used
+  document_plan: # see document_lifecycle
     file: "document_plan.yaml"
     owner: "Planner"
     cycle_id: "cycle-001"
     documents: # earlier ones stay, unless the document is deleted
-      - path: "docs/set-up.md" # for a REPORT, with the subdirectory for its cycle, release or incident
+      - path: "docs/set-up.md"
         kind: "DOCUMENTATION | WIKI | REPORT | PUBLICATION"
         reader: "Who reads it, and what they know already"
         purpose: "What this reader can do or decide with it"
-        reader_test: ["A task that this reader has to manage with this document alone"]
+        reader_test: ["A task that this reader has to manage with it alone"]
         ticket: "TKT-001" # the one in which it is written or changed; "" if none
-        rests_on: ["/src/config/"] # paths as in code_paths of qa_policy.yaml; [] if nothing here decides whether it is true, or for a WIKI with its own list
+        rests_on: ["/src/config/"] # paths as in code_paths of qa_policy.yaml; [] if no file here decides whether it is true, or for a WIKI
         status: "PLANNED | PUBLISHED | DOUBTED | WITHDRAWN"
         checked_at: "" # the commit on main at which somebody last found it true
         address: "" # where a PUBLICATION is out
@@ -1631,7 +1629,7 @@ system_prompts:
 
       EXECUTION PROTOCOL:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
-      2. Whenever you write or change a ticket: Assign each TKT-* explicit acceptance_criteria, a token and time cap, and dual effort estimates (comprehension and action), starting from the levels of its issues, so the router selects optimal models during 2.3.1.
+      2. Whenever you write or change a ticket: Assign each TKT-* explicit acceptance_criteria (none about a document), a token and time cap, and dual effort estimates (comprehension and action), starting from the levels of its issues, so the router selects optimal models during 2.3.1.
       3. When scheduling (2.2.2): Verify execution_dag.yaml is strictly acyclic (DAG) and separates independent parallel lanes cleanly.
       4. On a Class C cutoff of 2.3.1, and on Class B once tier_3_exhausted is reached: Split oversized tickets into smaller atomic sub-tickets and re-estimate effort scores rather than retrying monolithic prompts.
       5. When a problem needs a HOTFIX (2.1.1, 3.2.2): It skips planning, never verification. It enters at 2.3.1 and must pass 2.4.1.

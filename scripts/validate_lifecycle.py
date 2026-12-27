@@ -71,7 +71,7 @@ IMPROVEMENT_RULES = {
     "verification_methods": ("everything_else", "counts_only_if"), "progress": ("before", "stalled", "then"),
     "measures": ("effectiveness", "output", "efficiency", "process", "tools", "use"), "retrospective": ("look_back", "look_outside", "look_further", "changes"),
 }  # fmt: skip
-DOCUMENT_RULES = {"starts", "kinds", "plan", "write", "check", "publish", "keep_true", "correct", "withdraw", "measures"}
+DOCUMENT_RULES = {"starts", "kinds", "plan", "write", "check", "publish", "keep_true", "correct", "measures"}
 GATES = {  # what the gate of a step has to name
     "1.1.1": ["improvement.progress.before"],
     "1.2.3": ["improvement.progress"],
@@ -83,7 +83,7 @@ GATES = {  # what the gate of a step has to name
     "4.1": ["review_standard.evaluation", "improvement.measures", "document_lifecycle.measures"],
     "4.2": ["backlog_policy.triage", "branch_cleanup.others", "review_standard.follow_up", "review_standard.changes", "improvement.retrospective", "document_lifecycle.keep_true"],
 }
-ASKED = ("document_lifecycle.publish", "document_lifecycle.withdraw", "adoption.tools.another_machine")  # rules that ask Human_Operator, and which only a trigger lets an agent ask
+ASKED = ("document_lifecycle.publish", "document_lifecycle.correct", "adoption.tools.another_machine")  # rules that ask Human_Operator, and which only a trigger lets an agent ask
 LOOP_ENDS = {"person", "wait", "cap", "list", "service"}
 CONTEXTS = ("stage", "role", "task", "situation")
 CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
