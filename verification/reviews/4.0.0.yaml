@@ -59,5 +59,6 @@ guide:
   round-7: { commit: "9d349e3", verdict: "PASS", blocking: "None. Four smaller points: three settled with the policy settings, and the fourth, a rule that could come twice, does not happen" }
 policy-settings:
   round-1: { commit: "draft", verdict: "PASS", blocking: "None. Fourteen smaller findings, RV-01 to RV-14. All but RV-09 and RV-14 were settled before the push" }
-open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, A4 and I2 of round 6 of pull request 7, and ZD-10 to ZD-12. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
+  round-2: { commit: "ad7c619", verdict: "BLOCK", blocking: "Two findings: the reviewer was told to put faults into code where that role may not write, and a release branch asked a person for more than before. Corrected, with its eleven smaller points" }
+open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, A4 and I2 of round 6 of pull request 7, ZD-10 to ZD-12, and RV-09 and RV-14. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
 lesson: "A session that is asked for the complete list finds several faults at once, and a second one that looks only at the corrections finds most of the rest. Where serious faults went on, a simpler rule settled them, and another patch did not."
