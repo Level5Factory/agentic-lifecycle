@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:42bd01dc9a0b3fcf9c60d1082c2082f6db150d97dd601a5b5749f7fe64bc04f9",
+  "pageVersion": "sha256:6aad414c578852600bf6962f07de4292d6c76d7c1391ccdbb0da03df38e3fef1",
   "claims": [
     {
       "id": "claim_76a735f824e749c393936faceabf19ae",
       "statement": "A refinement pass goes from feedback to a change, a changelog entry, a review and a merge.",
       "evidence": [
         {
-          "resource": "repo://README.md#L176-L180",
+          "resource": "repo://README.md#L186-L190",
           "version": "repo-lines-v1:sha256:6c82e0c3ae493219efe84aa3898b2936a3adba52eeef8b84ddfc26bfaf97f1e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzcyYTFkNjA3NjQwMmEwZDJkYzA5YTJiOGQ4MmRkZWJhYzI2NjI1OWRiYjZhZWVhZGUzMTQyMjFkZTc3ZGQyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmVlZDg2OTY3NTNmNzUxZjRlZDZlMjAxYWVhYzhlYzI3ZWM5ZTI0ZDkyNDU4NzNjNzhmOTE4ZTRmNTIwNGJmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2VmYmQ0ZGQyZmE1MjM3NzRmMTEwZjhmODExZDg5ZDIwMWFjNjUxMzM5NTZjOWViODZhNmI5MjFhMmQ2MjgxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjliMTM0MTQzNjhkMDI5Y2FlNWViMTMzNDlmZWY2NTY3ZGJjMzI0ZGYwYmNhOWI2NzU5MDI5YmIzNGIwMTYyYyJ9"
         }
       ]
@@ -51,7 +51,7 @@
       "statement": "The validator reports names in texts that lead nowhere.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L465-L468",
+          "resource": "repo://scripts/validate_lifecycle.py#L480-L483",
           "version": "repo-lines-v1:sha256:09658e5964fb9d94d807d0c15c30ad186634e1b0b9e50f391b25b7101ece8022:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY4OWM3ZTA0ZmQzY2FmODQwMjE5ZTIxZDVmZDk0YmIzY2I0MjRkNTZiMjE1MDBhOWU4MjkwZmYxOWMxNzk2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdkOThmNjIxOTY2NzkxMDBmMTY4ODY5MDUzYzk1YzMxYmNhYWMzZWYzZjM2MGM2N2E3OTM3ZTBjZGQ5OTA1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Q0ZjZkNTcxOTE2NTZlNTQ0MWJjYTcyNjY1MmNlNzE4YjIxMjg5ODAzYjY1MzYxNWZkMjBhZmI5MjQ3M2I5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFkMmMyZDQyMDMyM2Q3MzA3ZmZhYjdhODU3ZmY2MzU0NjE2MWMyZDgxM2NlNWFjNWIxZTMxNTBiMzhkNWY4OCJ9"
         }
       ]
@@ -101,7 +101,7 @@
       "statement": "Major, minor and patch depend on what a project has to change.",
       "evidence": [
         {
-          "resource": "repo://README.md#L184-L186",
+          "resource": "repo://README.md#L194-L196",
           "version": "repo-lines-v1:sha256:e8c915a1d4ed6ae051415f063be1635c5a0236476325666d1ad72cbefe3d9027:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGE4NjAyZDk5NzllNjI2MWJmYWI4MTg5YzUwMGY2MjE3MGFhNmVjOGZmODMwZGU4MTU5YmY3MDBhMDRlNmZmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYwY2Q3YTcyOWM5MWFkYWZlODhlYzg4NTkzMDg3YWYxOTI3YzEyY2UwYzYwN2Y3NjAyZWQ1Y2MzMDhlOWVjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjliMTM0MTQzNjhkMDI5Y2FlNWViMTMzNDlmZWY2NTY3ZGJjMzI0ZGYwYmNhOWI2NzU5MDI5YmIzNGIwMTYyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDAwMTM0NjU3MDYwNzczZWUyMmRiZjgyNjNlNmM1MjZmMjBlZDVhOWEwNDExZjZmNTMxYWNjNjM0NWYzMzNmNSJ9"
         }
       ]
@@ -111,7 +111,7 @@
       "statement": "The number ends in -dev until the last collected change is on main.",
       "evidence": [
         {
-          "resource": "repo://README.md#L188-L188",
+          "resource": "repo://README.md#L198-L198",
           "version": "repo-lines-v1:sha256:0b8a3f7bc597f575ac6c4d0447cb517f8930e255006b2561a21433295f99fa1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI4YTNmN2JjNTk3ZjU3NWFjNmM0ZDA0NDdjYjUxN2Y4OTMwZTI1NTAwNmIyNTYxYTIxNDMzMjk1Zjk5ZmExYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI4YTNmN2JjNTk3ZjU3NWFjNmM0ZDA0NDdjYjUxN2Y4OTMwZTI1NTAwNmIyNTYxYTIxNDMzMjk1Zjk5ZmExYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FkOWZmZDQxYTU0ZThhOGI4NDVlOGE4NWFkMWRkOThmNWQzZDZiZGRjMmQ3NTkzZGY4MWUyMDhjMmMxZWZjZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJlMWZiYzk3MWViNzUwN2ExZTBmMTIyYzc1MjdlOTQ4OWJhNTY5ODc5ZDM5YzI5MGE3NTAzNjBkYTE1ZmYzNSJ9"
         }
       ]
@@ -149,10 +149,20 @@
           "version": "repo-lines-v1:sha256:27fc039f86f5d737e595d42881d8592b17204813d064ded70219bc6a1875185f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdmYzAzOWY4NmY1ZDczN2U1OTVkNDI4ODFkODU5MmIxNzIwNDgxM2QwNjRkZWQ3MDIxOWJjNmExODc1MTg1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdmYzAzOWY4NmY1ZDczN2U1OTVkNDI4ODFkODU5MmIxNzIwNDgxM2QwNjRkZWQ3MDIxOWJjNmExODc1MTg1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJhMTBjMWI2YWViYTllZGFiNTM1OGE2ZTViZGU0ODc1NmE1ZWI2NGU4MmVlNmFmYzJmMTAzNDBlOGQzN2Q4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWUxYTA2NDhmNjE1NWY0MjlkNzc5MmRmY2Q1MGEyZGIyNGM0NjQxMzkxNmQ1MjM5ZmUwM2E0NmFkM2MxMWUwZSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_0538bf924230408e8af46b9ea8bb5384",
+      "statement": "improvement/ says how this repository looks at its own work and at the state of the art each week.",
+      "evidence": [
+        {
+          "resource": "repo://improvement/README.md#L3-L3",
+          "version": "repo-lines-v1:sha256:3478dfb567366364905652e78dae643b5ad2aa60397987f56b063f0312e678a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ3OGRmYjU2NzM2NjM2NDkwNTY1MmU3OGRhZTY0M2I1YWQyYWE2MDM5Nzk4N2Y1NmIwNjNmMDMxMmU2NzhhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ3OGRmYjU2NzM2NjM2NDkwNTY1MmU3OGRhZTY0M2I1YWQyYWE2MDM5Nzk4N2Y1NmIwNjNmMDMxMmU2NzhhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzk5YTBkODc1NDFjZTE3NDdhYzRkMzA2MTg2MTZmMjZhNGFlZGNjMzYyMGE5YzNjMGU4NzFhYzE3ZjYxZjVhMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2FlZDg5YmU2NjgxZWFjZGVkNDg3ZjcyYzBjNTkwNTk5NDE1YTA1ZjJiODFjYjM2ZjUxZjU5ZTRmN2RhY2Y0OCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T16:23:04.294Z"
+    "at": "2026-12-27T16:37:22.619Z"
   }
 }

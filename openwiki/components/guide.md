@@ -11,7 +11,7 @@ links:
     to: components-validator
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:23:04.294Z
+    at: 2026-12-27T16:37:22.619Z
 sources:
   - id: openwiki-source-cc803c8036cd043e351c012e
     resource: repo://scripts/guide.py

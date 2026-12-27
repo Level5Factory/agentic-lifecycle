@@ -11,7 +11,7 @@ links:
     to: processes-change-to-main
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:23:04.294Z
+    at: 2026-12-27T16:37:22.619Z
 sources:
   - id: openwiki-source-cd9ba4e69e55e460553a85cc
     resource: repo://.github/workflows/checks.yml
@@ -21,6 +21,8 @@ sources:
     resource: repo://.github/workflows/review-and-merge.yml
   - id: openwiki-source-a736b983c012f5103111ccde
     resource: repo://audit_logs/gate_log.yaml
+  - id: openwiki-source-9c822946822325733cd4daf0
+    resource: repo://improvement/README.md
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
   - id: openwiki-source-cc803c8036cd043e351c012e

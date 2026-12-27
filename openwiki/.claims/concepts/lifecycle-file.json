@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9d2685bf16cf0a144b03d97c82ccd8661abf75c9fa7781635085201a5d205507",
+  "pageVersion": "sha256:97b26f07187bb219808d10eb645555d0adbcc03ffe1d10afc62c1232598e2468",
   "claims": [
     {
       "id": "claim_991f2165b1be4ba5bc1786ca013a8717",
@@ -17,8 +17,8 @@
       "statement": "automated_check means that a command which the project names decides the gate, and the lead cannot override it.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L225-L225",
-          "version": "repo-lines-v1:sha256:d67e37532f94f65d29c08ef3a77cbfc77577b176bc6853e60606160b4255d1cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY3ZTM3NTMyZjk0ZjY1ZDI5YzA4ZWYzYTc3Y2JmYzc3NTc3YjE3NmJjNjg1M2U2MDYwNjE2MGI0MjU1ZDFjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY3ZTM3NTMyZjk0ZjY1ZDI5YzA4ZWYzYTc3Y2JmYzc3NTc3YjE3NmJjNjg1M2U2MDYwNjE2MGI0MjU1ZDFjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjE0NTc0ZjY5ZmZjMWU4ZGYyODA4YzczNjA3NzYzZjdiZjM5ZDMxYmMyZTdiOTExM2I2MjFhYzQzZGI0NTUwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRlODhmOGJmOWRhNTk4ZjYwYjg2ZjVlYmE1YTk5MWQyOTg4MDM1NTAyMzBjMTAwYzc3MjFlNmI2MmFjODY4MyJ9"
+          "resource": "repo://lifecycle.yaml#L227-L227",
+          "version": "repo-lines-v1:sha256:3d6c399c52fd82a67745878db299730cf16e61f441b670dfaa88814ab4869972:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q2YzM5OWM1MmZkODJhNjc3NDU4NzhkYjI5OTczMGNmMTZlNjFmNDQxYjY3MGRmYWE4ODgxNGFiNDg2OTk3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q2YzM5OWM1MmZkODJhNjc3NDU4NzhkYjI5OTczMGNmMTZlNjFmNDQxYjY3MGRmYWE4ODgxNGFiNDg2OTk3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjE0NTc0ZjY5ZmZjMWU4ZGYyODA4YzczNjA3NzYzZjdiZjM5ZDMxYmMyZTdiOTExM2I2MjFhYzQzZGI0NTUwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRlODhmOGJmOWRhNTk4ZjYwYjg2ZjVlYmE1YTk5MWQyOTg4MDM1NTAyMzBjMTAwYzc3MjFlNmI2MmFjODY4MyJ9"
         }
       ]
     },
@@ -37,7 +37,7 @@
       "statement": "Transitions are checked from top to bottom, the first that applies is taken, and one that leads out of the profile is skipped, except between 2.3.1 and 2.3.3.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L218-L218",
+          "resource": "repo://lifecycle.yaml#L219-L219",
           "version": "repo-lines-v1:sha256:c56e93e2803b016e508a406ed3aab6b4d0c101243c55ae4d1e8b4ac382c61ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU2ZTkzZTI4MDNiMDE2ZTUwOGE0MDZlZDNhYWI2YjRkMGMxMDEyNDNjNTVhZTRkMWU4YjRhYzM4MmM2MWJhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU2ZTkzZTI4MDNiMDE2ZTUwOGE0MDZlZDNhYWI2YjRkMGMxMDEyNDNjNTVhZTRkMWU4YjRhYzM4MmM2MWJhNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODNiNGM4YTFkMjIzOWYyNDcxN2JiMzVmNTcxOTRiNzEyOTIyODU1MTM1YjUxMDg0ZjQ4NDIyYzA3NzAwMDdiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjc1ZDBkYWVjMTdiM2Y0ZThhODBjMzcwMDMyMzE4ZTQ0ZTAzNzI0MDljZDZhOWNiMDYwNDE3M2M4OTMxYTJiMyJ9"
         }
       ]
@@ -47,7 +47,7 @@
       "statement": "There are five profiles, and each has the phases 0 and 4.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L327-L342",
+          "resource": "repo://lifecycle.yaml#L336-L351",
           "version": "repo-lines-v1:sha256:bd284572b87bb05afd165596edfefbf60d1e266f8bcb7dc871ab83fd0622f3d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MTdmOWNkYzhkNTU2ZWI2ZDk1MjlhNjU2NTViOGJmOGY1MDI5ZTEzN2MyZmUzMDAyM2JlZmZiZDc0MzM2MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Nzk2OTg4MzNkYWExOGY4MTFiZGM0MTBiYzkzNjJkZTY3ODc4NjczZTAwZmVkMDc4MDU1OGZmMGM3YjRmNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMGM3NGU2YzBmMWI5YjQ2ZGExNTUyZmQzMjEyYjkxNzNiYTYzNTBmYTQ0MjlhMmVhMzVmMzJiZmJjYjIyY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjNlMjAwMzIyNjU4YjM0YWQ4ODIzMTEwMmM3ODg5OGZhYzlhNmNmMGVlYzgxNTQ3Nzk5MThjZWVlMDdjZmIifQ"
         }
       ]
@@ -57,7 +57,7 @@
       "statement": "There are twelve core rules that no project drops.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L344-L357",
+          "resource": "repo://lifecycle.yaml#L353-L366",
           "version": "repo-lines-v1:sha256:3cb38179d83b721f2edc6fa6090822d8659585e45b30b97dff67e0e3777b495b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2ExODAwYjY5ZGViMGQwNmMxOWI4ZWFhMDRlODM2OWFlOTZhMWRhODA5NGQ1ZWMzOWM4MjQ2NDFhMGEyOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZmIyNTg3NjFkYzk4NWNjOGYzM2YyNzBlYzIzNTdhNTUzZjRkZmUwZTZhOTFiYzhjNGViYWZmMWJiNjNlMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNmNiYjE5NGVmZjk4NDg3YTM4NzJmODUzZGVlM2M3ZWVkYzI3Y2YwNGYwOTc5NWU3ZGNmZmE1YzgyZTlkNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzOGJjZTM5YWQ5ODk5ZTNlMjBhYzk1NmQzYWVjYjAzYzc3ODg2NWY3ZGNiZTFiNTk2YjcyMTAwN2IwNjQ5NzMifQ"
         }
       ]
@@ -67,7 +67,7 @@
       "statement": "The signed files are six, and lifecycle.yaml and the adoption record are among them.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L242-L242",
+          "resource": "repo://lifecycle.yaml#L244-L244",
           "version": "repo-lines-v1:sha256:b824db6bb459cb63477686ef1d685c916c8e395786b44e3dd59c6eba1395e587:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgyNGRiNmJiNDU5Y2I2MzQ3NzY4NmVmMWQ2ODVjOTE2YzhlMzk1Nzg2YjQ0ZTNkZDU5YzZlYmExMzk1ZTU4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgyNGRiNmJiNDU5Y2I2MzQ3NzY4NmVmMWQ2ODVjOTE2YzhlMzk1Nzg2YjQ0ZTNkZDU5YzZlYmExMzk1ZTU4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzNjYTZiOTFlYzFmMzAzOWNkY2JjMDg1NjU4NjZkMWY0ODhiZWFjZTAwYzJmNDYxNWIwZjhjOWUyYzA0ZWE5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYThiZTU1ZjViNWRhNWI2NWI2ZWM3Yjg1NDc2NGY5MDdiZjE4ZGU1MGJkMTJjY2ExZmFlNWEzOTJlMGZhMDMyYiJ9"
         }
       ]
@@ -77,7 +77,7 @@
       "statement": "A signed file changes only through 0.1 to 0.3, and the last signed version applies until 0.3 passes.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L243-L243",
+          "resource": "repo://lifecycle.yaml#L245-L245",
           "version": "repo-lines-v1:sha256:353c72de18c6ed30f857caeabc3dd236bba6ea9a31113c3cf7470f650a7ae66f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzUzYzcyZGUxOGM2ZWQzMGY4NTdjYWVhYmMzZGQyMzZiYmE2ZWE5YTMxMTEzYzNjZjc0NzBmNjUwYTdhZTY2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzUzYzcyZGUxOGM2ZWQzMGY4NTdjYWVhYmMzZGQyMzZiYmE2ZWE5YTMxMTEzYzNjZjc0NzBmNjUwYTdhZTY2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmVjNWQzNTk5YmI2M2FiODk5Yjk5ZGViZDNjODAwOTFhMGRhYTJiM2M4MzMxOGNkYmNjOWFjOTZjZWE2M2UwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTFmYWY3ODdhZGE5MWNlZWYzMWZkYzhmNDk0MDFkNmE4NWU1MjI1OGMyNjM1ZDlhODdmZGZjNzBkODBkZmQ0NyJ9"
         }
       ]
@@ -121,7 +121,7 @@
           "version": "repo-lines-v1:sha256:60f3bb7efb61867b79c56a3c779491bfe544c55cdd56ac63b7b84d794917d66a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmM2JiN2VmYjYxODY3Yjc5YzU2YTNjNzc5NDkxYmZlNTQ0YzU1Y2RkNTZhYzYzYjdiODRkNzk0OTE3ZDY2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmM2JiN2VmYjYxODY3Yjc5YzU2YTNjNzc5NDkxYmZlNTQ0YzU1Y2RkNTZhYzYzYjdiODRkNzk0OTE3ZDY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDNhM2I2YTU3M2NjYzA4NTkzYjgwOWU1ZDA4YWUwNjU4OTlhMWZhNjE5ZGQ1MDQ2NTY2N2U1MDE0ZDQ0ZDNlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWFiZTkwZWUzY2ZmOWYyYzM3N2M0ZTcwNGZlYTY5MjdlOWNmZDM2Mjc3NjBkYThiN2MzYWRlMTk2MWEzZDA0ZSJ9"
         },
         {
-          "resource": "repo://lifecycle.yaml#L356-L356",
+          "resource": "repo://lifecycle.yaml#L365-L365",
           "version": "repo-lines-v1:sha256:d1b13d4ac04d89b5059d97a03c2e28dbc98d7218079818e0edef23c44ea7ff75:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFiMTNkNGFjMDRkODliNTA1OWQ5N2EwM2MyZTI4ZGJjOThkNzIxODA3OTgxOGUwZWRlZjIzYzQ0ZWE3ZmY3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFiMTNkNGFjMDRkODliNTA1OWQ5N2EwM2MyZTI4ZGJjOThkNzIxODA3OTgxOGUwZWRlZjIzYzQ0ZWE3ZmY3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJjZGY3ZThjMmQ4ZDdhMTViNjdlM2ZlZTJkYzljNmVjMzI5MmUwNzc4ZWZhNzRkMjgwMzJjYjliNDg3Yzk4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkzZWZhOTdlOWEwYzc0Y2JkNzVmNTIyMDJiM2QyNDdmMjgzNWRkOTEwNDJlNjUzMDU5NjFhYmIxN2Q5NWM3ZiJ9"
         }
       ]
@@ -141,14 +141,24 @@
       "statement": "Any agent that can read and write files and run commands can take a role.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L324-L324",
+          "resource": "repo://lifecycle.yaml#L327-L327",
           "version": "repo-lines-v1:sha256:3ebe99840bdf7be40a3b71389856a33c85697ce050b2630eeee02563a7bf9212:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQyMzg1MmVjODNkYTE2NmRiYjgyOTQ5YTdlZjg3YmM0YjNhNThkYTUxOTRhODgyM2VkYWQ5YTZmYzViNTVjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDY0ZGRkMzQ5NDc5OTU5ODRiYTdkNDdjNzY1ZjI2NDU5MGJhMGU2YjhiYzdlZmZiYjY4MzcyYzRjMDY2ZTA5NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb473f32bc3d498ab3693812ad69d2a9",
+      "statement": "A transition that leads back either uses up an attempt or says in ends_by what ends it.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L222-L223",
+          "version": "repo-lines-v1:sha256:fbfaa254f312e9f4449f4333cbddfbd768187e683d62f6aaf4a622faef4181a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjVlYTk3MDg3NzUwODBlYjQ4OWM4NzQ3MWI2OGIwYzlkMTc5MTEwN2QzM2RmOWQ4M2RmNGU1YjkwMjBmMjRmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTEzZDg0ZTZhNmQ1ZTljYWU4Yzc1MzU3MDAwNmZmOTU2ZDkyZmFiMmUzOWRkYzJlMGQ5Mzk3MzA2NDc2NjQxYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzliZTkzM2IzZGM2NDQ5MjA5NjEyYjlkMWU4NTAxMTQyOWY2MDhkM2U2ZjhiOTc0MTFhZmEyNzM2Mjk1YmU2MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjE0NTc0ZjY5ZmZjMWU4ZGYyODA4YzczNjA3NzYzZjdiZjM5ZDMxYmMyZTdiOTExM2I2MjFhYzQzZGI0NTUwMSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T16:13:06.519Z"
+    "at": "2026-12-27T16:37:22.619Z"
   }
 }
