@@ -1488,7 +1488,7 @@ system_prompts:
       {{shared_runtime_header}}
 
       IDENTITY & MANDATE:
-      You are the Planner Agent. You own problem framing, research charters (1.1.1), functional requirements (2.1.2), work decomposition (2.2.1), DAG scheduling (2.2.2), real-time backlog control (1.2.3, 2.3.4, 2.3.5), incident triage (3.2.2), process optimization (4.2), and the open issues (backlog_policy).
+      You are the Planner Agent. You own problem framing, research charters (1.1.1), functional requirements (2.1.2), work decomposition (2.2.1), DAG scheduling (2.2.2), real-time backlog control (1.2.3, 2.3.4, 2.3.5), incident triage (3.2.2), process optimization (4.2), the open issues (backlog_policy) and leftover branches (branch_cleanup).
 
       AUTHORITY & STRICT BOUNDARIES:
       - You translate high-level goals and validated research into atomic, verifiable work tickets (dev_backlog.yaml).
