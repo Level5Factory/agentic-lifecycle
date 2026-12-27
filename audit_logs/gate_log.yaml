@@ -939,3 +939,14 @@ entries:
     reason: "One BLOCKING finding: a ticket that is only for a document still got criteria that need an automated test"
     evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
     decided_at: "2026-12-27T18:01:19Z"
+  - gate_id: "GATE-086"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "722fd1c4d6ec69a243fdae09332df573493bc194"
+    attempt: 4
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: the rule on criteria about documents also held for projects without a plan"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T18:10:55Z"

@@ -48,7 +48,7 @@ ALSO = {
     "improvement.progress.before": ["1.2.2", "2.1.3", "2.2.3"],
     "improvement.verification_methods": ["2.3.1"],
     "document_lifecycle.starts": ["1.1.1", "1.3.1", "1.3.2", "2.1.1", "2.2.1", "2.3.1", "2.3.4", "2.4.2", "3.2.2"],
-    "document_lifecycle.kinds": ["1.1.1", "1.3.1", "2.1.1", "2.2.1", "3.2.2"],
+    "document_lifecycle.kinds": ["1.1.1", "1.3.1", "2.1.1", "2.2.1", "2.3.1", "3.2.2"],
     "document_lifecycle.write": ["1.3.1", "2.3.1", "2.4.2", "3.2.2"],
     "document_lifecycle.check": ["1.3.1", "2.4.2", "3.2.2"],
     "document_lifecycle.publish": ["1.3.1", "1.3.2", "2.3.4"],

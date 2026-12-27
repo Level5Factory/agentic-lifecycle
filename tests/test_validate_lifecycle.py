@@ -304,10 +304,16 @@ def test_every_part_of_the_rules_for_documents_is_needed(doc, name):
     assert f"document_lifecycle has no {name}" in v.check_lifecycle(doc)
 
 
-@pytest.mark.parametrize("key", ["reader_test", "rests_on", "checked_at", "look_again_at"])
+@pytest.mark.parametrize("key", ["reader_test", "ticket", "rests_on", "checked_at", "look_again_at"])
 def test_the_plan_of_documents_has_what_its_rules_need(doc, key):
     doc["artifact_templates"]["document_plan"]["documents"][0].pop(key)
     assert f"document_plan and document_lifecycle do not both have {key}" in v.check_lifecycle(doc)
+
+
+def test_the_rules_for_documents_use_what_the_plan_has(doc):
+    rules = doc["document_lifecycle"]
+    rules["keep_true"] = rules["keep_true"].replace("rests_on", "a source")
+    assert "document_plan and document_lifecycle do not both have rests_on" in v.check_lifecycle(doc)
 
 
 def test_the_gates_ask_about_documents_only_where_a_plan_exists():
@@ -320,6 +326,8 @@ def test_the_gates_ask_about_documents_only_where_a_plan_exists():
     prompts = LIFECYCLE["system_prompts"]
     assert "with the documents in document_plan.yaml that name it" in prompts["Builder"]["template"] and "for each document in document_plan.yaml" in prompts["Independent_Review"]["template"]
     assert "the others in document_plan.yaml that it makes wrong" in LIFECYCLE["document_lifecycle"]["keep_true"]
+    assert "acceptance_criteria (none about a document in document_plan.yaml)" in prompts["Planner"]["template"]
+    assert "acceptance_criteria: # none about a document in document_plan.yaml, which has its reader_test" in (ROOT / "lifecycle.yaml").read_text(encoding="utf-8")
 
 
 def test_whoever_checks_a_document_gets_the_plan_and_the_sources():
@@ -328,11 +336,6 @@ def test_whoever_checks_a_document_gets_the_plan_and_the_sources():
     prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
     assert "what the documents rest on that the gate asks about, also if it is a record" in str(steps["2.3.2"]["isolation"]["sees"])
     assert "what the documents rest on that the change touches or makes due" in prompt and "whether the change leaves it true (document_lifecycle.check)" in prompt
-
-
-def test_no_ticket_has_a_criterion_about_a_document():
-    assert "acceptance_criteria: # none about a document" in (ROOT / "lifecycle.yaml").read_text(encoding="utf-8")
-    assert "acceptance_criteria (none about a document)" in LIFECYCLE["system_prompts"]["Planner"]["template"]
 
 
 def test_every_status_of_a_document_is_explained():
@@ -434,8 +437,9 @@ def test_the_ways_that_the_backlog_rule_needs_exist(step_id, words, to):
     assert any(words in move["when"] and move["to"] == to for move in step(LIFECYCLE, step_id)["transitions"])
 
 
-def test_a_missing_step_does_not_stop_the_check_of_the_backlog_rule(doc):
+def test_a_missing_step_does_not_stop_the_other_checks(doc):
     assert not list(v.check_backlog(doc, {}))
+    assert "4.2: the gate does not ask for backlog_policy.triage" in list(v.check_references(doc, {}))
 
 
 def test_nobody_runs_commands_from_an_issue_and_a_release_waits_for_its_issues():

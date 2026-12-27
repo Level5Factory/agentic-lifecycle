@@ -120,7 +120,7 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "look_back": "4.2",
         "shared_work": "2.2.3",
         "starts: \"With": "1.1.1 1.3.1 1.3.2 2.1.1 2.2.1 2.3.1 2.3.4 2.4.2 3.2.2",
-        "PUBLICATION: \"A paper": "1.1.1 1.3.1 2.1.1 2.2.1 3.2.2",
+        "PUBLICATION: \"A paper": "1.1.1 1.3.1 2.1.1 2.2.1 2.3.1 3.2.2",
         "plan: \"When": "1.1.1 2.1.1 2.2.1 3.2.2",
         "write: \"DOC": "1.3.1 2.3.1 2.4.2 3.2.2",
         "check: \"A session": "1.3.1 2.3.2 2.4.2 3.2.2",
