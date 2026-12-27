@@ -17,7 +17,7 @@ The lifecycle works with any agent program and with the models of any lab, also 
 
 **What is protected.** All these names are in `protected_paths` of `qa_policy.yaml` from the start, also those of programs that you do not use, because somebody may open the project with one of them. Add those of any other program, and any other file that you let one of these read, such as one that `context.fileName` names.
 
-**Who may write there.** The folders belong to Governance. The template of `autonomy_matrix.yaml` names `.agents/`. At step 0.3, add the folder of each program that the project uses, such as `.codex/`, to the `write_paths` of Governance. Until then it may write there anyway. There can be several, and `layout_overrides` needs no entry. The files in the root, such as `AGENTS.md` and `opencode.json`, belong to the Builder like all others there. A change to any of them is one to a protected path.
+**Who may write there.** The folders belong to Governance. The template of `autonomy_matrix.yaml` names `.agents/`. At step 0.3, add the folder of each program that the project uses, such as `.codex/`, to the `write_paths` of Governance. Before that step has passed for the first time, Governance may write there anyway. Later, the new version has to be signed first. There can be several, and `layout_overrides` needs no entry. The files in the root, such as `AGENTS.md` and `opencode.json`, belong to the Builder like all others there. A change to any of them is one to a protected path.
 
 ## A file for each level
 
@@ -39,7 +39,23 @@ The lifecycle works with any agent program and with the models of any lab, also 
   """
   ```
 
-**Several programs in one project** each get a line of their own under `[models]`, with a model for each level, and a section of their own under `[agents]`, with their own `files` and `template`. `models.py --agents` then writes the files of all, and `--vendor` asks for the model of one. This was tried with Claude Code and Codex.
+**Several programs in one project** each get their own models, files and template in `governance/models.toml`. `model_map` in the adoption record has room for one set of models, so those of the second program stand here:
+
+  ```toml
+  [models]
+  "claude" = { from = "governance/lifecycle-adoption.yaml#model_map" }
+  "codex" = { L = { model = "gpt-6-luna", effort = "low" }, M = { model = "gpt-6.2-sol", effort = "medium" }, H = { model = "gpt-6.2-sol", effort = "high" }, MAX = { model = "gpt-6.3-astra", effort = "high" } }
+
+  [agents."claude"]
+  files = ".claude/agents/level-{level}.md"
+  template = "governance/agent.md"
+
+  [agents."codex"]
+  files = ".codex/agents/level-{level}.toml"
+  template = "governance/agent.toml"
+  ```
+
+`models.py --agents` then writes the files of both, and `--vendor codex` asks for a model of the second one. Both were tried.
 
 In Claude Code, the variable `CLAUDE_CODE_EFFORT_LEVEL` overrides the effort in all of these files, so leave it unset.
 

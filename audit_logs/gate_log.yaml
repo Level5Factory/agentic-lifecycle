@@ -785,3 +785,14 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 0192535 by a session that neither wrote nor reviewed it"
     evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab", "https://github.com/Level5Factory/agentic-lifecycle/pull/25"]
     decided_at: "2026-12-27T15:33:06Z"
+  - gate_id: "GATE-072"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 26"
+    commit: "696e05c2787dd0216a63befee044cba2417683a5"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: a resume on another request let a possible leak in the first one go"
+    evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab-follow-up", "https://github.com/Level5Factory/agentic-lifecycle/pull/26"]
+    decided_at: "2026-12-27T15:41:03Z"

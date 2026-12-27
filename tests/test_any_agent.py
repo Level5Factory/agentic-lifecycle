@@ -44,7 +44,21 @@ def test_claude_code_gets_the_text_for_agents():  # it does not read AGENTS.md i
 
 
 def test_governance_may_write_the_files_for_agents_from_the_start():  # they are needed before 0.3, when the project gets its own permissions
-    assert "Governance may also write in the folder that each agent program of the project reads" in LIFE["flow_rules"]["before_the_first_sign_off"]
+    assert "the folder that each agent program of the project reads is among the WRITE_PATHS of Governance too" in LIFE["flow_rules"]["before_the_first_sign_off"]
+
+
+def test_gemini_cli_keeps_a_file_that_is_there_already():
+    assert '{"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}}' in PAGE
+
+
+def test_nobody_takes_the_folder_in_the_template_for_one_that_works():
+    assert '# files = "your-folder/level-{level}.md"\n' in (ROOT / "templates/models.toml").read_text(encoding="utf-8")
+
+
+def test_the_example_with_two_programs_is_whole():
+    example = tomllib.loads(re.search(r"```toml\n(  \[models\].*?)```", PAGE, re.S)[1].replace("\n  ", "\n").strip(" "))
+    assert set(example["models"]) == set(example["agents"]) == {"claude", "codex"}
+    assert set(example["models"]["codex"]) == set(LIFE["routing_rubric"]["tiers"])
 
 
 def test_branches_that_a_tool_cannot_see_to_be_in_use_are_listed():
