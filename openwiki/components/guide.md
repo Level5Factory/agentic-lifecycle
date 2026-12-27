@@ -11,7 +11,7 @@ links:
     to: components-validator
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:05:30.592Z
+    at: 2026-12-27T16:13:06.519Z
 sources:
   - id: openwiki-source-cc803c8036cd043e351c012e
     resource: repo://scripts/guide.py
@@ -32,7 +32,7 @@ The script changes no rule. `lifecycle.yaml` stays the source, and the guide is 
 
 | Function | What it adds | Who gets it |
 | --- | --- | --- |
-| `everybody` | The rules for every agent, how to read a step, what holds before anything becomes public, and the list of failure classes | Every agent, but how to start only those with a role of their own |
+| `everybody` | How to start, the rules for every agent, how to read a step, what holds before anything becomes public, and the list of failure classes | Every agent. Only the isolated reviewer does not get how to start |
 | `roles` | The prompt of the role with its permissions, and apart from it the lines of its protocol for certain steps | The role: the prompt at every step, those lines only at theirs |
 | `steps` | The step as it stands in the file, with who takes part, where its files go and which inputs are untrusted | Everybody at that step |
 | `rules` | Each rule that a step names, and those that apply there without being named | The steps in question |

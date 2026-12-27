@@ -6,7 +6,7 @@ description: How lifecycle.yaml is built, and how its steps, roles, gates, profi
 tags: [lifecycle, steps, roles, gates]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:05:05.984Z
+    at: 2026-12-27T16:13:06.519Z
 sources:
   - id: openwiki-source-cfac8d9a1ab0ff13d5f9057b
     resource: repo://lifecycle.yaml
@@ -48,7 +48,7 @@ The next steps are read from top to bottom, and the first that applies is taken.
 
 ## Profiles
 
-A project chooses one of five profiles, from `research` to `full`. All but `full` leave out whole phases, but none leaves out 0 or 4. Whatever the profile, a change to the main branch goes through 2.3.1 to 2.3.3: see [How a change reaches main](../processes/change-to-main.md).
+A project chooses one of five profiles, from `research` to `full`. All but `full` leave out whole phases, but none leaves out 0 or 4. Whatever the profile, a change to the main branch goes through 2.3.1 to 2.3.3. [How a change reaches main](../processes/change-to-main.md) has the two exceptions: records, and a commit that restores main.
 
 A project can change a lot under `may_tailor`, such as budgets, models and folder names. It has to keep twelve core rules, `CR-01` to `CR-12`. The most important ones are that no lead decides its own gate, that the person signs the files that bind the agents, and that only fixed checks allow a merge.
 

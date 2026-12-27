@@ -11,7 +11,7 @@ links:
     to: processes-change-to-main
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:05:30.592Z
+    at: 2026-12-27T16:13:06.519Z
 sources:
   - id: openwiki-source-cd9ba4e69e55e460553a85cc
     resource: repo://.github/workflows/checks.yml
@@ -59,7 +59,7 @@ generated: { by: "coding-agent/openwiki-0.11.0", at: "2026-12-27T15:55:12.457Z" 
 ## Change a rule
 
 1. State the rule once in `lifecycle.yaml`, and refer to it by name from other places. The validator finds names that lead nowhere.
-2. Look for what belongs to it: the protocol of a role in `system_prompts`, the form of a file in `artifact_templates`, the README, a template, or the specification of the merge gate.
+2. Look for what belongs to it: the protocol of a role in `system_prompts`, the form of a file in `artifact_templates`, the README, a template, the specification of the merge gate, and the pages of this wiki that say something about it.
 3. If the validator could have found the fault, add a check there and a case to its tests.
 4. If the rule applies at steps that do not name it, add it to `ALSO` in `scripts/guide.py`.
 5. Write into [`CHANGELOG.md`](../../CHANGELOG.md) what changes and what a project has to do when it upgrades.
@@ -91,7 +91,9 @@ Everything here is public. `flow_rules.going_public` asks for three checks befor
 
 ## This wiki
 
-The pages in `openwiki/` are written with [`tools/wiki.py`](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/documentation.md), which the organization shares. It remembers the lines that each statement rests on. After a larger change, `wiki.py due` names the statements whose lines have changed, and `wiki.py update` takes the corrected ones. The other files in `openwiki/` are generated, and nobody edits them by hand.
+An agent writes the pages in `openwiki/` and corrects them, and nothing does that by itself. If you change what a page says, edit the page in the same change. The tool `wiki.py` then takes the page over with `wiki.py update`. It also remembers the lines that each statement rests on, and `wiki.py due` names the statements whose lines have changed. Run that after each change to a rule. All other files in `openwiki/` come from the tool, and nobody edits them.
+
+[Its guide](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/documentation.md) and the tool itself are in `common-agent-infrastructure-operations`, which has the tools for all projects. The workflows above come from another repository, `agent-infrastructure-operations`.
 
 ## Versions
 

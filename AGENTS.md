@@ -14,3 +14,8 @@ This repository has a generated `openwiki/` evidence index. It is optional just-
 Use the repository's documented maintenance process to refresh generated pages after source changes. Check its configuration and completed runs before relying on automatic updates. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
 
 <!-- OPENWIKI:END -->
+
+## Before you push a change here
+
+- Run the validator and the whole test suite, however small the change is: `python scripts/validate_lifecycle.py lifecycle.yaml` and `python -m pytest -q`. The tests run on the real files, so a changed sentence can break one that does not seem to belong to it. This goes before the advice on validation above.
+- Nothing updates the wiki by itself. If a page is wrong or no longer fits, correct it as [Work on this repository](openwiki/processes/work-on-this-repository.md#this-wiki) says.
