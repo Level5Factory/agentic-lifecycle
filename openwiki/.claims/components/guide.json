@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7ddf4e86dc16a0880eaa068d62d8beddac2469869cc395210810252ceb7e3418",
+  "pageVersion": "sha256:95571b91758309b97b783133665eb7cb7c1cbed75d2d7b24a5c5cf9f85bbe6e1",
   "claims": [
     {
       "id": "claim_e59702b71de94ff3a4127812f723fa12",
@@ -139,10 +139,20 @@
           "version": "repo-lines-v1:sha256:8f0e5f4da4f9839972e44bd0c467c3a5dda5f96ecb3a2cceba039f050bebe04f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZmMjUyM2M2Mzk2ZTMxMTgyOTk5ZmY2MjRiOTAyZTI1YTUwZjgyYTQyODA3MzVhMGJkOWNhMjk5Mzk0ODU4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQyYjhkMjVjOTg3NmQ4YzZmNjkzZjdmYjY5YWNjZjI2ZWMwNmRhY2VjYjBiNTFmN2E4NzY2Yjc2MTQyNzRjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODNlMzY3MmNhNmQwMGNjMjcxODI4OTAwZWNkNWU5YWM2NTc1NGQ0YjZiODU5MzU1NDU4OWUyOWExYTQ4YjYwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU5NGRjODU1NDc5NTgyZjI1M2QwYTdlOTA3MjNmODU1MDZmYTQzMmU1YjhmOTQ5MGVjNzc1NjdiOTY1Y2Y0MyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_3cdfb2e0c85345928647d32f21739687",
+      "statement": "What a role writes in gate_log.yaml at a step is a part of its own, only for the roles that write there.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/guide.py#L205-L209",
+          "version": "repo-lines-v1:sha256:3152fef50b4908a8e8d6392640bc69d6d023eb042ce6adccc1dbcf8421a8459b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU2YWU4ZDVhYmQ3OGIyN2VlZGIwZDEzMjc2MTZkNGNjNTIzNGM2MDc4MmI3ODFiYzJmZDhlODZiZWE0YWNhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ5MGFiNTRiY2UwYzRkYTU1YTE1MGI3NjI4M2RhZDBjZjFmMzU4MGI5MmNlODFiNzc5Y2VkYmVkNDEzMzlmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmFlYjhiNjBlZjEyN2M3MGY5NGJiMjljYzAyNDMyYzMyMDYxNGQ1ZGQyZTlkYTk4MDkzMDZjNjFmY2ViZDRlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDIyMDk2ZTNiMmE1ZDVmZjBjNTI3ZWM0ZWQ5NGJhOTUzMzUwNzNkM2FiMTc1YzJjNTJhZWFjZWE1MWM5ZTA5NiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T16:37:22.619Z"
+    "at": "2026-12-27T16:40:15.744Z"
   }
 }

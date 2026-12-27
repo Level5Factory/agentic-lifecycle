@@ -11,7 +11,7 @@ links:
     to: processes-change-to-main
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:37:22.619Z
+    at: 2026-12-27T16:40:15.744Z
 sources:
   - id: openwiki-source-cd9ba4e69e55e460553a85cc
     resource: repo://.github/workflows/checks.yml
@@ -57,7 +57,7 @@ generated: { by: "coding-agent/openwiki-0.11.0", at: "2026-12-27T15:55:12.457Z" 
 | [`docs/agent-programs.md`](../../docs/agent-programs.md) | How four agent programs read the rules, and what was tried with them |
 | [`docs/tool-costs.md`](../../docs/tool-costs.md) | What the scripts and tests cost, and how to measure it |
 | `specs/` | Two tools that do not exist yet: the merge bot and a list of the issues to deal with |
-| [`improvement/`](../../improvement/README.md) | How this repository looks at its own work and at the state of the art each week, what is known, and which changes have to show that they help |
+| [`improvement/`](../../improvement/README.md) | How this repository looks regularly at its own work and at the state of the art, what is known, and which changes have to show that they help |
 | `verification/reviews/`, `audit_logs/` | The records of past changes |
 
 ## Change a rule
@@ -78,7 +78,7 @@ The tests run on the real files, not on small copies of them. So a change of a r
 | [`test_adoption_check.py`](../../tests/test_adoption_check.py) | The commands with which a project checks its copy |
 | [`test_guide.py`](../../tests/test_guide.py) | That each role gets what it needs at each step |
 | [`test_models_template.py`](../../tests/test_models_template.py) | That `templates/models.toml` says the same as `lifecycle.yaml` |
-| [`test_any_agent.py`](../../tests/test_any_agent.py) | That nothing a project copies works only with the agents of one lab |
+| [`test_any_agent.py`](../../tests/test_any_agent.py) | That nothing a project copies names one of the known labs, programs or models, apart from the files in `protected_paths`, and that the text for agents of any lab is there |
 
 ## Review and merge
 

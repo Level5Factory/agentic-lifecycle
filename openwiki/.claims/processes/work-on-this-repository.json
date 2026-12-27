@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6aad414c578852600bf6962f07de4292d6c76d7c1391ccdbb0da03df38e3fef1",
+  "pageVersion": "sha256:88b597ff86aeef775dda6f5ec57a7ae45983a20f25322f93c4ac0d46978d15d7",
   "claims": [
     {
       "id": "claim_76a735f824e749c393936faceabf19ae",
@@ -118,11 +118,15 @@
     },
     {
       "id": "claim_b1377fdb5ac145aa88260ac3716bb6f2",
-      "statement": "The tests check that nothing a project copies works only with the agents of one lab.",
+      "statement": "The tests check that the lifecycle and the templates name none of the known labs, programs or models, apart from the files in protected_paths.",
       "evidence": [
         {
-          "resource": "repo://tests/test_any_agent.py#L1-L1",
-          "version": "repo-lines-v1:sha256:0e4873a803a20669282a40f216b1d2fab61d09628301a212cfbaae68dfb41033:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0ODczYTgwM2EyMDY2OTI4MmE0MGYyMTZiMWQyZmFiNjFkMDk2MjgzMDFhMjEyY2ZiYWFlNjhkZmI0MTAzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0ODczYTgwM2EyMDY2OTI4MmE0MGYyMTZiMWQyZmFiNjFkMDk2MjgzMDFhMjEyY2ZiYWFlNjhkZmI0MTAzMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ3OWYyMjc5YmZlNzZhMGZmYmUxZGZjNDI0NjliNGI0MWM3ZWYyZGMxMzU3MTM3ZTgyNjVmYjk1M2RlYWZhNyJ9"
+          "resource": "repo://tests/test_any_agent.py#L16-L18",
+          "version": "repo-lines-v1:sha256:6c06dc1e68dfcd9cbddf8159df1d9626800f0148627fece19eb60f90c435570d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVlNjJjMzcxYmExMDdkNjQ0ODNmZDE3NGQ3Y2YxZDBmOGRmYzE0NDA1ZjQ5M2I3Y2E1NDY0ZjM5YjQyODNlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZkOGUxZWQzZTkwYTNjZjE4YzgyYzcyODMwNzc4YTc0YTJmYmJhMmQyZGY2M2I3YjEyNWE2NWE2YjM5NmY3OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjBjNGRlMDEwZWNiNTY1MDA4M2E0OGUyNjA2YzQ4MWFlOTA3MzYxZjFiYWEyYjVjMzM0ZGQ2YzE4Mjg4MTQ0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY4MGIwZjI5MjhhYzBkYmYzZGQ0YTMxZDVjMTZlOTE5OGEyOWE2MDg2ZDM5Y2ZiNTdjMjBmNjBiZTMzYTY1ZCJ9"
+        },
+        {
+          "resource": "repo://tests/test_any_agent.py#L69-L71",
+          "version": "repo-lines-v1:sha256:c3b518b8f9251adfb98398596406219d8746a4b9bacf57149d30546f9cb406ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhZDdlZTkxNTQ3YjUyYTBiNTMzM2E0MjQxZDU2YWQ1MGVlNTJkZDIwOWQ4MjFlMWUwNDg0YjQxNDVjMDYxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDM3Y2UxYzkwYmYyNDEzNDlhOTI4ZjQyNWVmMThkYTdiYzA1OTQ4NzQ5YjM1ZmIwOWIzODViNWYwMTlhNDhhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTVhZTdhMTVhYjI0OWU4ZDhhMjBlNGEwOGZjZjdhYmRlODRmMWUxNDRkNTc0Y2JjMjE4ZWNlNGMzYjk1NmZiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDIwNzI4N2JkZTA5NGY3YmY4ODExNTY3ODczNmI2ZDliYzFlZDdjOGM0OTg1YzA4YWZiNzUzMDlkM2M5ODA3OSJ9"
         }
       ]
     },
@@ -152,7 +156,7 @@
     },
     {
       "id": "claim_0538bf924230408e8af46b9ea8bb5384",
-      "statement": "improvement/ says how this repository looks at its own work and at the state of the art each week.",
+      "statement": "improvement/ says how this repository looks regularly at its own work and at the state of the art.",
       "evidence": [
         {
           "resource": "repo://improvement/README.md#L3-L3",
@@ -163,6 +167,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T16:37:22.619Z"
+    "at": "2026-12-27T16:40:15.744Z"
   }
 }
