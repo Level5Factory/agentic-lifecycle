@@ -311,9 +311,9 @@ branch_cleanup:
     - "The default branch and protected branches."
     - "A branch that a release was or will be built from, unless a tag holds its newest commit and no other release is to come from it."
     - "What project.keep_branches in lifecycle-adoption.yaml lists, such as branches whose name records or reserves a build number. Until the project has filled that in, no branch is deleted."
-  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those that have commits which main lacks, and no open change, on the list for Human_Operator (backlog_policy.closing), with what is on them. What this person drops is deleted. Without an answer it stays, and nobody asks again as long as the branch does not change."
+  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those that have commits which main lacks, and no open change, on the list for Human_Operator (backlog_policy.closing), with what is on them. What this person drops is deleted like the others, only without the first condition. Without an answer it stays, and nobody asks again as long as the branch does not change."
   how: "Look at all of this again right before deleting, and delete only if the branch still points to the commit that was looked at. The output of the run names each deleted branch with that commit, so that it can be made again as long as the platform keeps the commit."
-  who: "Whoever merges a change deletes its branch right afterwards. At 4.2 a tool that follows these rules goes through all of them. If it cannot find out whether one of them holds, the branch stays."
+  who: "Whoever merges a change deletes its branch right afterwards. At 4.2 the Planner starts a tool that follows these rules and goes through all of them. No role's permissions list deleting, because only the merge bot, or who stands in for it, and this tool do it. If the tool cannot find out whether one of them holds, the branch stays."
 
 # ------------------------------------------------------------------------------
 # 5. ADOPTION: HOW ANOTHER PROJECT FOLLOWS THIS LIFECYCLE
