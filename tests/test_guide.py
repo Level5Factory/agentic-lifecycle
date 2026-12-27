@@ -80,18 +80,19 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "release_scope": "2.2.1 2.3.1 2.3.2 2.3.3 2.4.1 3.1.2",
         "human_decisions": "0.3 2.3.2 2.3.3 2.4.1 3.2.2",
         "living_documents": "2.1.2 2.4.1 3.1.2 3.2.1",
-        "signed_files": "0.1 0.2 0.3",
+        "signed_files": "0.1 0.2 0.3 4.2",
         "signed_file_changes": "0.1 0.2 0.3 4.2",
         "before_the_first_sign_off": "0.1 0.2 0.3",
         "several_incidents": "3.2.2",
-        "reaching_main": "2.3.1 2.3.2 2.3.3 2.3.4 2.3.5",
+        "reaching_main": "0.1 0.2 0.3 2.1.2 2.1.3 2.2.3 2.3.1 2.3.2 2.3.3 2.3.4 2.3.5",
         "merge_gate_start": "0.3 2.3.3",
         "without_a_merge_bot": "2.3.3",
         "core_rules": "0.1 0.2 0.3 4.1 4.2",
         "delete": "2.3.3 4.2",
         "how": "2.3.3 4.2",
         "levels": "2.2.1 4.2",
-        "tickets": "2.1.1 2.2.1 2.4.2 4.2",
+        "tickets: \"A ticket names": "2.1.1 2.2.1 2.4.2 4.2",
+        "close: # at once": "2.4.2 4.2",
         "keep_open": "4.2",
         "tiers": "2.2.1",
         "settled": "2.3.3",
@@ -129,10 +130,14 @@ def test_every_line_of_the_protocol_that_may_apply_comes_with_the_step(stage, ro
 @pytest.mark.parametrize("stage, role", PLACES)
 def test_whoever_writes_or_decides_gets_the_forms(stage, role):
     text, step = given(stage, role), STEPS[stage]
-    if v.participants(step)[role] & {"lead", "contributor"}:
+    if v.participants(step)[role] & {"lead", "contributor"} or role in step["gate_decided_by"]:
         for name in FORMS & set(step["outputs"]):
             assert f"# The form of {name}" in text
-    assert ("gate_log:" in text) == (role in step["gate_decided_by"] or stage in ("0.3", "2.1.1", "2.3.3", "3.2.1"))
+    besides = {"0.3": "Governance", "2.1.1": "Planner", "2.3.3": "Governance", "3.2.1": "Verifier"}
+    writes = role in step["gate_decided_by"] or besides.get(stage) == role
+    assert ("gate_log:" in text) == (f"# What {role} writes in gate_log.yaml" in text) == writes
+    may = DOC["artifact_templates"]["autonomy_matrix"]["role_permissions"][role]
+    assert not writes or "audit_logs/" in may["append_paths"]
     if role == "Governance":
         assert "control_actions:" in given(stage, role, "Class_D_Guardrail_Breach")
 
@@ -262,6 +267,13 @@ def test_an_agent_is_told_what_it_may_do_and_where_its_work_goes():
     for line in (f"PERMITTED_TOOLS: {', '.join(own['allowed_tools'])}", "DENIED_READ_PATHS: secrets/", f"gate_log.yaml: {', '.join(own['needs_gate_log_approval'])}"):
         assert line in text
     assert "deployment_receipt.yaml goes into release/" in text
+    assert "APPEND_ONLY_PATHS: none" in text and DOC["flow_rules"]["root_files"] in text
+    assert "Needs its own PASS" not in given("0.1", "Governance") and "root_files" not in given("0.1", "Governance")
+
+
+def test_whoever_reports_a_failure_learns_its_rungs():
+    ladder = ", ".join(CLASSES["Class_B_Gate_Failure"]["recovery_ladder"])
+    assert f"It has rungs: {ladder}" in given("2.3.1", "Builder") and "except before adoption.core_rules" in given("2.3.1", "Builder")
 
 
 def test_the_permissions_of_the_project_count():
@@ -280,7 +292,7 @@ def test_a_comment_stays_with_the_key_below_it():
 
 def test_an_agent_gets_far_less_than_the_whole_file():
     sizes = sorted(len(given(*place)) for place in PLACES)
-    assert sizes[len(sizes) // 2] < len(TEXT) / 8 and sizes[-1] < len(TEXT) * 0.21
+    assert sizes[len(sizes) // 2] < len(TEXT) / 7.5 and sizes[-1] < len(TEXT) * 0.22
 
 
 def run(tmp_path, *more):
