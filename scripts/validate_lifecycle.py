@@ -528,10 +528,10 @@ def check_prompts(doc, steps):
     ]:
         yield f"the runtime's header must begin with the lines of contexts, in this order: {', '.join(CONTEXTS)}"
     for role in sorted(set(prompts) - {"shared_runtime_header", "Independent_Review"}):
-        protocol = prompts[role]["template"].partition("EXECUTION PROTOCOL:\n")[2].partition("\n\n")[0]
+        protocol = prompts[role]["template"].partition("EXECUTION PROTOCOL:\n")[2].partition("\nREQUIRED OUTPUTS")[0].strip()
         if not protocol:
             yield f"system_prompts.{role} has no EXECUTION PROTOCOL"
-        for line in protocol.splitlines():
+        for line in filter(str.strip, protocol.splitlines()):
             opening, colon, _ = line.partition(": ")
             brackets = [text for text in re.findall(r"\(([^)]*)\)", opening) if re.search(r"\d\.\d", text)]
             if (line[:1].strip() and not colon and not line.endswith(":")) or not {step for text in brackets for step in text.split(", ")} <= set(steps):

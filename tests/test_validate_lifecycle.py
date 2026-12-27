@@ -291,7 +291,7 @@ def test_every_part_of_contexts_is_needed(doc, name):
 
 
 @pytest.mark.parametrize("role", sorted(LIFECYCLE["roles"].keys() - {"Human_Operator"}))
-@pytest.mark.parametrize("line", ["Keep it sharp.", "Keep it sharp (2.3.1)", "In (0.1 to 0.3): Go.", "In (2.3.1, 2.3.9): Go.", "In (2.3): Go."])
+@pytest.mark.parametrize("line", ["Keep it sharp.", "Keep it sharp (2.3.1)", "In (0.1 to 0.3): Go.", "In (2.3.1, 2.3.9): Go.", "In (2.3): Go.", "Go: Now.\n\n10. Keep it sharp."])
 def test_a_protocol_line_that_a_tool_could_misread(doc, role, line):
     prompt = doc["system_prompts"][role]
     prompt["template"] = prompt["template"].replace("\n\nREQUIRED OUTPUTS", f"\n9. {line}\n\nREQUIRED OUTPUTS")
