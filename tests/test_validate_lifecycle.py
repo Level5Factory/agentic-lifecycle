@@ -114,6 +114,9 @@ LIFECYCLE_FAULTS = {
     "system_prompts.Planner has no EXECUTION PROTOCOL": lambda d: put(
         d["system_prompts"]["Planner"], "template", d["system_prompts"]["Planner"]["template"].replace("EXECUTION PROTOCOL", "PROTOCOL")
     ),
+    "must look up permissions by role.role_id": lambda d: put(
+        d["system_prompts"], "shared_runtime_header", d["system_prompts"]["shared_runtime_header"].replace("role.role_id", "role.name", 1)
+    ),
     "contexts.task does not say which values": lambda d: d["contexts"]["task"].pop("values"),
     "contexts.below mentions step 2.9.8, which does not exist": lambda d: put(d["contexts"], "below", "As in 2.9.8."),
     "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),

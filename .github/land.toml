@@ -1,0 +1,2 @@
+# For merges from an agent's session. The same as in workflows/review-and-merge.yml, or its approvals do not count here.
+spec = ["lifecycle.yaml"]
