@@ -90,7 +90,7 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "merge_gate_start": "0.3 2.3.3",
         "without_a_merge_bot": "2.3.3",
         "core_rules": "0.1 0.2 0.3 4.1 4.2",
-        "heavy_parts": "0.2 0.3 2.1.3 4.2",
+        "heavy_parts": "0.2 0.3 2.1.3",
         "delete": "2.3.3 4.2",
         "how": "2.3.3 4.2",
         "levels": "2.2.1 4.2",
@@ -105,6 +105,18 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "starting_work": " ".join(STEPS),
         "who: \"Whoever merges": "2.3.3 4.2",
         "concurrent_steps": "1.2.3 2.3.5 3.2.1",
+        "at_a_gate": " ".join(step_id for step_id, step in STEPS.items() if step["gate_decided_by"] != ["automated_check"]),
+        "ASSUMPTION": "1.1.3 1.2.2 1.3.2 2.1.3 2.2.3 4.1 4.2",
+        "alternatives": "1.2.2 2.1.3 2.2.3",
+        "verification_methods": "2.1.3 2.2.3 2.3.1 2.4.1",
+        "before: \"A research": "1.1.1 1.2.2 1.2.3 2.1.3 2.2.3 2.3.5",
+        "stalled": "1.2.3 2.3.5",
+        "then: \"It is a Class_B": "1.2.3 2.3.5",
+        "counts_only_if": "2.1.3 2.2.3 2.3.1 2.4.1",
+        "use: \"They show": "4.1",
+        "effectiveness": "4.1",
+        "look_back": "4.2",
+        "shared_work": "2.2.3",
         "gate_decided_by": " ".join(STEPS),
     }.items(),
 )
@@ -181,6 +193,10 @@ def test_only_brackets_with_nothing_but_steps_limit_a_line():
     assert [at for at, _ in g.protocol(lines, STEPS)] == [{"2.1.1", "2.3.1"}, None, None, None]
 
 
+def test_the_keys_for_the_validator_stay_out():
+    assert "ends_by" in TEXT and not [body for *_, body in GUIDE if "ends_by:" in body]
+
+
 def test_nothing_is_left_to_fill_in():
     assert not [title for _, _, title, body in GUIDE if "{{" in body]
 
@@ -198,7 +214,7 @@ def test_no_text_is_lost():
     parts_of = {path: text.split("\n") for path, text in texts(DOC)}
     gone = [path for path, lines in parts_of.items() if any(line.strip() and "{{" not in line and re.sub(r"^\d+\. ", "", line.strip()) not in everything for line in lines)]
     # what a program needs, what describes the file itself, and what each step says in other words: who takes part and where a file goes
-    known = r"version|name|roles\..*|flow_rules\.(start|end|resume)|lifecycle(\.\d+(\.(sub_)?steps|\.sub_phases)?)*\.(name|goal)|system_prompts\.shared_runtime_header|artifact_layout\..*"
+    known = r"version|name|roles\..*|flow_rules\.(start|end|resume|loops)|lifecycle(\.\d+(\.(sub_)?steps|\.sub_phases)?)*\.(name|goal)|system_prompts\.shared_runtime_header|artifact_layout\..*"
     assert not [path for path in gone if not re.fullmatch(known, path)]
 
 

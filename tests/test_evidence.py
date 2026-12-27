@@ -47,5 +47,5 @@ def test_each_bet_says_what_to_count_and_when_to_look():  # bets.py checks more
     tomllib = pytest.importorskip("tomllib")  # Python 3.11
     bets = tomllib.loads((ROOT / "improvement" / "bets.toml").read_text(encoding="utf-8"))["bet"]
     for bet in bets:
-        assert all(isinstance(bet[key], str) and bet[key].strip() for key in ("what", "because", "count", "before", "expect"))
+        assert {"what", "because", "count", "before", "expect"} <= set(bet) and all(str(value).strip() for value in bet.values())
         assert type(bet["since"]) is type(bet["look"]) is datetime.date and bet["since"] < bet["look"]

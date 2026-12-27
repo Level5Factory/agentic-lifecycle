@@ -34,7 +34,7 @@ The script changes no rule. `lifecycle.yaml` stays the source, and the guide is 
 | --- | --- | --- |
 | `everybody` | How to start, the rules for every agent, how to read a step, what holds before anything becomes public, and the list of failure classes | Every agent. Only the isolated reviewer does not get how to start |
 | `roles` | The prompt of the role with its permissions, and apart from it the lines of its protocol for certain steps | The role: the prompt at every step, those lines only at theirs |
-| `steps` | The step as it stands in the file, with who takes part, where its files go and which inputs are untrusted | Everybody at that step |
+| `steps` | The step as it stands in the file, apart from `ends_by`, with who takes part, where its files go and which inputs are untrusted | Everybody at that step |
 | `rules` | Each rule that a step names, and those that apply there without being named | The steps in question |
 | `failures` | What to do in each class of failure, and the route for the step | Whoever is in that situation |
 | `forms` | The form of each file | Those who write it or decide on it |

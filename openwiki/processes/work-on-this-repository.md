@@ -55,6 +55,7 @@ generated: { by: "coding-agent/openwiki-0.11.0", at: "2026-12-27T15:55:12.457Z" 
 | [`docs/agent-programs.md`](../../docs/agent-programs.md) | How four agent programs read the rules, and what was tried with them |
 | [`docs/tool-costs.md`](../../docs/tool-costs.md) | What the scripts and tests cost, and how to measure it |
 | `specs/` | Two tools that do not exist yet: the merge bot and a list of the issues to deal with |
+| [`improvement/`](../../improvement/README.md) | How this repository looks at its own work and at the state of the art each week, what is known, and which changes have to show that they help |
 | `verification/reviews/`, `audit_logs/` | The records of past changes |
 
 ## Change a rule

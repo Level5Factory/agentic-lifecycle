@@ -27,7 +27,7 @@ The headings in the file number them from 1 to 11:
 | `routing_rubric` | How hard the work is, in two levels, and which work needs a stronger model |
 | `escalation_and_retry_policy` | What to do when something fails |
 | `flow_rules`, `external_inputs`, `backlog_policy`, `branch_cleanup` | How to read the steps, what comes from outside, and what is worked on next |
-| `adoption`, `review_standard` | What a project chooses and what it has to keep, and how a review is done |
+| `adoption`, `review_standard`, `improvement` | What a project chooses and what it has to keep, how a review is done, and how decisions rest on evidence and the work gets better |
 | `lifecycle` | The steps themselves |
 | `artifact_layout` | Which folder belongs to which role |
 | `artifact_templates`, `document_templates`, `folder_templates` | The form of each file that a step writes |
@@ -44,7 +44,7 @@ Each step names exactly one **lead**, who does the work. It lists the files that
 - **A command** decides, written as `automated_check`. The project names the command in its adoption record, and no agent can turn its failure into a pass.
 - **The person**, `Human_Operator`, decides at 0.3 alone. Elsewhere they are asked only for what `human_in_the_loop_triggers` lists.
 
-The next steps are read from top to bottom, and the first that applies is taken. One marked `gate: failed` applies only after a failure, and one marked `gate: any` at once. Those that lead out of the project's profile are skipped, except between 2.3.1 and 2.3.3.
+The next steps are read from top to bottom, and the first that applies is taken. One marked `gate: failed` applies only after a failure, and one marked `gate: any` at once. Those that lead out of the project's profile are skipped, except between 2.3.1 and 2.3.3. One that leads back either uses up an attempt or says in `ends_by` what ends it, so that no work goes round for ever.
 
 ## Profiles
 

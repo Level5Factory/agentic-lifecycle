@@ -67,6 +67,16 @@ BRANCH_RULES = {"delete", "keep", "others", "how", "who"}
 REVIEW_RULES = {"conduct", "areas", "severity", "reviewer", "follow_up", "evaluation", "changes"}
 REVIEW_GATES = [("2.3.2", "every area of review_standard"), ("4.1", "review_standard.evaluation"), ("4.2", "review_standard.follow_up"), ("4.2", "review_standard.changes")]
 REVIEW_AREAS = {"correctness", "corner_cases", "tests", "quality", "performance", "security", "secrecy", "governance", "improvements"}
+IMPROVEMENT_RULES = {
+    "statements": ("FACT", "INFERENCE", "ASSUMPTION", "OPINION", "at_a_gate"), "alternatives": (), "shared_work": (),
+    "verification_methods": ("everything_else", "counts_only_if"), "progress": ("before", "stalled", "then"),
+    "measures": ("effectiveness", "output", "efficiency", "process", "tools", "use"), "retrospective": ("look_back", "look_outside", "look_further", "changes"),
+}  # fmt: skip
+IMPROVEMENT_GATES = {
+    "1.1.1": ["progress.before"], "1.2.3": ["progress"], "2.1.3": ["verification_methods"], "2.2.3": ["alternatives", "shared_work", "statements", "verification_methods"],
+    "2.3.5": ["progress"], "2.4.1": ["verification_methods"], "4.1": ["measures"], "4.2": ["retrospective"],
+}  # fmt: skip
+LOOP_ENDS = {"person", "wait", "cap", "list", "service"}
 CONTEXTS = ("stage", "role", "task", "situation")
 CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
 NO_CHECK = {"", ":", "true", "/bin/true", "exit 0"}
@@ -209,6 +219,9 @@ def check_flow(doc, steps):
             if gate == "any" and "runs_until" not in step:
                 yield f"{step_id}: only a step with runs_until may move on without its gate"
             back = order.index(transition["to"]) <= order.index(step_id) if transition["to"] in steps else False
+            counted = gate == "failed" and re.search(r"(^|\band )attempts remain$", transition["when"])  # flow_rules.gate_failed
+            if back and not counted and str(transition.get("ends_by")) not in LOOP_ENDS:
+                yield f"{step_id}: nothing says what ends the way back to {transition['to']} (flow_rules.loops)"
             if gate == "failed" and not back and (step_id, transition["to"]) != ROLLBACK:
                 yield f"{step_id}: a failed gate leads forward to {transition['to']}"
         if step.get("transitions") and all(t.get("gate") == "failed" for t in step["transitions"]):
@@ -423,6 +436,8 @@ def check_policy(doc, steps):
     transient = taxonomy["Class_A_Transient"]
     if len(transient["backoff_seconds"]) != transient["max_retries"]:
         yield "Class A needs one backoff time per retry"
+    if not taxonomy["Class_C_Budget_Overrun"].get("on_repeated_overrun"):
+        yield "Class C has no end for a repeated overrun"
 
 
 def named_sections(doc):
@@ -457,7 +472,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "routing_rubric", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "branch_cleanup", "adoption", "review_standard", "lifecycle", "contexts", "system_prompts"):
+    for section in ("roles", "routing_rubric", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "branch_cleanup", "adoption", "review_standard", "improvement", "lifecycle", "contexts", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -527,6 +542,21 @@ def check_review_standard(doc, steps):
             yield f"system_prompts.Independent_Review is not given review_standard.{name}"
 
 
+def check_improvement(doc, steps):
+    rules = doc["improvement"]
+    for name, parts in IMPROVEMENT_RULES.items():
+        yield from (f"improvement.{name} has no {part}" for part in parts if rules.get(name) and not rules[name].get(part))
+        if not rules.get(name):
+            yield f"improvement has no {name}"
+    for step_id, names in IMPROVEMENT_GATES.items():
+        gate = steps.get(step_id, {}).get("exit_gate", "")
+        yield from (f"{step_id}: the gate does not ask for improvement.{name}" for name in names if f"improvement.{name}" not in gate)
+    contracts = doc["artifact_templates"]["tech_spec"]["contracts"] or [{}]
+    method = contracts[0].get("verification_method") or ""
+    if set(method.split(" | ")) != set(rules.get("verification_methods") or {}) - {"counts_only_if"}:
+        yield "tech_spec and improvement.verification_methods name different methods"
+
+
 def check_prompts(doc, steps):
     contexts, prompts = doc["contexts"], doc["system_prompts"]
     for name in sorted(CONTEXT_RULES - {name for name, text in contexts.items() if text}):
@@ -565,6 +595,7 @@ def check_lifecycle(doc):
         check_references(doc, steps),
         check_branch_cleanup(doc, steps),
         check_review_standard(doc, steps),
+        check_improvement(doc, steps),
         check_prompts(doc, steps),
     ):
         problems.extend(found)
@@ -681,7 +712,7 @@ def problems_from(path, check):
         return list(check(load(path)))
     except (OSError, yaml.YAMLError) as error:
         return [f"{path}: {error}"]
-    except (AttributeError, KeyError, TypeError, ValueError) as error:
+    except (AttributeError, LookupError, TypeError, ValueError) as error:
         return [f"{path}: not laid out as expected ({type(error).__name__}: {error})"]
 
 

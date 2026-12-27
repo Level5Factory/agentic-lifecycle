@@ -1,6 +1,6 @@
 # For prompteng: goes in the root of your project. README.md of the lifecycle says how to use it.
 library = "governance/prompts"
-budget = 50000 # characters; enough for all that a step, a role and a situation bring. Beyond it, prompteng names what it leaves out, first what only a word in the message brought
+budget = 60000 # characters; enough for all that a step, a role and a situation bring. Beyond it, prompteng names what it leaves out, first what only a word in the message brought
 
 [context]
 stage = "ACTIVE_NODE"

@@ -1,12 +1,22 @@
-# Changes that should improve something, until somebody has looked whether they did. README.md says when.
+# Changes that should improve something, each from a pass. An entry stays, with what the look found. README.md says when to look.
 # bets.py of common-agent-infrastructure-operations (docs/improving.md there) says which are due, and checks this file.
 
 [[bet]]
 what = "One small pass a week, as README.md here describes it"
 because = "Nobody looked regularly whether our changes help, or at what others have found out"
-count = "Changes that came from a pass and held, in this file"
+count = "Bets in this file that held, apart from this one"
 before = "0, because there was no pass"
 expect = "2 or more. With fewer, passes get rarer, or stop"
 watch = "The time that a pass takes, and changes that a pass had to take back"
 since = 2026-12-27
 look = 2027-06-27
+
+[[bet]]
+what = "The rules in `improvement` of lifecycle.yaml, and an end for each way back between steps"
+because = "In four invented cases, agents met 24 of 28 points with these rules and 15 without them. Nobody has tried them in a project"
+count = "Projects that name a decision which one of these rules changed. Ask each one that follows version 4"
+before = "0, because no project has them"
+expect = "2 or more. With fewer, the rules that nobody named get shorter, or go"
+watch = "How much more text a step brings, and what projects say about it"
+since = 2026-12-27
+look = 2027-03-28

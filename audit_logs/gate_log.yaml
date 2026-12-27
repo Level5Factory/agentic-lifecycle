@@ -840,3 +840,36 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged as fa0b8f0 by a session that neither wrote nor reviewed it"
     evidence: ["verification/reviews/4.0.0.yaml#wiki", "https://github.com/Level5Factory/agentic-lifecycle/pull/27"]
     decided_at: "2026-12-27T16:21:11Z"
+  - gate_id: "GATE-077"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 23"
+    commit: "cd912f0920e56644bf4812335cc18242216d33c6"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: a change was never marked as looked at. The first round looked at a draft"
+    evidence: ["verification/reviews/4.0.0.yaml#improvement-folder", "https://github.com/Level5Factory/agentic-lifecycle/pull/23"]
+    decided_at: "2026-12-27T16:22:58Z"
+  - gate_id: "GATE-078"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 23"
+    commit: "fbbac03de72725b9868b6f65a54f6db529cbfbc8"
+    attempt: 3
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 9eb5f2a by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#improvement-folder", "https://github.com/Level5Factory/agentic-lifecycle/pull/23"]
+    decided_at: "2026-12-27T16:29:48Z"
+  - gate_id: "GATE-079"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 28"
+    commit: "dc3a8fe0c5c0315a492f5833c344545a5154b1fa"
+    attempt: 1
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 23e01e4 by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#tools", "https://github.com/Level5Factory/agentic-lifecycle/pull/28"]
+    decided_at: "2026-12-27T16:31:36Z"
