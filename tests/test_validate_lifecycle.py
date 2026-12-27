@@ -115,6 +115,8 @@ LIFECYCLE_FAULTS = {
     "system_prompts.Planner has no EXECUTION PROTOCOL": lambda d: put(
         d["system_prompts"]["Planner"], "template", d["system_prompts"]["Planner"]["template"].replace("EXECUTION PROTOCOL", "PROTOCOL")
     ),
+    "name different severities": lambda d: d["review_standard"]["severity"].update(MINOR="A small one."),
+    "review_report and review_standard.severity name": lambda d: d["review_standard"]["severity"].pop("IMPROVEMENT"),
     "must look up permissions by role.role_id": lambda d: put(
         d["system_prompts"], "shared_runtime_header", d["system_prompts"]["shared_runtime_header"].replace("role.role_id", "role.name", 1)
     ),
@@ -225,7 +227,7 @@ def test_a_reviewer_points_nobody_in_public_to_a_leak():
     prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
     readers = "whether people outside the project can or will read the change"
     assert readers in prompt and readers in str(step(LIFECYCLE, "2.3.2")["isolation"]["sees"])
-    for words in ("says only that the change waits for Human_Operator stays DISPUTED", "with the status DISPUTED and only_human_operator_closes: true that says only", "Tell the session that started you, and nobody else", "If a program started you, tell nobody"):
+    for words in ("says only that the change waits for Human_Operator stays DISPUTED", "with the status DISPUTED and only_human_operator_closes: true that says only", "Leave its area, location, evidence and smallest_fix empty, and let nothing else in the report point to it", "Tell the session that started you, and nobody else", "If a program started you, tell nobody"):
         assert words in prompt
     broken_main = failures(LIFECYCLE, "Class_E_Broken_Main")
     assert "counts only once Human_Operator says so" in broken_main["confirm"]
@@ -237,6 +239,37 @@ def test_a_reviewer_points_nobody_in_public_to_a_leak():
     for words in ("tell only Human_Operator", "a draft, and the Planner sets its ticket to BLOCKED", "Only Human_Operator closes a finding about a leak"):
         assert words in out
     assert LIFECYCLE["artifact_templates"]["review_report"]["findings"][0]["only_human_operator_closes"] is False
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["review_standard"])
+def test_every_part_of_the_review_standard_is_needed(doc, name):
+    del doc["review_standard"][name]
+    assert f"review_standard has no {name}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["review_standard"]["areas"])
+def test_every_review_area_is_needed(doc, name):
+    doc["review_standard"]["areas"][name] = ""
+    assert f"review_standard.areas has no {name}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("name", ["conduct", "areas", "severity"])
+def test_the_reviewer_is_given_the_standard(doc, name):
+    prompt = doc["system_prompts"]["Independent_Review"]
+    prompt["template"] = prompt["template"].replace(f"{{{{review_standard.{name}}}}}", "as usual")
+    assert f"system_prompts.Independent_Review is not given review_standard.{name}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("step_id, rule", [("2.3.2", "every area of review_standard"), ("4.1", "evaluation"), ("4.2", "follow_up"), ("4.2", "changes")])
+def test_the_gates_ask_for_the_review_standard(doc, step_id, rule):
+    step(doc, step_id)["exit_gate"] = step(doc, step_id)["exit_gate"].replace(rule, "something")
+    assert any(f"{step_id}: the gate does not ask for" in problem and rule in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("policy", ["guardrail_policy.yaml", "qa_policy.yaml"])
+def test_the_reviewer_is_given_the_policies(doc, policy):
+    step(doc, "2.3.2")["inputs"].remove(policy)
+    assert "2.3.2: the reviewer is not given guardrail_policy.yaml and qa_policy.yaml" in v.check_lifecycle(doc)
 
 
 @pytest.mark.parametrize("name", LIFECYCLE["contexts"])
