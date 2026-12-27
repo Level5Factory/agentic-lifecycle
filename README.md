@@ -59,7 +59,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    ```markdown
    This project follows governance/lifecycle.yaml with the profile in
    governance/lifecycle-adoption.yaml, which also lists tailored rules and renamed directories.
-   Read `flow_rules`, `adoption.core_rules`, and `shared_runtime_header` and your role's entry
+   Read `flow_rules`, `adoption.core_rules`, `contexts`, and `shared_runtime_header` and your role's entry
    in `system_prompts`. As `flow_rules.starting_work` says, check governance/control_actions.yaml
    for unresolved events, and then find the current step. It is 0.1 if audit_logs/gate_log.yaml
    has no entries. Then read that step and the templates of its outputs. `artifact_layout` says
