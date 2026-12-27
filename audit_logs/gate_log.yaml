@@ -520,3 +520,14 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as dac857f"
     evidence: ["verification/reviews/4.0.0.yaml#pr-8-backlog", "https://github.com/Level5Factory/agentic-lifecycle/pull/8"]
     decided_at: "2026-12-27T11:40:51Z"
+  - gate_id: "GATE-048"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 9"
+    commit: "8d9b40f65462cc7e85fabe7df744ca2a3d011fdc"
+    attempt: 3
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "2 BLOCKING findings in the review on GitHub. Attempts 1 and 2 were reviews before the change was marked ready: the first failed, the second passed"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-9-names", "https://github.com/Level5Factory/agentic-lifecycle/pull/9"]
+    decided_at: "2026-12-27T11:44:20Z"

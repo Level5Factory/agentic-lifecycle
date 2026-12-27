@@ -414,6 +414,8 @@ def check_prompts(doc, steps):
         contexts.get(name, {}).get("line") for name in CONTEXTS
     ]:
         yield f"the runtime's header must begin with the lines of contexts, in this order: {', '.join(CONTEXTS)}"
+    if set(re.findall(r"role_permissions\[([^]]*)\]", str(prompts["shared_runtime_header"]))) != {"role.role_id"}:
+        yield "the runtime's header must look up permissions by role.role_id, because Independent_Review has those of the Verifier"
     for role in sorted(set(prompts) - {"shared_runtime_header", "Independent_Review"}):
         protocol = prompts[role]["template"].partition("EXECUTION PROTOCOL:\n")[2].partition("\n\n")[0]
         if not protocol:
