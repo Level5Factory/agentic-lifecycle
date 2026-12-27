@@ -407,9 +407,33 @@ def test_every_part_of_the_policy_is_needed(doc, name, key):
 
 
 def test_the_validator_knows_every_key_of_the_policy():
-    others = {"file", "owner", "cycle_id", "protected_paths", "generated_paths"}  # the last may be empty
+    others = {"file", "owner", "cycle_id", "protected_paths", "generated_paths", "needs_human_operator", "switched_off"}  # each has a test or a check of its own
     assert set(POLICY) == others | v.QA_VALUES | set(v.QA_KEYS)
     assert {"checks", "test_audit", "change_size", "circuit_breaker"} == set(v.QA_KEYS)
+
+
+@pytest.mark.parametrize("name, value", [("needs_human_operator", ["change_size", "removed_tests"]), ("needs_human_operator", None), ("switched_off", {"mutations": "x"}), ("switched_off", None)])
+def test_a_project_starts_with_every_question_and_every_check(doc, name, value):
+    doc["artifact_templates"]["qa_policy"][name] = value
+    assert any("must start with needs_human_operator" in problem for problem in v.check_lifecycle(doc))
+
+
+def test_a_signed_file_always_needs_the_person():
+    merge = step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "removes or skips tests passes those checks only if Human_Operator approved it" in merge
+    assert "All three do if the key is missing" in merge
+    assert "A change to a file in flow_rules.signed_files, or to one generated from it, always needs that person" in merge
+    assert "signed files always do" in LIFECYCLE["adoption"]["core_rules"]["CR-09"]
+    assert "Human_Operator approved what needs that by 2.3.3" in str(LIFECYCLE["adoption"]["without_a_merge_bot"]["conditions"])
+    assert "A change needs that person's approval (2.3.3, 2.4.1)" in str(LIFECYCLE["escalation_and_retry_policy"]["human_in_the_loop_triggers"])
+
+
+def test_only_a_part_of_the_test_audit_can_be_switched_off_and_the_result_says_so():
+    merge = step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "except what switched_off there names, which every result and receipt lists as switched off. It can name only the two parts of test_audit, each with a reason" in merge
+    assert "What 2.3.3 lets switched_off name is not asked for" in step(LIFECYCLE, "2.3.1")["exit_gate"]
+    assert "switched_off there names only what 2.3.3 allows" in step(LIFECYCLE, "0.2")["exit_gate"]
+    assert "a copy of the code outside the repository, which WRITE_PATHS does not cover" in LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
 
 
 @pytest.mark.parametrize("path", sorted(v.PROTECTED))
@@ -442,7 +466,7 @@ def test_a_name_that_leads_nowhere_is_found(doc, name):
     assert any(f"exit_gate mentions {name}, which" in problem for problem in v.check_lifecycle(doc))
 
 
-@pytest.mark.parametrize("name", ["flow_rules.reaching_main", "isolation.sees", "Class_B_Gate_Failure.attempt_1", "qa_policy.yaml", "qa_policy.checks.tests", "adoption.", "other.name", "see flow_rules.md", "lifecycle.ref", "qa_policy.json", "window.close", "role.role_id"])
+@pytest.mark.parametrize("name", ["flow_rules.reaching_main", "isolation.sees", "Class_B_Gate_Failure.attempt_1", "Class_B_Gate_Failure.max_retries", "qa_policy.yaml", "qa_policy.checks.tests", "adoption.", "other.name", "see flow_rules.md", "lifecycle.ref", "qa_policy.json", "window.close", "role.role_id"])
 def test_a_name_that_leads_somewhere_is_accepted(doc, name):
     step(doc, "2.2.2")["exit_gate"] = f"It holds ({name})."
     assert v.check_lifecycle(doc) == []
@@ -635,8 +659,9 @@ def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
     (("backlog_policy", "urgent"), "security scans, none older than a day, of the last settled commit on main and of what is released"),
     (("routing_rubric", "model_selection", "handing_over"), "gets only what isolation there lists for its round"),
     (("flow_rules", "gate_decided_by"), "nobody can pass it that way"),
-    (("flow_rules", "living_documents"), "Each decision of these steps, also a FAIL, goes into gate_log.yaml with content_hashes"),
-    (("backlog_policy", "urgent"), "That goes for alerts and tickets too."),
+    (("flow_rules", "living_documents"), "Each decision of these steps, also a FAIL, goes into gate_log.yaml on main with content_hashes, before the change that has the new content"),
+    (("backlog_policy", "urgent"), "Until they allow it, nothing about it is added in public except that it waits for them. That goes for alerts and tickets too."),
+    (("system_prompts", "Governance", "template"), "what needs_human_operator leaves out, with what that costs"),
 ])
 def test_corrections_from_reviews_stay(where, words):
     text = LIFECYCLE
@@ -646,7 +671,11 @@ def test_corrections_from_reviews_stay(where, words):
 
 
 def test_corrections_from_reviews_stay_in_the_gates():
-    assert "after the last PASS of the content that it replaces, and has not failed it since" in step(LIFECYCLE, "2.3.3")["exit_gate"]
+    merge = step(LIFECYCLE, "2.3.3")
+    assert "after the last commit before this change that changed that file on main, and has not failed it since" in merge["exit_gate"]
+    assert "tells Human_Operator if one refuses what a requested revert brings back" in merge["exit_gate"]
+    assert any("a decision of 2.1.2, 2.1.3 or 2.2.3 is missing" in each["when"] and each["to"] == "2.3.3" for each in merge["transitions"])
+    assert "approved what differs there in signed files and, if 2.3.3 asks for that, in protected paths" in step(LIFECYCLE, "2.4.1")["exit_gate"]
     assert "where outsiders can read the alert only once Human_Operator allows it" in step(LIFECYCLE, "3.2.1")["exit_gate"]
 
 

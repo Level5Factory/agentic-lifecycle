@@ -88,7 +88,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 1. **The author proves the tests.** At least one fails without the change, and together they catch most small faults put into it (2.3.1).
 2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It covers nine areas, from corner cases to secrecy (`review_standard`). It can block the change. It cannot approve it (2.3.2).
 3. **Checks decide.** Build, tests, coverage, scans, size and protected paths must all pass on the exact commit. No agent can overrule them (2.3.3).
-4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, its review is disputed, or you stopped its work before.
+4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, its review is disputed, or you stopped its work before. If you want to be asked less, shorten `needs_human_operator` in `qa_policy.yaml`. What that costs stands beside it in `lifecycle.yaml` (`artifact_templates.qa_policy`). Signed files always need you.
 5. **A broken main is restored first.** Then the ticket starts again with the failure log. After repeated failures, or if a commit that went around the gate needs your decision, merging stops until you have decided (`Class_E_Broken_Main`).
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
@@ -143,12 +143,12 @@ pip install pyyaml git+https://github.com/Level5Factory/prompt-engineering@2c56b
 [ -e prompteng.toml ] || cp "$SRC/templates/prompteng.toml" .
 python "$SRC/scripts/guide.py" governance/lifecycle.yaml governance/lifecycle.md --adoption governance/lifecycle-adoption.yaml
 prompteng split governance/lifecycle.md --name lifecycle
-prompteng prepend -c stage=2.3.1 -c role=Builder -c task=TKT-007 --session ticket-7 "Implement ticket 7."
-prompteng prepend -c situation=Class_B_Gate_Failure.attempt_1 --session ticket-7 "The tests failed: ..."
+prompteng prepend -c stage=2.3.1 -c role=Builder -c task=TKT-007 --session ticket-7-builder-1 "Implement ticket 7."
+prompteng prepend -c situation=Class_B_Gate_Failure.attempt_1 --session ticket-7-builder-1 "The tests failed: $(tail -c 50000 failure.log)"
 ```
 
-- **Start each agent** in a session of its own with what the fifth command prints. The last one adds only what is new.
-- **In the file that your agents read** (step 4), replace the lines from "Read `flow_rules`" to "when a gate fails" with: "The parts of the lifecycle for your step stand at the top of your message. Look up in governance/lifecycle.yaml what they name and do not show. If they are not there, read `flow_rules`, your step and your role in that file before you do anything."
+- **Start each agent** in a session of its own with what the fifth command prints. The last one adds only what is new, so every new conversation needs a new name after `--session`, also one that goes on with the same ticket.
+- **In the file that your agents read** (step 4), replace the lines from "Read `flow_rules`" to "when a gate fails" with: "The parts of the lifecycle for your step stand at the top of your message. Look up in governance/lifecycle.yaml what they name and do not show. If they are not there, read `flow_rules`, your step and your role in that file before you do anything, and `escalation_and_retry_policy` when a gate fails."
 - **Options of `guide.py`:** once `autonomy_matrix.yaml` is signed, add `--permissions governance/autonomy_matrix.yaml`. In a project that nobody outside can read, add `--private`.
 - **In CI**, run `guide.py` with the same options and `--check`, and then `prompteng split --check`.
 - **`prompteng.toml`** says that the parts stand in `governance/prompts/`, which is protected like all of `governance/`. Add the file itself to `protected_paths` in `qa_policy.yaml`. If you had one before, copy the names under `[context]` into it, let `budget` be at least 50000, and protect the folder that `library` names there.
