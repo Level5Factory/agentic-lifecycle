@@ -1,0 +1,19 @@
+# Looks for security faults in the scripts and the workflows, with the scan that the organization shares.
+# It needs GitHub's own default setup for code scanning to stay off, or GitHub refuses the results.
+name: code scanning
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule: # new rules find faults in code that nobody has changed
+    - cron: "41 5 * * 2"
+
+permissions: {}
+
+jobs:
+  scan:
+    permissions:
+      contents: read
+      security-events: write # to hand in the results
+    uses: Level5Factory/agent-infrastructure-operations/.github/workflows/code-scanning.yml@main

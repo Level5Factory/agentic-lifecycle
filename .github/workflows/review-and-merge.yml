@@ -26,6 +26,7 @@ jobs:
         lint: checks / lint
         secrets: checks / secrets
         security: checks / security
+        code scanning: scan / scan
       # No by-hand and no max-lines: the maintainer lets every kind and size of change merge after its review.
       spec: lifecycle.yaml # so that the reviewer can compare a change with it
     secrets:
