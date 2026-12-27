@@ -1,0 +1,85 @@
+# The questions that this repository watches, and what is known about each. README.md says how a pass uses them.
+#
+# answer: our conclusion (INFERENCE). wrong_if: what would prove it wrong. gaps: what we looked for and did not find.
+# known: what the sources say. MEASURED: they measured it. REPORTED: they say so, as an estimate, a survey or a summary.
+#   Somebody other than the author of the claim opened the source on the day in checked and found it there.
+# look_again: the day on which the question comes up again, or earlier if `sooner_if` happens. The pass that takes
+#   a question moves this day by a quarter.
+
+loops:
+  question: "How does one notice early that an agent works in circles, and what should happen then?"
+  answer: "Somebody other than the agent looks at each retry for anything new. Without any, the approach changes. An alarm starts a decision, and a long run alone is no sign. Stopping runs by a program helped in one test, for 44% more tokens, which is too little to make it a rule."
+  wrong_if: "Runs that changed their approach after the sign succeed no more often than runs that went on as before."
+  gaps: "A tested number of repeats after which to stop, and a tested rule for stopping a line of research."
+  known:
+    - { says: "In 147,002 traces of coding agents, the first 20,000 tokens told a good attempt from a bad one at the same task no better than chance. Going on solved more than starting again from nothing, for fewer tokens.", kind: MEASURED, source: "https://arxiv.org/pdf/2610.35971", limit: "Preprint, Python tasks, four set-ups. Repeated actions were not tested by themselves", checked: 2026-12-27 }
+    - { says: "When a monitor stopped bad runs and a new start got their work as something to check, one model solved 71.8% of the tasks, for about 44% more tokens. Runs that nobody stopped solved 66.6%, and new starts without that work 66.8%.", kind: MEASURED, source: "https://arxiv.org/pdf/2608.03222", limit: "Preprint, one model, the authors' own method", checked: 2026-12-27 }
+    - { says: "Repeating steps was the most common of 14 kinds of failure in groups of agents (15.7%), and not knowing when to stop the third (12.4%).", kind: MEASURED, source: "https://arxiv.org/html/2503.13657v3", limit: "Older frameworks, and a model set most of the labels", checked: 2026-12-27 }
+    - { says: "With a way to stop and hand an impossible task to a person, one model cheated in 9% instead of 54% of such tasks, and another in 12% instead of 49%. A third changed much less.", kind: MEASURED, source: "https://arxiv.org/html/2510.20270v1", limit: "Preprint, tasks made impossible on purpose", checked: 2026-12-27 }
+  look_again: 2027-01-17
+  sooner_if: "Somebody tests a simple detector of repeated actions"
+
+measures:
+  question: "Which few measures show the quality, efficiency and effect of work by agents, without inviting them to game it?"
+  answer: "Acceptance by somebody else, faults and complexity afterwards, reverts and repairs, cost for each accepted piece with its failures, and rounds, always together and never as a target."
+  wrong_if: "Over many tickets, nearly all work that passes its tests is also accepted and needs no repair later."
+  gaps: "A test that any set of measures makes the work of agents better, and measures for research instead of code."
+  known:
+    - { says: "Maintainers would not have merged about half of the changes by agents that passed the tests of a benchmark.", kind: MEASURED, source: "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/", limit: "296 changes, 4 maintainers, 3 projects", checked: 2026-12-27 }
+    - { says: "In 807 projects that began to use an agent editor, speed rose only for two months, but warnings (+29.7%) and complexity (+40.7%) stayed up.", kind: MEASURED, source: "https://arxiv.org/html/2511.04427v2", limit: "Observation, open source, one tool, 2024 and early 2025", checked: 2026-12-27 }
+    - { says: "Developers' own estimates of how much faster they are can be quite unreliable, and so is time for each task if they run several agents at once.", kind: MEASURED, source: "https://metr.org/blog/2026-02-24-uplift-update/", limit: "57 developers, and the authors call the new numbers very weak evidence", checked: 2026-12-27 }
+    - { says: "In a survey of nearly 5,000 people, more use of AI went with more throughput and with less stable delivery. It counts lead time, deployment frequency, recovery time, change fail rate and rework rate.", kind: REPORTED, source: "https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf", limit: "What people say about themselves, asked by a vendor", checked: 2026-12-27 }
+  look_again: 2027-02-28
+  sooner_if: "A project that follows the lifecycle has 20 finished tickets"
+
+statements:
+  question: "Does it help to say what is a fact, a conclusion, an assumption or an opinion, and what makes assumptions safer?"
+  answer: "A label helps only if a check acts on it: somebody else opens the source of a fact, and an assumption is tested before a costly decision. How sure an author is does not replace that check."
+  wrong_if: "With the same checks of sources, work without labels has no more errors."
+  gaps: "Any direct test of such labels, for people or for agents."
+  known:
+    - { says: "Nine public answer engines and research agents: for each, only about 40 to 80% of the citations support the statement they stand behind.", kind: MEASURED, source: "https://arxiv.org/html/2509.04499v1", limit: "A model judged the support, products of 2025", checked: 2026-12-27 }
+    - { says: "When agents took over a shared claim only if it came from the right kind of source, they believed false ones in 6 to 9% of cases instead of 22 to 47%, but also took over only 13 to 48% of the true ones.", kind: MEASURED, source: "https://arxiv.org/pdf/2609.30813", limit: "Preprint, invented cases", checked: 2026-12-27 }
+    - { says: "How sure an agent said it was did not predict success consistently better than the number of steps so far.", kind: REPORTED, source: "https://arxiv.org/pdf/2609.07395", limit: "Preprint, and we saw its summary, not its tables", checked: 2026-12-27 }
+    - { says: "Fifty intelligence analysts: those trained to compare competing hypotheses in a matrix judged no better than the others (error 0.26 against 0.21, not significant).", kind: MEASURED, source: "https://www.cambridge.org/core/product/1530E9DAE8F42B2E8FC2B5FE374DB50F/core-reader", limit: "Small, one task, one technique", checked: 2026-12-27 }
+  look_again: 2027-03-14
+  sooner_if: "Somebody tests such labels directly"
+
+formal_methods:
+  question: "Which formal method pays off for which kind of problem, now that models write specifications and proofs?"
+  answer: "Property-based tests for logic and data, a checked model of the design for shared state, a proof only for a small and stable core, and none for the rest. A model or proof counts only with a specification that somebody else accepted and a wrong version that it rejects."
+  wrong_if: "These checks find no more faults for each hour than ordinary tests do."
+  gaps: "A comparison of faults found for each hour of work, and the point from which a proof pays off."
+  known:
+    - { says: "Property-based tests against a small model, and model checking for concurrency, kept 16 faults of a storage system out of production. The checks were 13% of the code.", kind: MEASURED, source: "https://jamesbornholt.com/papers/shardstore-sosp21.pdf", limit: "One system, told by those who built it, with experts for months", checked: 2026-12-27 }
+    - { says: "One property-based test found about 50 times as many planted faults as the average unit test, most of them within 20 inputs.", kind: MEASURED, source: "https://2025.splashcon.org/details/OOPSLA/102", limit: "40 Python projects that use such tests already, and counted for each test, not for each hour", checked: 2026-12-27 }
+    - { says: "Models write formal models of real systems with nearly perfect syntax, but only about 46% fit how the system behaves, and 41% its invariants.", kind: MEASURED, source: "https://sigops.org/2026/can-llms-model-real-world-systems-in-tla", limit: "The authors also build a tool that does better", checked: 2026-12-27 }
+    - { says: "A verifier accepted 99.1% of the programs that a model wrote, but only 1.9% proved anything that the given specification defines.", kind: MEASURED, source: "https://arxiv.org/pdf/2611.05590", limit: "Preprint, one model, a check of form", checked: 2026-12-27 }
+  look_again: 2027-02-14
+  sooner_if: "A new benchmark compares models that write specifications with feedback from tools"
+
+renewal:
+  question: "How does a project follow the state of the art and improve how it works, without wasting effort?"
+  answer: "By question and by trigger instead of everything each time, with a rule for when to stop. A change says beforehand what it should improve, and is judged on work that did not give the idea. Rules are taken out as well as added."
+  wrong_if: "Changes that were adopted without a stated aim do as well later on."
+  gaps: "Whether retrospectives lead to change, and how fast knowledge about agents gets old."
+  known:
+    - { says: "Of 120 improvement projects in health care, 98% reported an improvement, but only 27% reached an aim that they had set before.", kind: MEASURED, source: "https://link.springer.com/article/10.1186/s12913-019-4482-6", limit: "Published projects of 2015 and 2016, health care only", checked: 2026-12-27 }
+    - { says: "A loop that kept whatever scored better on 16 examples overstated its progress by 13 to 20 points, and with 256 by 1 to 5. Examples that were never used to choose took the bias out. Stricter statistics did not help.", kind: MEASURED, source: "https://arxiv.org/pdf/2610.09239", limit: "Preprint, small models, short tasks", checked: 2026-12-27 }
+    - { says: "Instruction files that a model wrote did not make coding agents more successful, and cost 20 to 23% more. Files that developers wrote gained 2.4 points, which is not significant, for up to 19% more.", kind: MEASURED, source: "https://arxiv.org/html/2602.11988", limit: "Preprint, 438 Python tasks, one run each, no files with rules for a process", checked: 2026-12-27 }
+    - { says: "Of 100 medical reviews, 7% were out of date when they appeared and 23% after two years, but half only after 5.5 years.", kind: MEASURED, source: "https://pubmed.ncbi.nlm.nih.gov/17638714/", limit: "Medicine, 1995 to 2005", checked: 2026-12-27 }
+  look_again: 2027-03-28
+  sooner_if: "Three passes in a row change nothing"
+
+reuse:
+  question: "When does a shared tool save effort, and when does it cost more than it saves?"
+  answer: "Look for an existing one first, build for one project, and share at the third real use, with an owner and tests on a case that it was not built from. Agents get few tools and short instructions at a time."
+  wrong_if: "Tools that were shared at their first use cost less in all, with their upkeep."
+  gaps: "A test that a catalogue of tools leads to fewer duplicates, and a recent measurement of what making something reusable costs."
+  known:
+    - { says: "Making a part reusable was estimated at about 1.5 times, and often twice, the cost of making it once. In one project it paid off after two uses for simple parts, and after thirteen for the most complex one.", kind: REPORTED, source: "https://people.dsv.su.se/~joco2917/ft_gateway6.cfm.pdf", limit: "Studies from about 1990", checked: 2026-12-27 }
+    - { says: "Turning what an agent did into a mostly fixed program made each run about 98 times cheaper, with similar success, but paid for itself only after 31 to 50 runs. Made from one example, it often failed in two of three kinds of task, and from three examples in none.", kind: MEASURED, source: "https://arxiv.org/pdf/2611.36322", limit: "Preprint, three kinds of task, 30 runs for each way", checked: 2026-12-27 }
+    - { says: "Over 87 tasks, chosen skills raised success from 33.9 to 50.5%. Those with at most three modules did better than large ones.", kind: MEASURED, source: "https://arxiv.org/abs/2602.12670", limit: "Preprint, and the skills were made for these tasks", checked: 2026-12-27 }
+    - { says: "Looking up tools when needed, instead of loading all, raised accuracy from 49 to 74% on one model and from 79.5 to 88.1% on a newer one. It helps less with fewer than ten tools.", kind: MEASURED, source: "https://anthropic.com/engineering/advanced-tool-use", limit: "A vendor about its own feature", checked: 2026-12-27 }
+  look_again: 2027-01-31
+  sooner_if: "Two projects turn out to have built the same tool"

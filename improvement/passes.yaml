@@ -1,0 +1,6 @@
+# What each pass did, the newest at the end. README.md says how a pass works.
+# result: nothing, or what came out, where the pass stopped at a limit, and why a change was taken out again.
+
+- day: 2026-12-27
+  question: "All six. The first pass was large on purpose."
+  result: "This folder. Rules for all projects are drafted, and come to lifecycle.yaml with a pull request and a bet of their own."
