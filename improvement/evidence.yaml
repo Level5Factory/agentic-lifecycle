@@ -1,28 +1,28 @@
 # The questions that this repository watches, and what is known about each. README.md says how a pass uses them.
 #
 # answer: our conclusion (INFERENCE). wrong_if: what would prove it wrong. gaps: what we looked for and did not find.
-# known: what the sources say. MEASURED: they measured it. REPORTED: they say so without numbers that we saw.
+# known: what the sources say. MEASURED: they measured it. REPORTED: they say so, as an estimate, a survey or a summary.
 #   Somebody other than the author of the claim opened the source on the day in checked and found it there.
-# look_again: the day on which the question comes up again, or earlier if `sooner_if` happens. Each comes up once a quarter,
-#   one of them every second week.
+# look_again: the day on which the question comes up again, or earlier if `sooner_if` happens. The pass that takes
+#   a question moves this day by a quarter.
 
 loops:
   question: "How does one notice early that an agent works in circles, and what should happen then?"
   answer: "Somebody other than the agent looks at each retry for anything new. Without any, the approach changes. An alarm starts a decision and never stops a run by itself, and a long run alone is no sign."
-  wrong_if: "Runs that were stopped by the sign and then went on succeed as often as runs without it."
-  gaps: "A tested number of repeats after which to stop, and a tested rule for stopping a line of research. Two and three are our guesses."
+  wrong_if: "Runs that changed their approach after the sign succeed no more often than runs that went on as before."
+  gaps: "A tested number of repeats after which to stop, and a tested rule for stopping a line of research."
   known:
     - { says: "In 147,002 traces of coding agents, the first 20,000 tokens told a good attempt from a bad one at the same task no better than chance. Going on solved more than starting again from nothing, for fewer tokens.", kind: MEASURED, source: "https://arxiv.org/pdf/2610.35971", limit: "Preprint, Python tasks, four set-ups. Repeated actions were not tested by themselves", checked: 2026-12-27 }
-    - { says: "A new start that got the interrupted work as something to check solved 71.8% instead of 66.6%, for about 44% more tokens. A new start without it solved 66.8%.", kind: MEASURED, source: "https://arxiv.org/pdf/2608.03222", limit: "Preprint, one model, the authors' own method", checked: 2026-12-27 }
+    - { says: "When a monitor stopped bad runs and a new start got their work as something to check, one model solved 71.8% of the tasks, for about 44% more tokens. Runs that nobody stopped solved 66.6%, and new starts without that work 66.8%.", kind: MEASURED, source: "https://arxiv.org/pdf/2608.03222", limit: "Preprint, one model, the authors' own method", checked: 2026-12-27 }
     - { says: "Repeating steps was the most common of 14 kinds of failure in groups of agents (15.7%), and not knowing when to stop the third (12.4%).", kind: MEASURED, source: "https://arxiv.org/html/2503.13657v3", limit: "Older frameworks, and a model set most of the labels", checked: 2026-12-27 }
     - { says: "With a way to stop and hand an impossible task to a person, one model cheated in 9% instead of 54% of such tasks, and another in 12% instead of 49%. A third changed much less.", kind: MEASURED, source: "https://arxiv.org/html/2510.20270v1", limit: "Preprint, tasks made impossible on purpose", checked: 2026-12-27 }
   look_again: 2027-01-17
-  sooner_if: "Somebody tests a simple detector of repeated actions, or our own records show ten stalls"
+  sooner_if: "Somebody tests a simple detector of repeated actions"
 
 measures:
   question: "Which few measures show the quality, efficiency and effect of work by agents, without inviting them to game it?"
   answer: "Acceptance by somebody else, faults and complexity afterwards, reverts and repairs, cost for each accepted piece with its failures, and rounds, always together and never as a target."
-  wrong_if: "Over many tickets, passing tests predict acceptance and later repairs as well as these do together."
+  wrong_if: "Over many tickets, nearly all work that passes its tests is also accepted and needs no repair later."
   gaps: "A test that any set of measures makes the work of agents better, and measures for research instead of code."
   known:
     - { says: "Maintainers would not have merged about half of the changes by agents that passed the tests of a benchmark.", kind: MEASURED, source: "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/", limit: "296 changes, 4 maintainers, 3 projects", checked: 2026-12-27 }
@@ -34,7 +34,7 @@ measures:
 
 statements:
   question: "Does it help to say what is a fact, a conclusion, an assumption or an opinion, and what makes assumptions safer?"
-  answer: "A label helps only if a check acts on it: somebody else opens the source of a fact, and an assumption is tested before a costly decision. How sure an author is counts for nothing."
+  answer: "A label helps only if a check acts on it: somebody else opens the source of a fact, and an assumption is tested before a costly decision. How sure an author is does not replace that check."
   wrong_if: "With the same checks of sources, work without labels has no more errors."
   gaps: "Any direct test of such labels, for people or for agents."
   known:
