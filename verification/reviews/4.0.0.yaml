@@ -24,6 +24,7 @@ pr-9-names:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "C-01 to C-06: lines of a role's protocol that applied in more places or in fewer than they said, a reviewer without permissions, and one situation where two can apply" }
   round-2: { commit: "aa1abeb", verdict: "PASS", blocking: "None. Its smaller points were settled in 502aad4" }
   round-3: { commit: "8d9b40f", verdict: "BLOCK", blocking: "Two findings of the review on GitHub: the Planner lost the rule for writing tickets, and the ban on sending a report upstream, at steps where they still hold. Corrected with its five smaller points" }
+  round-4: { commit: "4408505", verdict: "PASS", blocking: "None. The review on GitHub, with one smaller point about the validator. It goes into the pull request for smaller points" }
 pr-11-reviews:
   round-1: { commit: "51d6b21", verdict: "BLOCK", blocking: "RS-01 to RS-03: only the newest of two reports counted, a planted fault could be merged, and the Planner had no place to write a ticket" }
   round-2: { commit: "e604f71", verdict: "PASS", blocking: "None. Its smaller points were settled in 0335f1a" }
