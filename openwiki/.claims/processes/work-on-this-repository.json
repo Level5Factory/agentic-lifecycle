@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ae779150f6fcacc3571c34a33e3f26426fdf5de1ab6a346f3af57b923bd687df",
+  "claims": [
+    {
+      "id": "claim_76a735f824e749c393936faceabf19ae",
+      "statement": "A refinement pass goes from feedback to a change, a changelog entry, a review and a merge.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L174-L178",
+          "version": "repo-lines-v1:sha256:6c82e0c3ae493219efe84aa3898b2936a3adba52eeef8b84ddfc26bfaf97f1e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzcyYTFkNjA3NjQwMmEwZDJkYzA5YTJiOGQ4MmRkZWJhYzI2NjI1OWRiYjZhZWVhZGUzMTQyMjFkZTc3ZGQyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmVlZDg2OTY3NTNmNzUxZjRlZDZlMjAxYWVhYzhlYzI3ZWM5ZTI0ZDkyNDU4NzNjNzhmOTE4ZTRmNTIwNGJmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2VmYmQ0ZGQyZmE1MjM3NzRmMTEwZjhmODExZDg5ZDIwMWFjNjUxMzM5NTZjOWViODZhNmI5MjFhMmQ2MjgxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjliMTM0MTQzNjhkMDI5Y2FlNWViMTMzNDlmZWY2NTY3ZGJjMzI0ZGYwYmNhOWI2NzU5MDI5YmIzNGIwMTYyYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f82452212afa4e8e9e4181efd8534da0",
+      "statement": "The checks run on each pull request and on main, and call a workflow that the organization shares.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/checks.yml#L14-L14",
+          "version": "repo-lines-v1:sha256:1959efe646de9f01f27a4e8a29f1ceaf21859d27ad73fd079c4a41c7539468b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk1OWVmZTY0NmRlOWYwMWYyN2E0ZThhMjlmMWNlYWYyMTg1OWQyN2FkNzNmZDA3OWM0YTQxYzc1Mzk0NjhiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk1OWVmZTY0NmRlOWYwMWYyN2E0ZThhMjlmMWNlYWYyMTg1OWQyN2FkNzNmZDA3OWM0YTQxYzc1Mzk0NjhiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjE3NWQ3MjVjZTcwODVhN2I2OGY5NTNhYjc5MWFjYzQxN2E1Y2M1N2E5ZjE5MDZlMmNlYmIxMzU0NDk3NzBkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWJhYzY0ZGI2ZDQyYWFjZjNjYjNjNGI5YjJhZGNkMTY2MGZhYzFiNGNmMzM3YTZkNzZjMWQ5YmY4Zjk0OGViMCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/checks.yml#L4-L8",
+          "version": "repo-lines-v1:sha256:d3a5a453fb79b5f576655c3d265e4db650acd32cd1157f7612f047fd02759f00:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk2ZGM0ODE0OWY1YTgzZDFlZDZkYmIzOWJiYzdlMmI5MDJhYTNkMzRkNmJkNWFlNGIyOTFiNjhkZjBjYTc5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODk0Y2QxNTUyY2M5MTM1MTY4MTI0MTljMWJmNGYxOWMxNGU5NDgwNzYwZTY3ZmYyMDIxZjBjYjQ2NjU4ZTAyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmYxZDcwZDcyYmFkMjMxZDQzYzU3NWFjZWY2OTQ2NTgwZTQzOWM4Nzk3OTRlZDJlYTFmNGE0MDM0MDI0NTE3MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa7e482124224afa909e717737b5bccf",
+      "statement": "The code scan calls a shared workflow too.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/code-scanning.yml#L19-L19",
+          "version": "repo-lines-v1:sha256:1d2a3b74b7676f7951bdfe2ae01e41059aef035c7f6a584831f1b1b799a3f904:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQyYTNiNzRiNzY3NmY3OTUxYmRmZTJhZTAxZTQxMDU5YWVmMDM1YzdmNmE1ODQ4MzFmMWIxYjc5OWEzZjkwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQyYTNiNzRiNzY3NmY3OTUxYmRmZTJhZTAxZTQxMDU5YWVmMDM1YzdmNmE1ODQ4MzFmMWIxYjc5OWEzZjkwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY3NmZkNmI2MjgxZDg3MzJiNjFmOTVlOGMxZTIyZTcyNTJiNDJjNjIzM2M2MTE0ZmQwYjA0MzdkNDhhN2FlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd095d6621364190a80cd8c76b1c7735",
+      "statement": "The merge needs the review and seven named checks.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/review-and-merge.yml#L22-L29",
+          "version": "repo-lines-v1:sha256:ffbf52219ec8764269246984614eb7bed0b9b3b51e3c51be8dfdd0d5e0d348b3:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY5YWYwODI1YWEwZDRmNWNkNjI3ZGE3ZGE1OTU2OTM3OTFlMTJhMDliMDZkODU3MDVjYzhjZTYxMThlM2VhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmIxMjhjNmU3YjI1OTg1NzRhZDA4Njc5ZjYxNWRmZGYzNGQ4NWFkYzA3YzkzZWNkMzY4YzlkNGNhNTM2NGYxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTBjYTBjYzM3YjBiZDY1ZmY2ODI1YzhhOWE1YWMxZDBiNWIwOWZmYmE3MWJmZmYxNTllZGJlMGMwMDFhNjg1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjliYzE0ODg4OGFjMzIxZDdlMDliNTY5YmM5ZDI4MWI3MmU1NGUwNTVkNjgyOGMwNGNjNDZlODk4Y2JiMWEzOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_95c2862f6bb348c7b6f57b0f289f1b87",
+      "statement": "The validator reports names in texts that lead nowhere.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L460-L463",
+          "version": "repo-lines-v1:sha256:09658e5964fb9d94d807d0c15c30ad186634e1b0b9e50f391b25b7101ece8022:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY4OWM3ZTA0ZmQzY2FmODQwMjE5ZTIxZDVmZDk0YmIzY2I0MjRkNTZiMjE1MDBhOWU4MjkwZmYxOWMxNzk2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdkOThmNjIxOTY2NzkxMDBmMTY4ODY5MDUzYzk1YzMxYmNhYWMzZWYzZjM2MGM2N2E3OTM3ZTBjZGQ5OTA1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Q0ZjZkNTcxOTE2NTZlNTQ0MWJjYTcyNjY1MmNlNzE4YjIxMjg5ODAzYjY1MzYxNWZkMjBhZmI5MjQ3M2I5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFkMmMyZDQyMDMyM2Q3MzA3ZmZhYjdhODU3ZmY2MzU0NjE2MWMyZDgxM2NlNWFjNWIxZTMxNTBiMzhkNWY4OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1444fcaa02e54a0a8c29936f314c3c91",
+      "statement": "ALSO in guide.py lists where a rule applies besides the steps that name it.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/guide.py#L23-L24",
+          "version": "repo-lines-v1:sha256:8151b7bae88b25c29ee3f3adda7234da93f7783878d4d30b7523c5d5938f6f62:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZlZjE5MTI3ZDAwMWU5NzM0ODdjZjIxZWNlZGRhMWE1YThhZGU4NWMzOTk4MDQyYWY2ZjcyODEwOGY2NzM5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBkY2FkMGI3ODdmM2JiY2EwNTUzNGI2NmU3MzY5NzZiMDNjOGEyYmNmYzMwNGM3M2NjNzg2NDY3ZWIwMzg3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjhhZGRiODIzZjg2OWI3OWRhNjQ0ODYyYjBlZTE5NWIyZWMyYmY3YmQ1MGY2OWFmOWMyMDc1YWY2NTg0MWZiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFjNjRmNTBhY2MwODg3NzMwODNjNTQ4Njc3NjBkZmY2MjVhOGRiZGQxMjBiNWUzMjU5YjQyYzQ1OTAyMDM5YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_66da3cbbd4d3409b922671de805a1030",
+      "statement": "New entries go to the end of the gate log, and none are edited.",
+      "evidence": [
+        {
+          "resource": "repo://audit_logs/gate_log.yaml#L1-L1",
+          "version": "repo-lines-v1:sha256:8ef5bd292f1ec3bdfb38bf38ff686579eff1131ce4ac82ce2589f49b749dd1f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVmNWJkMjkyZjFlYzNiZGZiMzhiZjM4ZmY2ODY1NzllZmYxMTMxY2U0YWM4MmNlMjU4OWY0OWI3NDlkZDFmMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVmNWJkMjkyZjFlYzNiZGZiMzhiZjM4ZmY2ODY1NzllZmYxMTMxY2U0YWM4MmNlMjU4OWY0OWI3NDlkZDFmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWU0YTlmNjE1OWFmODJkMmE1NjBiNjdkY2QwZDE4NWU0NGFjNDE5NDU1NGY4MGRhMjU2MmIyMTk1YmMyY2EwMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7bda0ad1f5e4d3590ed4514196a9739",
+      "statement": "The last review of a pull request stands on the pull request, because an entry about it would change the commit that it covers.",
+      "evidence": [
+        {
+          "resource": "repo://audit_logs/gate_log.yaml#L3-L4",
+          "version": "repo-lines-v1:sha256:a82e1807fc19520ae020065026cc0b36288358ea286c0a66757be8e0622cb8eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJmNGRhMjMwYTg1NWQ2NzYxZjhhMDViNzllOTU2MTY4MjE5YTU0ODlmNGFiYTM4NDQ1ZDI0MWU1MjE3YzZhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNmMjAxYzc5ZDRlY2RhZTFmY2RkMzBlNzFlZjJmMjljNTRlNDM0NGFjMmVlNjIyNTQ4NTJmZWQ4ZWU0YmNhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQ5YTE5NDM3NjNiNjIxNGVlY2Y0MjI4MGQ5MWQ0YmVlMDVlY2UzMzg0OTA3OGFmN2MyZmZkZmI4ODZmYThmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJjNGJiYzE3YzFiOTIyN2ViMTVjYmIwZTE3MDg5N2E4ZGJiNTgxYWMxMGVkYjYxZDgxZDhmZWNhOTYzODgyMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1213a7cf2bf64a11a3002375245a4c85",
+      "statement": "The reviews file has a section for each change that belongs to version 4.0.0, with the verdict of its rounds.",
+      "evidence": [
+        {
+          "resource": "repo://verification/reviews/4.0.0.yaml#L1-L4",
+          "version": "repo-lines-v1:sha256:ba369248991bfa9597bdf39cf2d8c17cf16451379e186d9bedc742ea7f42d4e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTYxYjA5MDAyMmJiYTBkODg0MDRkMDI0ZjdiNzY4NDIxOTAwNTMxNTQ1MTcyNzAyNGQ0YjY3MGJmYTQ3NGIyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTcxMWE4MjM5ZGU2OTA2NDZkYWYyODgyZGFlNjU1MGQwMzUxNjliNzEyMmY2MzI0ZGU4YjYyNjQ5N2NmZWI1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjQ0YzRlNGVjNDA3Y2VmY2M3NTQ3YmE0ZjkwODgzYjBmODY2MmQxMzY3N2RhMDk5YzIxMTFhN2UxMzVjYzgxYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1bb4a14a0a7e4bf39fc1691d99d7a8a4",
+      "statement": "Major, minor and patch depend on what a project has to change.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L182-L184",
+          "version": "repo-lines-v1:sha256:e8c915a1d4ed6ae051415f063be1635c5a0236476325666d1ad72cbefe3d9027:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGE4NjAyZDk5NzllNjI2MWJmYWI4MTg5YzUwMGY2MjE3MGFhNmVjOGZmODMwZGU4MTU5YmY3MDBhMDRlNmZmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYwY2Q3YTcyOWM5MWFkYWZlODhlYzg4NTkzMDg3YWYxOTI3YzEyY2UwYzYwN2Y3NjAyZWQ1Y2MzMDhlOWVjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjliMTM0MTQzNjhkMDI5Y2FlNWViMTMzNDlmZWY2NTY3ZGJjMzI0ZGYwYmNhOWI2NzU5MDI5YmIzNGIwMTYyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDAwMTM0NjU3MDYwNzczZWUyMmRiZjgyNjNlNmM1MjZmMjBlZDVhOWEwNDExZjZmNTMxYWNjNjM0NWYzMzNmNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_74259dca722347ec853662f77d59bfb1",
+      "statement": "The number ends in -dev until the last collected change is on main.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L186-L186",
+          "version": "repo-lines-v1:sha256:0b8a3f7bc597f575ac6c4d0447cb517f8930e255006b2561a21433295f99fa1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI4YTNmN2JjNTk3ZjU3NWFjNmM0ZDA0NDdjYjUxN2Y4OTMwZTI1NTAwNmIyNTYxYTIxNDMzMjk1Zjk5ZmExYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI4YTNmN2JjNTk3ZjU3NWFjNmM0ZDA0NDdjYjUxN2Y4OTMwZTI1NTAwNmIyNTYxYTIxNDMzMjk1Zjk5ZmExYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FkOWZmZDQxYTU0ZThhOGI4NDVlOGE4NWFkMWRkOThmNWQzZDZiZGRjMmQ3NTkzZGY4MWUyMDhjMmMxZWZjZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJlMWZiYzk3MWViNzUwN2ExZTBmMTIyYzc1MjdlOTQ4OWJhNTY5ODc5ZDM5YzI5MGE3NTAzNjBkYTE1ZmYzNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b1377fdb5ac145aa88260ac3716bb6f2",
+      "statement": "The tests check that nothing a project copies works only with the agents of one lab.",
+      "evidence": [
+        {
+          "resource": "repo://tests/test_any_agent.py#L1-L1",
+          "version": "repo-lines-v1:sha256:0e4873a803a20669282a40f216b1d2fab61d09628301a212cfbaae68dfb41033:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0ODczYTgwM2EyMDY2OTI4MmE0MGYyMTZiMWQyZmFiNjFkMDk2MjgzMDFhMjEyY2ZiYWFlNjhkZmI0MTAzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0ODczYTgwM2EyMDY2OTI4MmE0MGYyMTZiMWQyZmFiNjFkMDk2MjgzMDFhMjEyY2ZiYWFlNjhkZmI0MTAzMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ3OWYyMjc5YmZlNzZhMGZmYmUxZGZjNDI0NjliNGI0MWM3ZWYyZGMxMzU3MTM3ZTgyNjVmYjk1M2RlYWZhNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f56ece1e164f4fda96fad138ad8d59fc",
+      "statement": "A test compares templates/models.toml with lifecycle.yaml.",
+      "evidence": [
+        {
+          "resource": "repo://tests/test_models_template.py#L1-L1",
+          "version": "repo-lines-v1:sha256:67fa1c0bc7edc6709b62dbabfc195cd4b0713f8fff7d8200d7866a8f541c1304:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdmYTFjMGJjN2VkYzY3MDliNjJkYmFiZmMxOTVjZDRiMDcxM2Y4ZmZmN2Q4MjAwZDc4NjZhOGY1NDFjMTMwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdmYTFjMGJjN2VkYzY3MDliNjJkYmFiZmMxOTVjZDRiMDcxM2Y4ZmZmN2Q4MjAwZDc4NjZhOGY1NDFjMTMwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTJjY2M1ZjE3ZmMxMzczYWNiNThiMzNhNWJjZjk4MzlkOTA2ZDQ1ZWNiMDJmYzFjYjI3OWI1YzA1Mzg3ZmU4NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ff08a56e74bd47dc8054043507de4454",
+      "statement": "Neither the merge bot nor the tool that lists issues exists.",
+      "evidence": [
+        {
+          "resource": "repo://specs/issue-list.md#L3-L3",
+          "version": "repo-lines-v1:sha256:e0a3ba5075df9b61a65b409fe62ddbf24808a79c9c03dd1fa9786a5e81d8ee3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBhM2JhNTA3NWRmOWI2MWE2NWI0MDlmZTYyZGRiZjI0ODA4YTc5YzljMDNkZDFmYTk3ODZhNWU4MWQ4ZWUzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBhM2JhNTA3NWRmOWI2MWE2NWI0MDlmZTYyZGRiZjI0ODA4YTc5YzljMDNkZDFmYTk3ODZhNWU4MWQ4ZWUzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmM0YzU5ZTc5NTBlZmRhNzgzNThhOWNhMWRlODNjOTg1YmEzNjIxZjc1N2I4MDNjOTIzOTk4OGNkNWIyMDM1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjcwZTE3NmRjNDM2OGE4NjZlODQzY2ZkYjIyYTAyMWRiYzA5YTg4MDc1YmJjZjlhYzNjNWFhYmY1YTFhNjhjZSJ9"
+        },
+        {
+          "resource": "repo://specs/merge-gate.md#L5-L5",
+          "version": "repo-lines-v1:sha256:27fc039f86f5d737e595d42881d8592b17204813d064ded70219bc6a1875185f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdmYzAzOWY4NmY1ZDczN2U1OTVkNDI4ODFkODU5MmIxNzIwNDgxM2QwNjRkZWQ3MDIxOWJjNmExODc1MTg1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdmYzAzOWY4NmY1ZDczN2U1OTVkNDI4ODFkODU5MmIxNzIwNDgxM2QwNjRkZWQ3MDIxOWJjNmExODc1MTg1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJhMTBjMWI2YWViYTllZGFiNTM1OGE2ZTViZGU0ODc1NmE1ZWI2NGU4MmVlNmFmYzJmMTAzNDBlOGQzN2Q4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWUxYTA2NDhmNjE1NWY0MjlkNzc5MmRmY2Q1MGEyZGIyNGM0NjQxMzkxNmQ1MjM5ZmUwM2E0NmFkM2MxMWUwZSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T16:13:06.519Z"
+  }
+}

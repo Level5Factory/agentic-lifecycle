@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9d2685bf16cf0a144b03d97c82ccd8661abf75c9fa7781635085201a5d205507",
+  "claims": [
+    {
+      "id": "claim_991f2165b1be4ba5bc1786ca013a8717",
+      "statement": "Every step has exactly one lead, who never decides the step's own gate.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L44-L46",
+          "version": "repo-lines-v1:sha256:3ac0befab3ef467352c11fd20a6a91bfebe39e0c38023493c2e76d57aab4fc2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjJkM2JjZWVkZTNlOTgzNmEzMjViNjA5MGViMDBmY2NlNzVjNzQwZGYyOThjMzcyY2ViZmQ0OGM3YTY2NDBjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWVlODg0YjFkY2Q4OTYwMTU0OGUzYWE0MGZkNTZmY2MwNTAwMTE2OTllOGFmZWYxNjdlYzJkZTI2NTZmNTBiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzM4MGNmODgyMTcwNTg2NzJkNjY5ZTU2MDkzMjAzNTVjNDMyYzJjZmI4N2FiODliODFlNDZlNzc0YTY1NzEyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2U5NDM0MGMyZGI2ZTI4ODBkYmRjNzNjMDdkOTUwZjU2MzY2ZjQ3MzNjOTY4MjgwODQyYzRhZWFhMmIzYTkwZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1982b81101814b869d9d00ffef4eba7a",
+      "statement": "automated_check means that a command which the project names decides the gate, and the lead cannot override it.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L225-L225",
+          "version": "repo-lines-v1:sha256:d67e37532f94f65d29c08ef3a77cbfc77577b176bc6853e60606160b4255d1cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY3ZTM3NTMyZjk0ZjY1ZDI5YzA4ZWYzYTc3Y2JmYzc3NTc3YjE3NmJjNjg1M2U2MDYwNjE2MGI0MjU1ZDFjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY3ZTM3NTMyZjk0ZjY1ZDI5YzA4ZWYzYTc3Y2JmYzc3NTc3YjE3NmJjNjg1M2U2MDYwNjE2MGI0MjU1ZDFjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjE0NTc0ZjY5ZmZjMWU4ZGYyODA4YzczNjA3NzYzZjdiZjM5ZDMxYmMyZTdiOTExM2I2MjFhYzQzZGI0NTUwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRlODhmOGJmOWRhNTk4ZjYwYjg2ZjVlYmE1YTk5MWQyOTg4MDM1NTAyMzBjMTAwYzc3MjFlNmI2MmFjODY4MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_78191ba01ea14db4bf6d8aed6e295863",
+      "statement": "Human_Operator is asked only at 0.3 and on the human_in_the_loop_triggers.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L22-L22",
+          "version": "repo-lines-v1:sha256:a92dd168291fb45aa3ac31c0e85f933afa6b65de6f46ab75f9c0878f8a577bce:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkyZGQxNjgyOTFmYjQ1YWEzYWMzMWMwZTg1ZjkzM2FmYTZiNjVkZTZmNDZhYjc1ZjljMDg3OGY4YTU3N2JjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkyZGQxNjgyOTFmYjQ1YWEzYWMzMWMwZTg1ZjkzM2FmYTZiNjVkZTZmNDZhYjc1ZjljMDg3OGY4YTU3N2JjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY2OTBmNTZlZTgyMTg3MzJhNjg4OWI3ZDU4NDY2NjU0ZjVlZDkwNmEwMmUyMmExOTAzMTkyOWIyYWMyNzA0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFhMzA1ZTAwMzNlYWZlNjc1Zjg1Y2I2MGY0ODFlMWRiNGE0MGI2MDE4MWYzYzdkOWYyYTk4ZGM3NDJlY2Y2MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_44dfd959521f4486a29a73aea8424284",
+      "statement": "Transitions are checked from top to bottom, the first that applies is taken, and one that leads out of the profile is skipped, except between 2.3.1 and 2.3.3.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L218-L218",
+          "version": "repo-lines-v1:sha256:c56e93e2803b016e508a406ed3aab6b4d0c101243c55ae4d1e8b4ac382c61ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU2ZTkzZTI4MDNiMDE2ZTUwOGE0MDZlZDNhYWI2YjRkMGMxMDEyNDNjNTVhZTRkMWU4YjRhYzM4MmM2MWJhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU2ZTkzZTI4MDNiMDE2ZTUwOGE0MDZlZDNhYWI2YjRkMGMxMDEyNDNjNTVhZTRkMWU4YjRhYzM4MmM2MWJhNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODNiNGM4YTFkMjIzOWYyNDcxN2JiMzVmNTcxOTRiNzEyOTIyODU1MTM1YjUxMDg0ZjQ4NDIyYzA3NzAwMDdiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjc1ZDBkYWVjMTdiM2Y0ZThhODBjMzcwMDMyMzE4ZTQ0ZTAzNzI0MDljZDZhOWNiMDYwNDE3M2M4OTMxYTJiMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6de57697ad54f25b36f7a5eaae1cace",
+      "statement": "There are five profiles, and each has the phases 0 and 4.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L327-L342",
+          "version": "repo-lines-v1:sha256:bd284572b87bb05afd165596edfefbf60d1e266f8bcb7dc871ab83fd0622f3d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MTdmOWNkYzhkNTU2ZWI2ZDk1MjlhNjU2NTViOGJmOGY1MDI5ZTEzN2MyZmUzMDAyM2JlZmZiZDc0MzM2MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Nzk2OTg4MzNkYWExOGY4MTFiZGM0MTBiYzkzNjJkZTY3ODc4NjczZTAwZmVkMDc4MDU1OGZmMGM3YjRmNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMGM3NGU2YzBmMWI5YjQ2ZGExNTUyZmQzMjEyYjkxNzNiYTYzNTBmYTQ0MjlhMmVhMzVmMzJiZmJjYjIyY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjNlMjAwMzIyNjU4YjM0YWQ4ODIzMTEwMmM3ODg5OGZhYzlhNmNmMGVlYzgxNTQ3Nzk5MThjZWVlMDdjZmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_416cc6c935144e69b3fb64ee00ea386f",
+      "statement": "There are twelve core rules that no project drops.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L344-L357",
+          "version": "repo-lines-v1:sha256:3cb38179d83b721f2edc6fa6090822d8659585e45b30b97dff67e0e3777b495b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2ExODAwYjY5ZGViMGQwNmMxOWI4ZWFhMDRlODM2OWFlOTZhMWRhODA5NGQ1ZWMzOWM4MjQ2NDFhMGEyOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZmIyNTg3NjFkYzk4NWNjOGYzM2YyNzBlYzIzNTdhNTUzZjRkZmUwZTZhOTFiYzhjNGViYWZmMWJiNjNlMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNmNiYjE5NGVmZjk4NDg3YTM4NzJmODUzZGVlM2M3ZWVkYzI3Y2YwNGYwOTc5NWU3ZGNmZmE1YzgyZTlkNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzOGJjZTM5YWQ5ODk5ZTNlMjBhYzk1NmQzYWVjYjAzYzc3ODg2NWY3ZGNiZTFiNTk2YjcyMTAwN2IwNjQ5NzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcf6bc5e67d64ca89c62d40c869df8b8",
+      "statement": "The signed files are six, and lifecycle.yaml and the adoption record are among them.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L242-L242",
+          "version": "repo-lines-v1:sha256:b824db6bb459cb63477686ef1d685c916c8e395786b44e3dd59c6eba1395e587:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgyNGRiNmJiNDU5Y2I2MzQ3NzY4NmVmMWQ2ODVjOTE2YzhlMzk1Nzg2YjQ0ZTNkZDU5YzZlYmExMzk1ZTU4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgyNGRiNmJiNDU5Y2I2MzQ3NzY4NmVmMWQ2ODVjOTE2YzhlMzk1Nzg2YjQ0ZTNkZDU5YzZlYmExMzk1ZTU4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzNjYTZiOTFlYzFmMzAzOWNkY2JjMDg1NjU4NjZkMWY0ODhiZWFjZTAwYzJmNDYxNWIwZjhjOWUyYzA0ZWE5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYThiZTU1ZjViNWRhNWI2NWI2ZWM3Yjg1NDc2NGY5MDdiZjE4ZGU1MGJkMTJjY2ExZmFlNWEzOTJlMGZhMDMyYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd001bb0a93649029ff3ae9b071e8001",
+      "statement": "A signed file changes only through 0.1 to 0.3, and the last signed version applies until 0.3 passes.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L243-L243",
+          "version": "repo-lines-v1:sha256:353c72de18c6ed30f857caeabc3dd236bba6ea9a31113c3cf7470f650a7ae66f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzUzYzcyZGUxOGM2ZWQzMGY4NTdjYWVhYmMzZGQyMzZiYmE2ZWE5YTMxMTEzYzNjZjc0NzBmNjUwYTdhZTY2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzUzYzcyZGUxOGM2ZWQzMGY4NTdjYWVhYmMzZGQyMzZiYmE2ZWE5YTMxMTEzYzNjZjc0NzBmNjUwYTdhZTY2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmVjNWQzNTk5YmI2M2FiODk5Yjk5ZGViZDNjODAwOTFhMGRhYTJiM2M4MzMxOGNkYmNjOWFjOTZjZWE2M2UwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTFmYWY3ODdhZGE5MWNlZWYzMWZkYzhmNDk0MDFkNmE4NWU1MjI1OGMyNjM1ZDlhODdmZGZjNzBkODBkZmQ0NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_66b89887d1ac42c4bce045f4ea254e9a",
+      "statement": "Class A allows three retries with a pause before each.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L109-L115",
+          "version": "repo-lines-v1:sha256:da4da1beab32d51bed1c05a2d015f51df37a5a3eb52b9b62ebd9bc37f6c0bac2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzYxMTFkMzBmODRmYzBiZDZmZjEyYWM4ZTM2ZmFmZmVkNmE3ZDRjOTNlMTdiNWFkMmI5YTZkNTExYTY1ZDZmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0MmVmMWNiNjAyMzY2NTQzODg5MmUyNWEwOGM3ZDMxNGUwODA5OTc2ZTBjYmEzNzU2Zjg3NmFhNzUxY2YzZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTY4ZWM2MWJhNGNjOTM4NzRiMjQyMDVkNjk5MWFiMzkyODk2OWI0MzU2YjUwMzc2ZjgwMjJjY2E5ZDBmMmU0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JhNGEzMDZkYzllYmE3OTA5MjRmNDFkZTJjOTMyZTZmMGJmOWU4YzYzNWYwNGY2Yzc4NGVhNmMzY2NkODUyOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_80c8db4d95544e88b802a411efadbc0a",
+      "statement": "Class B has two attempts, the second at a higher level, and then goes to another role.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L125-L141",
+          "version": "repo-lines-v1:sha256:256dc85114e185506b18a68b6bef0e67084d1e928474a71a1eacf40b04d67f5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYTJlZjE3MzEwYTlhZWM4MjY0NjZlN2FkZDI0ZTJmYjY3YmJlNGI3NGVhYzY4ZjlkNmFkZDljNGRmNWIxZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZWFkMzI1ZDk1MDVmZTlkMWI2ODA0YzBkZjRiYTNhNmVhNjI0MzY3ZmIzM2M3YmFiMzU1MmQ5OWE5MTRlNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxYjI2ZWFlMWMwYWYzZTRhOTNiNzBjZWViZmI4MTU3NmNmMjMyMGVkYmNjZWU5ZDlkZmI3NTA3OGFiMjhhNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NTk0YjBkZDUyM2NkZmI1NDBlZjc1N2FmOTQxYjRiYjZmY2EwNmI0ODVmYjIzYThhZTI2YzUyYzNkMzRlZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0171b20425b54ce0b6d54b7c381c1066",
+      "statement": "After a Class D breach only Human_Operator can allow the work to resume.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L182-L182",
+          "version": "repo-lines-v1:sha256:693680b50228cd18a547d127371a298db07a918c8e8b11f59c503fc28e0fbd95:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkzNjgwYjUwMjI4Y2QxOGE1NDdkMTI3MzcxYTI5OGRiMDdhOTE4YzhlOGIxMWY1OWM1MDNmYzI4ZTBmYmQ5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkzNjgwYjUwMjI4Y2QxOGE1NDdkMTI3MzcxYTI5OGRiMDdhOTE4YzhlOGIxMWY1OWM1MDNmYzI4ZTBmYmQ5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWE4NzVhZDg4NWU4N2YwMmEzN2ZmZjVhZDMyYTg4YmNiMGY3MDZhMWIxNjEyN2I5YjNmYjY3NzIxNDkzMTdmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDFmYzNiNDQ5NTQwNjkyM2FiY2I4MWU5NDZkNTM3MzdlYzA5NTgzYTE0ZDVkM2E3Nzg5NDU2ODA4NWE0MjRiMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d7708945273e4919818a551fc9ed3ac7",
+      "statement": "In Class E, a commit whose files are those of the last settled one is added first.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L191-L191",
+          "version": "repo-lines-v1:sha256:60f3bb7efb61867b79c56a3c779491bfe544c55cdd56ac63b7b84d794917d66a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmM2JiN2VmYjYxODY3Yjc5YzU2YTNjNzc5NDkxYmZlNTQ0YzU1Y2RkNTZhYzYzYjdiODRkNzk0OTE3ZDY2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmM2JiN2VmYjYxODY3Yjc5YzU2YTNjNzc5NDkxYmZlNTQ0YzU1Y2RkNTZhYzYzYjdiODRkNzk0OTE3ZDY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDNhM2I2YTU3M2NjYzA4NTkzYjgwOWU1ZDA4YWUwNjU4OTlhMWZhNjE5ZGQ1MDQ2NTY2N2U1MDE0ZDQ0ZDNlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWFiZTkwZWUzY2ZmOWYyYzM3N2M0ZTcwNGZlYTY5MjdlOWNmZDM2Mjc3NjBkYThiN2MzYWRlMTk2MWEzZDA0ZSJ9"
+        },
+        {
+          "resource": "repo://lifecycle.yaml#L356-L356",
+          "version": "repo-lines-v1:sha256:d1b13d4ac04d89b5059d97a03c2e28dbc98d7218079818e0edef23c44ea7ff75:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFiMTNkNGFjMDRkODliNTA1OWQ5N2EwM2MyZTI4ZGJjOThkNzIxODA3OTgxOGUwZWRlZjIzYzQ0ZWE3ZmY3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFiMTNkNGFjMDRkODliNTA1OWQ5N2EwM2MyZTI4ZGJjOThkNzIxODA3OTgxOGUwZWRlZjIzYzQ0ZWE3ZmY3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJjZGY3ZThjMmQ4ZDdhMTViNjdlM2ZlZTJkYzljNmVjMzI5MmUwNzc4ZWZhNzRkMjgwMzJjYjliNDg3Yzk4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkzZWZhOTdlOWEwYzc0Y2JkNzVmNTIyMDJiM2QyNDdmMjgzNWRkOTEwNDJlNjUzMDU5NjFhYmIxN2Q5NWM3ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_befe75f78e404d809dd8997908ba1501",
+      "statement": "The longest matching prefix of a step id wins in the routes.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L97-L97",
+          "version": "repo-lines-v1:sha256:8b54e88bf335496b3a6facd1ab5bd321f4dd46a9be390ea0f68c4962e0d214fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI1NGU4OGJmMzM1NDk2YjNhNmZhY2QxYWI1YmQzMjFmNGRkNDZhOWJlMzkwZWEwZjY4YzQ5NjJlMGQyMTRmZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI1NGU4OGJmMzM1NDk2YjNhNmZhY2QxYWI1YmQzMjFmNGRkNDZhOWJlMzkwZWEwZjY4YzQ5NjJlMGQyMTRmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODM0YWE3ZTA2MDRmNzJjODRjMzJlMDljZmIyODQ2ZGNmN2I1Njg4NjUwNTkzYmI3MTNmY2ZiMWFiNzM0ZTdkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI2NmFkMmE1OGYxZTMyMmEyMWJhNDRmNjY1ZjkzODAxOGIxYTBlYmQyMmY5NDE0ZDBiNDg0NWUyNjZmMDgxZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a899f95e32446569127bb37e1e570c3",
+      "statement": "Any agent that can read and write files and run commands can take a role.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L324-L324",
+          "version": "repo-lines-v1:sha256:3ebe99840bdf7be40a3b71389856a33c85697ce050b2630eeee02563a7bf9212:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQyMzg1MmVjODNkYTE2NmRiYjgyOTQ5YTdlZjg3YmM0YjNhNThkYTUxOTRhODgyM2VkYWQ5YTZmYzViNTVjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDY0ZGRkMzQ5NDc5OTU5ODRiYTdkNDdjNzY1ZjI2NDU5MGJhMGU2YjhiYzdlZmZiYjY4MzcyYzRjMDY2ZTA5NiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T16:13:06.519Z"
+  }
+}
