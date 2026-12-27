@@ -118,6 +118,16 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "effectiveness": "4.1",
         "look_back": "4.2",
         "shared_work": "2.2.3",
+        "starts: \"With": "1.1.1 1.3.1 2.1.1 2.2.1 2.3.4 2.4.2 3.2.2",
+        "PUBLICATION: \"A paper": "1.1.1 1.3.1 2.1.1 2.2.1 3.2.2",
+        "plan: \"When": "1.1.1 2.1.1 2.2.1 3.2.2",
+        "write: \"DOC": "1.3.1 2.3.1 2.4.2 3.2.2",
+        "check: \"A session": "1.3.1 2.3.2 2.4.2 3.2.2",
+        "publish: \"Once": "1.3.1 2.3.4",
+        "keep_true": "2.3.1 2.3.2 4.2",
+        "correct: \"DOC": "4.2",
+        "withdraw: \"DOC": "4.2",
+        "age: \"Documents": "4.1",
         "gate_decided_by": " ".join(STEPS),
     }.items(),
 )
@@ -289,6 +299,7 @@ def test_an_agent_is_told_what_it_may_do_and_where_its_work_goes():
     for line in (f"PERMITTED_TOOLS: {', '.join(own['allowed_tools'])}", "DENIED_READ_PATHS: secrets/", f"gate_log.yaml: {', '.join(own['needs_gate_log_approval'])}"):
         assert line in text
     assert "deployment_receipt.yaml goes into release/" in text
+    assert "publications/ goes into" not in TEXT  # the name says it
     assert "APPEND_ONLY_PATHS: none" in text and DOC["flow_rules"]["root_files"] in text
     assert "Needs its own PASS" not in given("0.1", "Governance") and "root_files" not in given("0.1", "Governance")
 

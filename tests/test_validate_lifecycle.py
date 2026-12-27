@@ -97,6 +97,10 @@ LIFECYCLE_FAULTS = {
     "tech_spec and improvement.verification_methods name different": lambda d: d["improvement"]["verification_methods"].pop("shared_state"),
     "improvement.progress has no stalled": lambda d: d["improvement"]["progress"].pop("stalled"),
     "Class C has no end": lambda d: failures(d, "Class_C_Budget_Overrun").pop("on_repeated_overrun"),
+    "document_plan and document_lifecycle.kinds name different": lambda d: d["document_lifecycle"]["kinds"].pop("WIKI"),
+    "human_in_the_loop_triggers does not name document_lifecycle.withdraw": lambda d: put(d["escalation_and_retry_policy"], "human_in_the_loop_triggers", ["(document_lifecycle.publish)"]),
+    "human_in_the_loop_triggers does not name document_lifecycle.publish": lambda d: put(d["escalation_and_retry_policy"], "human_in_the_loop_triggers", ["When a paper goes out."]),
+    "document_lifecycle.plan mentions step 2.9.6": lambda d: put(d["document_lifecycle"], "plan", "As in 2.9.6."),
     "improvement.progress.then mentions step 2.9.7": lambda d: put(d["improvement"]["progress"], "then", "As in 2.9.7."),
     "2.2.2: has no transition for a passed gate": lambda d: put(step(d, "2.2.2"), "transitions", [{"gate": "failed", "when": "x", "to": "2.2.1"}]),
     # Core rules
@@ -283,10 +287,48 @@ def test_every_part_of_the_rules_for_improvement_is_needed(doc, name):
     assert f"improvement has no {name}" in v.check_lifecycle(doc)
 
 
-@pytest.mark.parametrize("step_id, rule", [(step_id, rule) for step_id, rules in v.IMPROVEMENT_GATES.items() for rule in rules])
-def test_a_gate_asks_for_each_rule_for_improvement(doc, step_id, rule):
-    step(doc, step_id)["exit_gate"] = step(doc, step_id)["exit_gate"].replace(f"improvement.{rule}", "the usual")
-    assert f"{step_id}: the gate does not ask for improvement.{rule}" in v.check_lifecycle(doc)
+OLD_GATES = [("2.3.2", "every area of review_standard"), ("4.1", "review_standard.evaluation")]
+OLD_GATES += [("4.2", rule) for rule in ("review_standard.follow_up", "review_standard.changes", "backlog_policy.triage", "branch_cleanup.others")]
+
+
+@pytest.mark.parametrize("step_id, rule", OLD_GATES + [(step_id, rule) for step_id, rules in v.GATES.items() for rule in rules if (step_id, rule) not in OLD_GATES])
+def test_a_gate_asks_for_each_rule_that_it_needs(doc, step_id, rule):
+    step(doc, step_id)["exit_gate"] = step(doc, step_id)["exit_gate"].replace(rule, "the usual")
+    assert f"{step_id}: the gate does not ask for {rule}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["document_lifecycle"])
+def test_every_part_of_the_rules_for_documents_is_needed(doc, name):
+    doc["document_lifecycle"][name] = None
+    assert f"document_lifecycle has no {name}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("key", ["reader_test", "rests_on", "checked_at", "look_again_at"])
+def test_the_plan_of_documents_has_what_its_rules_need(doc, key):
+    doc["artifact_templates"]["document_plan"]["documents"][0].pop(key)
+    assert f"document_plan and document_lifecycle do not both have {key}" in v.check_lifecycle(doc)
+
+
+def test_the_gates_ask_about_documents_only_where_a_plan_exists():
+    steps = v.all_steps(LIFECYCLE)
+    asked = [step_id for step_id, step in steps.items() if "document_plan.yaml" in step["inputs"] + step["outputs"]]
+    gates = {step_id: re.findall(r"document_lifecycle\.\w+", step["exit_gate"]) for step_id, step in steps.items() if "document_lifecycle" in step["exit_gate"]}
+    assert not asked and gates == {"2.3.2": ["document_lifecycle.check", "document_lifecycle.keep_true"], "4.1": ["document_lifecycle.measures"], "4.2": ["document_lifecycle.keep_true"]}
+    conditions = {"2.3.2": "for every document in document_plan.yaml", "4.1": "if the project has document_plan.yaml", "4.2": "documents in document_plan.yaml"}
+    assert all(words in steps[step_id]["exit_gate"] for step_id, words in conditions.items())
+
+
+def test_whoever_checks_a_document_gets_the_plan_and_the_sources():
+    steps = v.all_steps(LIFECYCLE)
+    assert {step_id for step_id, step in steps.items() if "document_plan.yaml" in step.get("optional_inputs", [])} == {"1.1.1", "2.1.1", "2.2.1", "1.3.1", "2.3.1", "2.3.2", "2.3.4", "2.4.2", "3.2.2", "4.1", "4.2"}
+    prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
+    assert "what the documents rest on that the gate asks about, also if it is a record" in str(steps["2.3.2"]["isolation"]["sees"])
+    assert "what the documents rest on that the change touches or makes due" in prompt and "whether the change leaves it true (document_lifecycle.check)" in prompt
+
+
+def test_every_status_of_a_document_is_explained():
+    rules = str(LIFECYCLE["document_lifecycle"])
+    assert all(status in rules for status in LIFECYCLE["artifact_templates"]["document_plan"]["documents"][0]["status"].split(" | ")[1:])
 
 
 def test_the_words_for_the_end_of_a_loop_are_explained():
@@ -308,12 +350,6 @@ def test_the_reviewer_is_given_the_standard(doc, name):
     prompt = doc["system_prompts"]["Independent_Review"]
     prompt["template"] = prompt["template"].replace(f"{{{{review_standard.{name}}}}}", "as usual")
     assert f"system_prompts.Independent_Review is not given review_standard.{name}" in v.check_lifecycle(doc)
-
-
-@pytest.mark.parametrize("step_id, rule", [("2.3.2", "every area of review_standard"), ("4.1", "evaluation"), ("4.2", "follow_up"), ("4.2", "changes")])
-def test_the_gates_ask_for_the_review_standard(doc, step_id, rule):
-    step(doc, step_id)["exit_gate"] = step(doc, step_id)["exit_gate"].replace(rule, "something")
-    assert any(f"{step_id}: the gate does not ask for" in problem and rule in problem for problem in v.check_lifecycle(doc))
 
 
 @pytest.mark.parametrize("policy", ["guardrail_policy.yaml", "qa_policy.yaml"])
@@ -390,7 +426,7 @@ def test_the_ways_that_the_backlog_rule_needs_exist(step_id, words, to):
 
 
 def test_a_missing_step_does_not_stop_the_check_of_the_backlog_rule(doc):
-    assert list(v.check_backlog(doc, {})) == ["4.2: the gate does not ask for backlog_policy.triage"]
+    assert not list(v.check_backlog(doc, {}))
 
 
 def test_nobody_runs_commands_from_an_issue_and_a_release_waits_for_its_issues():

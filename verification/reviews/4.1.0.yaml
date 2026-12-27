@@ -1,0 +1,6 @@
+# Isolated adversarial reviews of the changes that make up version 4.1.0. Each round was one or more new sessions that got the
+# diff, the files before and after, and what was asked for. commit is the one whose lifecycle.yaml they read. A commit marked
+# "draft" was never pushed. The last review of a change stands on its pull request, and its entry here comes with a later change.
+documents: # document_lifecycle, issue 21
+  round-1: { commit: "draft", verdict: "BLOCK", blocking: "Four sessions from four sides, 80 findings, many of them found twice. Other sessions tried to refute them: 37 hold, and 43 in part. The serious ones: no rule allowed the first entry of the plan, or a paper, to be written, a reader's tasks needed an automated test, the reviewer of a paper was not given its sources, and the rules for a wrong report reached no agent. Most were settled by taking words out" }
+  round-2: { commit: "draft", verdict: "BLOCK", blocking: "One: the check of a project can refuse folders that it accepted before, and the upgrade note did not say so. 27 smaller points of two sessions, most in the corrections: a planned manual that nobody was told to write, a review of whole documents after each small change, and entries that stay due for ever" }

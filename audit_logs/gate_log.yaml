@@ -895,3 +895,14 @@ entries:
     reason: "One BLOCKING finding: the new key other_machines asked for what a public project keeps private"
     evidence: ["verification/reviews/4.0.0.yaml#release", "https://github.com/Level5Factory/agentic-lifecycle/pull/30"]
     decided_at: "2026-12-27T17:01:53Z"
+  - gate_id: "GATE-082"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 30"
+    commit: "1b908bf05ea113158b334b636b964f933f81831b"
+    attempt: 2
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as cefe22d by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#release", "https://github.com/Level5Factory/agentic-lifecycle/pull/30"]
+    decided_at: "2026-12-27T17:12:22Z"

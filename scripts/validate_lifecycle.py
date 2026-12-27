@@ -65,17 +65,24 @@ QA_VALUES = {"min_diff_coverage", "code_paths", "test_paths", "lockfile_paths", 
 SPECIFICATION = {"functional_reqs.yaml": "2.1.2", "tech_spec.yaml": "2.1.3", "architecture_blueprint.md": "2.2.3"}
 BRANCH_RULES = {"delete", "keep", "others", "how", "who"}
 REVIEW_RULES = {"conduct", "areas", "severity", "reviewer", "follow_up", "evaluation", "changes"}
-REVIEW_GATES = [("2.3.2", "every area of review_standard"), ("4.1", "review_standard.evaluation"), ("4.2", "review_standard.follow_up"), ("4.2", "review_standard.changes")]
 REVIEW_AREAS = {"correctness", "corner_cases", "tests", "quality", "performance", "security", "secrecy", "governance", "improvements"}
 IMPROVEMENT_RULES = {
     "statements": ("FACT", "INFERENCE", "ASSUMPTION", "OPINION", "at_a_gate"), "alternatives": (), "shared_work": (),
     "verification_methods": ("everything_else", "counts_only_if"), "progress": ("before", "stalled", "then"),
     "measures": ("effectiveness", "output", "efficiency", "process", "tools", "use"), "retrospective": ("look_back", "look_outside", "look_further", "changes"),
 }  # fmt: skip
-IMPROVEMENT_GATES = {
-    "1.1.1": ["progress.before"], "1.2.3": ["progress"], "2.1.3": ["verification_methods"], "2.2.3": ["alternatives", "shared_work", "statements", "verification_methods"],
-    "2.3.5": ["progress"], "2.4.1": ["verification_methods"], "4.1": ["measures"], "4.2": ["retrospective"],
-}  # fmt: skip
+DOCUMENT_RULES = {"starts", "kinds", "plan", "write", "check", "publish", "keep_true", "correct", "withdraw", "measures"}
+GATES = {  # what the gate of a step has to name
+    "1.1.1": ["improvement.progress.before"],
+    "1.2.3": ["improvement.progress"],
+    "2.1.3": ["improvement.verification_methods"],
+    "2.2.3": ["improvement.alternatives", "improvement.shared_work", "improvement.statements", "improvement.verification_methods"],
+    "2.3.2": ["every area of review_standard", "document_lifecycle.check", "document_lifecycle.keep_true"],
+    "2.3.5": ["improvement.progress"],
+    "2.4.1": ["improvement.verification_methods"],
+    "4.1": ["review_standard.evaluation", "improvement.measures", "document_lifecycle.measures"],
+    "4.2": ["backlog_policy.triage", "branch_cleanup.others", "review_standard.follow_up", "review_standard.changes", "improvement.retrospective", "document_lifecycle.keep_true"],
+}
 LOOP_ENDS = {"person", "wait", "cap", "list", "service"}
 CONTEXTS = ("stage", "role", "task", "situation")
 CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
@@ -472,7 +479,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "routing_rubric", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "branch_cleanup", "adoption", "review_standard", "improvement", "lifecycle", "contexts", "system_prompts"):
+    for section in ("roles", "routing_rubric", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "branch_cleanup", "adoption", "review_standard", "improvement", "document_lifecycle", "lifecycle", "contexts", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -481,6 +488,9 @@ def check_references(doc, steps):
     for path, text in strings_in(doc):
         for name in missing_names(sections, text):
             yield f"{path} mentions {name}, which does not exist"
+    for step_id, names in GATES.items():
+        gate = steps.get(step_id, {}).get("exit_gate", "")
+        yield from (f"{step_id}: the gate does not ask for {name}" for name in names if name not in gate)
     templates = {template["file"]: template for template in doc["artifact_templates"].values()}
     for table in ("optional_keys", "open_maps", "may_be_null"):
         for file, keys in doc["flow_rules"][table].items():
@@ -508,8 +518,6 @@ def check_backlog(doc, steps):
         yield "open_issues must not be trusted, because anybody can write one (CR-08)"
     for step_id in sorted(s for s in ISSUE_STEPS & set(steps) if "open_issues" not in steps[s].get("optional_inputs", [])):
         yield f"{step_id}: backlog_policy needs open_issues here"
-    if "backlog_policy.triage" not in steps.get("4.2", {}).get("exit_gate", ""):
-        yield "4.2: the gate does not ask for backlog_policy.triage"
     permissions = doc["artifact_templates"]["autonomy_matrix"]["role_permissions"]
     if {role for role, may in permissions.items() if "update_issues" in may["allowed_tools"]} != {"Planner"}:
         yield "only the Planner closes and opens issues, so only it has update_issues"
@@ -518,8 +526,6 @@ def check_backlog(doc, steps):
 def check_branch_cleanup(doc, steps):
     for name in sorted(BRANCH_RULES - {name for name, rule in doc["branch_cleanup"].items() if rule}):
         yield f"branch_cleanup has no {name}"
-    if "branch_cleanup.others" not in steps.get("4.2", {}).get("exit_gate", ""):
-        yield "4.2: the gate does not ask for branch_cleanup.others"
 
 
 def check_review_standard(doc, steps):
@@ -531,9 +537,6 @@ def check_review_standard(doc, steps):
     finding = doc["artifact_templates"]["review_report"]["findings"][0]
     if set(finding["severity"].split(" | ")) != set(standard.get("severity") or {}):
         yield "review_report and review_standard.severity name different severities"
-    for step_id, rule in REVIEW_GATES:
-        if rule not in steps.get(step_id, {}).get("exit_gate", ""):
-            yield f"{step_id}: the gate does not ask for {rule}"
     if not {"guardrail_policy.yaml", "qa_policy.yaml"} <= set(steps["2.3.2"]["inputs"]):
         yield "2.3.2: the reviewer is not given guardrail_policy.yaml and qa_policy.yaml"
     prompt = doc["system_prompts"].get("Independent_Review", {}).get("template", "")
@@ -548,13 +551,24 @@ def check_improvement(doc, steps):
         yield from (f"improvement.{name} has no {part}" for part in parts if rules.get(name) and not rules[name].get(part))
         if not rules.get(name):
             yield f"improvement has no {name}"
-    for step_id, names in IMPROVEMENT_GATES.items():
-        gate = steps.get(step_id, {}).get("exit_gate", "")
-        yield from (f"{step_id}: the gate does not ask for improvement.{name}" for name in names if f"improvement.{name}" not in gate)
     contracts = doc["artifact_templates"]["tech_spec"]["contracts"] or [{}]
     method = contracts[0].get("verification_method") or ""
     if set(method.split(" | ")) != set(rules.get("verification_methods") or {}) - {"counts_only_if"}:
         yield "tech_spec and improvement.verification_methods name different methods"
+
+
+def check_documents(doc, steps):
+    rules, entry = doc["document_lifecycle"], doc["artifact_templates"]["document_plan"]["documents"][0]
+    for name in sorted(DOCUMENT_RULES - {name for name, rule in rules.items() if rule}):
+        yield f"document_lifecycle has no {name}"
+    if set(entry["kind"].split(" | ")) != set(rules.get("kinds") or {}):
+        yield "document_plan and document_lifecycle.kinds name different kinds"
+    for key in ("reader_test", "rests_on", "checked_at", "look_again_at"):
+        if key not in entry or not any(key in text for _, text in strings_in(rules)):
+            yield f"document_plan and document_lifecycle do not both have {key}"
+    for name in ("publish", "withdraw"):
+        if not any(f"document_lifecycle.{name}" in text for text in doc["escalation_and_retry_policy"]["human_in_the_loop_triggers"]):
+            yield f"human_in_the_loop_triggers does not name document_lifecycle.{name}"
 
 
 def check_prompts(doc, steps):
@@ -596,6 +610,7 @@ def check_lifecycle(doc):
         check_branch_cleanup(doc, steps),
         check_review_standard(doc, steps),
         check_improvement(doc, steps),
+        check_documents(doc, steps),
         check_prompts(doc, steps),
     ):
         problems.extend(found)

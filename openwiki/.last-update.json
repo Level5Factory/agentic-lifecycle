@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-27T16:54:14.812Z",
+  "updatedAt": "2026-12-27T17:25:55.636Z",
   "command": "update",
-  "gitHead": "6684813d524b1208c2171c4dd9821e045ef6f565",
+  "gitHead": "cefe22dc0f6e2d498fa1c92558bc1d3ec8863f4c",
   "model": "host-agent/coding-agent",
   "status": "complete",
-  "layoutFingerprint": "865f450f0e8bf9f8f1b7d51f0ab01add06b0e37648b87d9c065838fbc636453d",
+  "layoutFingerprint": "c488351c6b1b899395fc57b9b440be9b861b2163bf46a7184d14ed81b7526cc8",
   "language": "en"
 }

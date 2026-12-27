@@ -117,6 +117,22 @@ The rule for issues is `backlog_policy`. [`specs/issue-list.md`](specs/issue-lis
 - No research, experiment or tool starts without a cap and the result that would end it. Two tries in a row that bring nothing new mean another way, a question or the end. Every transition back says what ends it.
 - The retrospective (4.2) looks first whether the earlier changes have helped, and takes back what did not, unless there is a reason to keep it. Then it looks for what others have found out about one or two questions on the project's list.
 
+### How documents and reports stay true
+
+`document_lifecycle` in `lifecycle.yaml` has the rules, from the idea for a document to its withdrawal. There is no new phase, step or role for it. It starts when the Planner enters the first document in `document_plan.yaml`, because somebody who took no part in the work needs it. Until then nobody else has a new file to keep.
+
+| Stage | Who, and at which step | It ends when |
+| --- | --- | --- |
+| Plan | The Planner, with the scope of research (1.1.1), a small change (2.1.1), the tickets (2.2.1) or an incident (3.2.2) | Each document has a reader, what that reader can do with it, tasks that show this, and the files that it rests on |
+| Write | The Builder in the ticket for what it describes (2.3.1), the Researcher with the evidence (1.3.1), or whoever leads the step of a report | The author has tried the links and the examples, and compared each statement with its source |
+| Check | A session that did not write it (2.3.2, or whoever decides the gate of a report) | Whatever is new or changed, and a reader would act on, is true, and the reader's tasks can be done with the document alone |
+| Publish | The merge. Whatever appears at a place that is not the project's own, such as a paper or an article, waits for you | It is out, and the Planner has entered that (2.3.4 or 4.2) |
+| Keep true | The Builder in each ticket (2.3.1), and the Planner at each retrospective (4.2) | Each document that was due is right again, or has a ticket |
+| Correct or withdraw | Whoever wrote it. The Planner looks for what rests on it, and you ask the publisher of a paper or an article | The text is right again. A report or a paper also says at the top what was wrong, or since when it no longer holds |
+| Measure | Governance (4.1) | The report has the wrong statements in a sample, questions that no document answered, documents that are due, and reports that nobody used |
+
+In the words of a publisher, the Planner commissions, the Builder or the Researcher writes and edits, and the reviewer checks the facts and compares the text with your standard for writing. That standard is not part of the lifecycle: name one under `project.writing_standard` in the adoption record. No program that reads `document_plan.yaml` exists yet, so whoever looks compares `rests_on` with what changed.
+
 ### Which model does what
 
 Every step, issue and ticket has two levels, `comprehension` for working out what to do and `action` for doing it, and each is `L`, `M`, `H` or `MAX`. So a strong model can think through a hard idea, and a small one can implement it if that part is simple. Whoever decides a gate gets at least `H`. The rules are in `routing_rubric.model_selection`.
@@ -148,7 +164,7 @@ If your agents start from files, take the `# ` off the last three lines of `gove
 
 ### Only what a step needs
 
-The whole file takes about 37,000 tokens, and an agent at one step needs about an eighth of it. [`scripts/guide.py`](scripts/guide.py) writes the same text in parts, each with a note for which step, role and situation it is. [prompteng](https://github.com/Level5Factory/prompt-engineering) then puts the parts for an agent's place in front of its message. This is optional. After step 3, in the root of your project:
+The whole file takes about 39,000 tokens, and an agent at one step needs about an eighth of it. [`scripts/guide.py`](scripts/guide.py) writes the same text in parts, each with a note for which step, role and situation it is. [prompteng](https://github.com/Level5Factory/prompt-engineering) then puts the parts for an agent's place in front of its message. This is optional. After step 3, in the root of your project:
 
 ```sh
 pip install pyyaml git+https://github.com/Level5Factory/prompt-engineering@2c56b0d507cd67c5aafd0b8e22580480c3615e2a # v0.1.0a1
@@ -199,7 +215,7 @@ Several changes can be collected under one new version, so that projects upgrade
 
 To upgrade a project, read the changelog from your version onward, copy the new `lifecycle.yaml`, update the version and `ref` in your adoption record, and run the check. `lifecycle.yaml` and the adoption record are signed files, so pass steps 0.1 to 0.3 before you work under the new version.
 
-This repository also looks at its own work and at the state of the art every week. [`improvement/README.md`](improvement/README.md) says how, and [`improvement/evidence.yaml`](improvement/evidence.yaml) has what the rules in `improvement` rest on.
+This repository also looks at its own work and at the state of the art every week. [`improvement/README.md`](improvement/README.md) says how, and [`improvement/evidence.yaml`](improvement/evidence.yaml) has what the rules in `improvement` rest on, and what is known about documents.
 
 ## Work on this repository
 

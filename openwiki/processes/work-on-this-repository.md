@@ -11,7 +11,7 @@ links:
     to: processes-change-to-main
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:40:15.744Z
+    at: 2026-12-27T17:25:54.091Z
 sources:
   - id: openwiki-source-cd9ba4e69e55e460553a85cc
     resource: repo://.github/workflows/checks.yml
@@ -39,6 +39,8 @@ sources:
     resource: repo://tests/test_models_template.py
   - id: openwiki-source-a93a9a9625b372fe7efee960
     resource: repo://verification/reviews/4.0.0.yaml
+  - id: openwiki-source-83ab7380103e2404b7182be8
+    resource: repo://verification/reviews/4.1.0.yaml
 generated: { by: "coding-agent/openwiki-0.11.0", at: "2026-12-27T15:55:12.457Z" }
 ---
 
@@ -90,7 +92,7 @@ Everything here is public. `flow_rules.going_public` asks for three checks befor
 
 ## Records
 
-- `verification/reviews/4.0.0.yaml` has a section for each change to the lifecycle, the guide or the specification of the merge gate, with the verdicts of its rounds and what became of the findings. The files next to it are from before version 4.
+- `verification/reviews/` has a file for each version from 4.0.0 on. Each change to the lifecycle, the guide or the specification of the merge gate has a section there, with the verdicts of its rounds and what became of the findings. The files whose names begin with `pr-` are from before version 4.
 - `audit_logs/gate_log.yaml` has the decisions on these changes. New ones go to the end, and none is edited. The last review of a change stands on its pull request, because an entry about it would alter the commit that the review covers. Its entry comes with a later change.
 
 ## This wiki

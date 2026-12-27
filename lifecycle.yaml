@@ -9,7 +9,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # ==============================================================================
 
-version: "4.0.0"
+version: "4.1.0"
 name: "Unified Agentic R&D and Project Management Lifecycle"
 
 # ------------------------------------------------------------------------------
@@ -206,6 +206,7 @@ escalation_and_retry_policy:
     - "Class E: merging is paused, a commit got onto main without passing, a check cannot run on main, a secret has to be revoked, something private may be public or is to go out, or a check for leaks cannot run (flow_rules.going_public), or work that this person ordered out, blocked, deferred or cancelled is to go on (2.3.4, flow_rules.human_decisions). Or the merge gate is to start (flow_rules.merge_gate_start)."
     - "Work has stalled, and only this person knows the answer or may end it (improvement.progress.then)."
     - "A service is to be decommissioned (3.2.2)."
+    - "A PUBLICATION is to go out, or to be corrected or withdrawn (document_lifecycle.publish, document_lifecycle.withdraw)."
     - "A report about the lifecycle is ready to leave the project, or there are issues or branches that only this person decides on (4.2, backlog_policy.closing)."
     - "A route above, or the exception_approver of a guardrail, names Human_Operator."
 
@@ -227,7 +228,7 @@ flow_rules:
   gate_decided_by: "Every role listed must accept, as improvement.statements.at_a_gate says. automated_check means the command that the project names in lifecycle-adoption.yaml decides, and the lead cannot override it. The command is in a signed file. Governance approves any change to the settings it reads. The Verifier does so instead if Governance made the change or leads the step. Both are recorded in gate_log.yaml with the changed file as the subject. Only the Planner can fail 2.3.1 without that command, on the Builder's report that the specification has to change. That alone decides the gate then, and nobody can pass it that way."
   human_decisions: "A decision by Human_Operator, such as an approval, a dismissal or the end of a pause, counts only with evidence of something that person did where no agent can act for them, such as a signed commit or an approval from their own account. It holds for exactly what that person saw. The records only report it: a pause, an unresolved Class_D event, or a ticket that is BLOCKED, DEFERRED or CANCELLED by that person's order stays in force, also for another ticket with the same work, until there is such evidence that they lifted it, whatever control_actions.yaml and dev_backlog.yaml say now. Whoever merges looks for that evidence, and at the history of both files. An order to defer work to the next cycle ends when that cycle starts. If the thing decided on changes afterwards, even for the better, ask again. On a branch, later commits that touch only records (flow_rules.reaching_main) do not matter. A dismissal names the lines that its reason relies on, and holds while those, and the lines of the finding, stay the same. Once they change, the finding is DISPUTED again. For a finding about a leak, flow_rules.going_public.already_out says this instead."
   optional_inputs: "Used when they exist, for example on a second cycle or on rework."
-  optional_outputs: "Produced only in the case that the exit gate or a transition names."
+  optional_outputs: "Produced only when the exit gate, a transition or another rule asks for it."
   concurrent_steps: "A step with runs_from starts together with the step it names. Its gate and transitions are looked at only when the main flow reaches it, unless it also has runs_until: then it keeps running beside all later work, and each of its transitions starts a separate path."
   release_scope: "Tickets with the same release_id are built, verified and released together. A HOTFIX or SMALL_CHANGE ticket is a release of its own and needs no lane in execution_dag.yaml. Every change is merged into main. A HOTFIX, and any other release while main holds unverified work of another one or a change that caused a rollback and that nothing there fixes or reverts yet, is also put on a branch that starts at the commit in production or published last, so that it ships nothing else. If it repairs a release that was rolled back, the branch starts from that release, together with what has reached production since. 2.4.1 and Phase 3 then use that branch, and what differs there from the merged change passes 2.3.2 first. Where nothing was released yet, the two are verified as one release. Files that describe one release, such as vnv_report.yaml, are kept in a subdirectory named after its release_id, and a review_report.yaml in one named after its ticket, or after the step or release branch if it has none. Each review keeps a file of its own there, numbered by round. The newest counts, and it lists every finding of the earlier ones."
   going_public: # nobody can take back what others have read
@@ -330,7 +331,7 @@ adoption:
     fresh_session: "A tool works in a new cloud session that has only the repository and the usual package sources: a few commands set it up, and nothing else has to be running first. What it needs from elsewhere, such as a private list or a credential, never goes into the repository, and without it the tool says so and does not pass."
     few_tokens: "One call does the whole job. It prints a few lines at most, such as what is wrong and where, and its exit code says whether it passed. Everything longer goes into a file."
     heavy_parts: "Where a part of a tool needs much time or memory, a setting can move it to another machine. No tool requires that: without the setting it does the same work, only slower. Special hardware is required only where the product itself needs it, for example for its tests."
-    another_machine: "This is one besides the sessions of the agents and the project's CI. Nobody rents, builds or uses it before other_machines in lifecycle-adoption.yaml names it, what it may cost and what may be sent there, so that Human_Operator has agreed (0.3). If people outside can read that file, the entry has only general words, such as `as agreed` for the cost, and the details stand beside the private lists (project.leak_check there), where Human_Operator sees them before signing."
+    another_machine: "This is one besides the sessions of the agents and the project's CI. Nobody rents, builds or uses it before other_machines in lifecycle-adoption.yaml names it, what it may cost and what may be sent there, so that Human_Operator has agreed (0.3). If people outside can read that file, the entry has only general words, such as `as agreed` for the cost, and the details stand beside the private lists (project.leak_check there), where Human_Operator sees them before signing. If the details change, that person is asked again, because the signed file stays the same."
     measured: "Before a tool is taken over, and when it gets slow, measure in a new session: the time to set it up, the download, the time and memory of a run, and what an agent has to read. Name a limit only where there is a measurement."
   record: "governance/lifecycle-adoption.yaml" # start from templates/lifecycle-adoption.yaml; lifecycle.yaml goes beside it
 
@@ -374,6 +375,7 @@ adoption:
     - "Several markdown documents merged into one, as long as every required section is present."
     - "What needs_human_operator and switched_off in qa_policy.yaml name."
     - "backlog_policy, except urgent."
+    - "document_lifecycle, except what publish and withdraw leave to Human_Operator."
     - "adoption.tools, except another_machine."
 
   # Agents and roles need not match one to one.
@@ -471,6 +473,37 @@ improvement:
 
   shared_work: "Before building a tool, look for one in the owner's other projects, or say in the blueprint that nobody here can reach them. If one nearly fits, propose the change there. One from here is shared once two others need it, with an owner, a fixed version, a test on a case that it was not built from, and a note on when to use it. What several projects use has the same names and formats in all of them, and whoever changes it tells the others before."
 
+# ------------------------------------------------------------------------------
+# How documents and reports are planned, written, checked, published, kept true and withdrawn
+# ------------------------------------------------------------------------------
+document_lifecycle:
+  starts: "With the first entry in document_plan.yaml, which the Planner makes once somebody who took no part in the work needs a document. Documents that are there already are entered when a ticket touches them, not all at once."
+  kinds: # each for readers who took no part in the work; other files only serve the next step
+    DOCUMENTATION: "How to use, run or change the product as it is now, in README.md and docs/. The Builder writes it."
+    WIKI: "How the code works now. The Builder has it written from the code by a tool that notes which lines each statement rests on."
+    REPORT: "What was found, done or decided up to a date, such as feasibility_report.md, dev_closure_summary.md or post_mortem.md. Whoever leads the step writes it."
+    PUBLICATION: "A paper, an article, a talk or the like, for a place that is not the project's own. The Researcher writes it in publications/, at 1.3.1 or in a ticket, and asks the Builder about what only the code shows."
+
+  plan: "When the Planner scopes research (1.1.1), writes a small change (2.1.1), cuts work into tickets (2.2.1) or closes an incident (3.2.2), they enter each document that is needed in document_plan.yaml. They ask first what readers need and nobody has written. A document by which nobody would do or decide anything is not written. One document explains a thing, and the others link to it."
+
+  write: "DOCUMENTATION and WIKI are out with the merge, so what is not released yet names the version that brings it. A REPORT begins with its answer, or with the decision that it asks for. It gives numbers with their range, period and number of cases, names the record behind each claim about the work, and says what was not looked at, what speaks against it and what did not work. It never takes the place of an older one, but gets a subdirectory for its cycle, release or incident. How to write is in the standard that project.writing_standard in the adoption record names. Before the check, the author tries the links and the examples, asks whether the reader finds what each task needs, compares each statement with its source, and only then works on the wording. Later changes touch only the passages that need it."
+
+  check: "A session that did not write the document opens the source of each new or changed statement on which a reader would act. It also does the tasks in reader_test that these bear on, with nothing but the document and in a copy outside the repository, to find what is missing. If it manages them, that proves little. For a change to main this session is the reviewer (2.3.2), and for a REPORT among the records whoever decides the gate of its step."
+
+  publish: "Once a document is out, the Planner enters PUBLISHED, and as checked_at the commit on main at which it was found true (2.3.4, or else 4.2). A PUBLICATION goes out only once Human_Operator has approved that version for that place (flow_rules.human_decisions). It names as its author a person who answers for it, never an agent. Where the law or the place asks for it, a text says that AI wrote it."
+
+  keep_true: "A document that is out is due when it is still PLANNED, or DOUBTED, when something in rests_on has changed since checked_at, when its look_again_at has come, or when somebody had to ask what it should have told them. A WITHDRAWN one never is. For a WIKI, its tool says so, and is told of each correction. In a ticket the Builder corrects each document that it makes wrong and leaves the others as they are, and the reviewer checks that. At 4.2 the Planner goes through all that are due: what is right gets PUBLISHED, a new checked_at and, if needed, a new look_again_at, and what is wrong becomes a ticket, or for a REPORT or PUBLICATION follows document_lifecycle.correct or document_lifecycle.withdraw."
+
+  correct: "DOCUMENTATION and a WIKI are just changed. In a REPORT or PUBLICATION that has reached its readers, an error that could change what they do or conclude is corrected in place, with a dated note at the top that says what was wrong, and its readers are told. Newer numbers go into a new report. While it is unclear whether a conclusion holds, the note says so, and the status is DOUBTED."
+
+  withdraw: "DOCUMENTATION that describes nothing any more is deleted, with its entry and the links to it. A REPORT or PUBLICATION whose conclusion no longer holds becomes WITHDRAWN: it stays where it is, with a note at the top on since when and why. The Planner looks for what rests on it in the other documents, the tickets and knowledge_archive_entry.yaml. For one published elsewhere, Human_Operator asks for the correction or the withdrawal, as the rules of that place say."
+
+  measures: # for 4.1
+    statements: "Of up to 20 statements picked at random from published documents, how many are wrong when the Verifier opens their sources. And which errors readers reported, each with the check that should have found it."
+    readers: "Questions that a document should have answered, and tasks in reader_test that failed in a review."
+    age: "Documents that are due, and for how long."
+    use: "Reports by which nobody did or decided anything."
+
 # ==============================================================================
 # 6. LIFECYCLE STEPS
 # ==============================================================================
@@ -531,8 +564,9 @@ lifecycle:
             gate_decided_by: ["Governance"]
             estimates: { comprehension: "M", action: "L" }
             inputs: ["alignment_manifest.yaml", "autonomy_matrix.yaml", "problem_domain_prompt"]
-            optional_inputs: ["knowledge_archive_entry.yaml", "open_issues"]
+            optional_inputs: ["knowledge_archive_entry.yaml", "open_issues", "document_plan.yaml"]
             outputs: ["research_charter.md", "research_backlog.yaml"]
+            optional_outputs: ["document_plan.yaml"]
             exit_gate: "Research questions are bounded, success/termination criteria exist, every thread says what improvement.progress.before asks for, and no thread repeats a falsified path from the knowledge archive without a stated reason. If nothing is left to research and the profile has no Phase 2, none of this is needed."
             transitions:
               - { when: "nothing is left to research, and the profile has no Phase 2", to: "4.1" }
@@ -618,8 +652,9 @@ lifecycle:
             gate_decided_by: ["Verifier"]
             estimates: { comprehension: "H", action: "M" }
             inputs: ["hypothesis_registry.yaml", "research_backlog.yaml", "tradeoff_log.md", "theoretical_model.md", "experiment_results/"]
+            optional_inputs: ["document_plan.yaml"]
             outputs: ["feasibility_report.md", "hypothesis_registry.yaml"]
-            optional_outputs: ["poc_artifacts/"]
+            optional_outputs: ["poc_artifacts/", "publications/"]
             exit_gate: "Every hypothesis is marked VALIDATED, FALSIFIED or UNPROVEN with its evidence. If any is VALIDATED, a PoC of it executes cleanly in an isolated sandbox."
             transitions:
               - { when: "gate_passed", to: "1.3.2" }
@@ -650,9 +685,9 @@ lifecycle:
             gate_decided_by: ["Governance"]
             estimates: { comprehension: "M", action: "L" }
             inputs: ["alignment_manifest.yaml"]
-            optional_inputs: ["dev_handoff_package.yaml", "problem_domain_prompt", "knowledge_archive_entry.yaml", "open_issues", "maintenance_tickets.yaml"]
+            optional_inputs: ["dev_handoff_package.yaml", "problem_domain_prompt", "knowledge_archive_entry.yaml", "open_issues", "maintenance_tickets.yaml", "document_plan.yaml"]
             outputs: ["problem_statement.md"]
-            optional_outputs: ["dev_backlog.yaml", "maintenance_tickets.yaml"]
+            optional_outputs: ["dev_backlog.yaml", "maintenance_tickets.yaml", "document_plan.yaml"]
             exit_gate: "Problem statement starts from dev_handoff_package.yaml, or from problem_domain_prompt or the issues taken in (backlog_policy.scope) if there was no research, and traces directly to alignment_manifest.yaml with zero ambiguous scope terms. For a small change or a HOTFIX, the ticket in dev_backlog.yaml takes the place of the problem statement. If nothing is left to build, none is needed."
             transitions:
               - { when: "the work meets every condition in adoption.small_change, or is a HOTFIX that backlog_policy.urgent names", to: "2.3.1" }
@@ -693,8 +728,9 @@ lifecycle:
             gate_decided_by: ["automated_check"]
             estimates: { comprehension: "M", action: "M" }
             inputs: ["functional_reqs.yaml", "tech_spec.yaml"]
-            optional_inputs: ["architecture_blueprint.md", "maintenance_tickets.yaml", "dev_backlog.yaml"]
+            optional_inputs: ["architecture_blueprint.md", "maintenance_tickets.yaml", "dev_backlog.yaml", "document_plan.yaml"]
             outputs: ["dev_backlog.yaml"]
+            optional_outputs: ["document_plan.yaml"]
             exit_gate: "Bidirectional traceability check passes (every requirement maps to a VERIFIED_CLOSED ticket that delivered it as it now stands, or to a ticket still to be done, which is one that is neither VERIFIED_CLOSED nor CANCELLED; every ticket still to be done traces to a requirement or a maintenance ticket), every ticket has estimates and a budget cap, and READY and DEFERRED tickets of earlier cycles are carried over or CANCELLED."
             transitions:
               - { when: "gate_passed", to: "2.2.2" }
@@ -733,7 +769,7 @@ lifecycle:
             gate_decided_by: ["automated_check"]
             estimates: { comprehension: "H", action: "H", dynamic_per_ticket: true }
             inputs: ["dev_backlog.yaml", "architecture_blueprint.md", "tech_spec.yaml"]
-            optional_inputs: ["execution_dag.yaml", "handoff_context_packets/", "review_report.yaml", "vnv_report.yaml", "deployment_receipt.yaml"]
+            optional_inputs: ["execution_dag.yaml", "handoff_context_packets/", "review_report.yaml", "vnv_report.yaml", "deployment_receipt.yaml", "document_plan.yaml"]
             outputs: ["source_commits/", "unit_tests/", "artifact_manifest.yaml"]
             exit_gate: "Code compiles/builds cleanly, passes static linting/type checks, and includes passing unit tests for the ticket. If the change has both code and new or changed tests, at least one of those tests fails with the code taken away. The tests catch the share of mutations in the changed code that qa_policy.yaml asks for. What 2.3.3 lets switched_off name is not asked for."
             transitions:
@@ -746,14 +782,14 @@ lifecycle:
             gate_decided_by: ["automated_check"]
             estimates: { comprehension: "H", action: "M" }
             isolation: # the reviewer starts in a new session and is given nothing else
-              sees: ["the diff and the code it applies to, without commit messages and records (flow_rules.reaching_main), but with the names of the records it changes", "the ticket, with every change to its criteria since it was first READY, and the specification it traces to", "for a change without a ticket, the step that asked for it", "for a requested revert, the request and the reverted commits, against which it is judged instead", "qa_policy.yaml, guardrail_policy.yaml and the repository's rules", "whether people outside the project can or will read the change, and what Human_Operator has allowed to go out in it"]
+              sees: ["the diff and the code it applies to, without commit messages and records (flow_rules.reaching_main), but with the names of the records it changes", "the ticket, with every change to its criteria since it was first READY, and the specification it traces to", "for a change without a ticket, the step that asked for it", "for a requested revert, the request and the reverted commits, against which it is judged instead", "qa_policy.yaml, guardrail_policy.yaml and the repository's rules", "whether people outside the project can or will read the change, and what Human_Operator has allowed to go out in it", "document_plan.yaml, if there is one, what the documents rest on that the gate asks about, also if it is a record, and the standard in project.writing_standard"]
               never_sees: ["the author's reasoning, plan or chat", "the author's summary of the change"]
               first_round: "The whole change, with every finding from other changes for the same ticket or the same work that Human_Operator has not dismissed."
               later_rounds: "What changed since the last reviewed commit, with the open findings in the reviewers' own words. Another session does it, repeats the evidence of each finding, and reopens what earlier rounds passed only with proof of a new fault."
             inputs: ["source_commits/", "unit_tests/", "dev_backlog.yaml", "tech_spec.yaml", "qa_policy.yaml", "guardrail_policy.yaml"]
-            optional_inputs: ["functional_reqs.yaml"]
+            optional_inputs: ["functional_reqs.yaml", "document_plan.yaml"]
             outputs: ["review_report.yaml"]
-            exit_gate: "review_report.yaml comes from an isolated session, covers the exact commit to be merged or one after which only records changed (flow_rules.reaching_main), is about the same change to main as that commit would make now, even if something was reverted there since, was made against the ticket and the specification as they now stand, or what isolation.sees puts in their place, says for every area of review_standard what was examined, and has no open BLOCKING finding. The reviewer can block a merge but never approve one. A BLOCKING finding stays BLOCKING until it closes. A finding closes only for the change on which a new isolated review was given it, repeated its evidence on a changed commit and found it gone, or when Human_Operator dismisses it. The Builder can dispute one by giving the reason on the open change, but cannot close it. If Human_Operator rejects the dispute, it is OPEN again. A finding that says only that the change waits for Human_Operator is DISPUTED from the start, and only that person closes it (flow_rules.going_public.already_out)."
+            exit_gate: "review_report.yaml comes from an isolated session, covers the exact commit to be merged or one after which only records changed (flow_rules.reaching_main), is about the same change to main as that commit would make now, even if something was reverted there since, was made against the ticket and the specification as they now stand, or what isolation.sees puts in their place, says for every area of review_standard what was examined, and for every document in document_plan.yaml that is no record and that the change touches (document_lifecycle.check) or makes due (document_lifecycle.keep_true) whether the change leaves it true, and has no open BLOCKING finding. The reviewer can block a merge but never approve one. A BLOCKING finding stays BLOCKING until it closes. A finding closes only for the change on which a new isolated review was given it, repeated its evidence on a changed commit and found it gone, or when Human_Operator dismisses it. The Builder can dispute one by giving the reason on the open change, but cannot close it. If Human_Operator rejects the dispute, it is OPEN again. A finding that says only that the change waits for Human_Operator is DISPUTED from the start, and only that person closes it (flow_rules.going_public.already_out)."
             transitions:
               - { gate: "failed", when: "the only open BLOCKING findings are disputed, and Human_Operator has not decided yet", to: "2.3.2", ends_by: "person" }
               - { gate: "failed", when: "BLOCKING findings are open and attempts remain", to: "2.3.1" }
@@ -781,8 +817,9 @@ lifecycle:
             gate_decided_by: ["automated_check"]
             estimates: { comprehension: "L", action: "L" }
             inputs: ["artifact_manifest.yaml", "dev_backlog.yaml"]
-            optional_inputs: ["execution_dag.yaml", "budget_burn_metrics"]
+            optional_inputs: ["execution_dag.yaml", "budget_burn_metrics", "review_report.yaml", "document_plan.yaml"]
             outputs: ["handoff_context_packets/", "dev_backlog.yaml"]
+            optional_outputs: ["document_plan.yaml"]
             exit_gate: "Downstream lane dependencies receive validated interface schemas, and every ticket of this release is IMPLEMENTED, DEFERRED or CANCELLED. If the only ones left over are BLOCKED by order of Human_Operator, or until a new specification has passed, the step waits for that, and that uses up no attempt. Any other blocker is a failure of this gate."
             transitions:
               - { gate: "failed", when: "tickets of this release are READY or IN_PROGRESS", to: "2.3.1", ends_by: "cap" }
@@ -826,7 +863,7 @@ lifecycle:
             gate_decided_by: ["Governance"]
             estimates: { comprehension: "L", action: "L" }
             inputs: ["vnv_report.yaml", "dev_backlog.yaml", "source_commits/", "control_actions.yaml"]
-            optional_inputs: ["open_issues"]
+            optional_inputs: ["open_issues", "document_plan.yaml"]
             outputs: ["release_candidate_bundle/", "dev_closure_summary.md", "dev_backlog.yaml"]
             exit_gate: "Every ticket of this release is VERIFIED_CLOSED, or DEFERRED or CANCELLED with a reason that Governance accepts, verified_commit still meets the gate of 2.4.1, so it holds no work that was stopped or taken back since, the issues that its closed tickets finish are closed (backlog_policy.close) or wait only for this release to be out (backlog_policy.closing), the bundle is built from it, and Governance signs off on release readiness. In a profile without Phase 3, the Builder then publishes the bundle."
             transitions:
@@ -897,9 +934,9 @@ lifecycle:
             gate_decided_by: ["Governance"]
             estimates: { comprehension: "H", action: "M" }
             inputs: ["anomaly_alerts.yaml", "dev_backlog.yaml"]
-            optional_inputs: ["deployment_receipt.yaml", "ops_health_digest.yaml", "open_issues", "maintenance_tickets.yaml"]
+            optional_inputs: ["deployment_receipt.yaml", "ops_health_digest.yaml", "open_issues", "maintenance_tickets.yaml", "document_plan.yaml"]
             outputs: ["maintenance_tickets.yaml"]
-            optional_outputs: ["dev_backlog.yaml", "decommission_plan.md"]
+            optional_outputs: ["dev_backlog.yaml", "decommission_plan.md", "post_mortem.md", "document_plan.yaml"]
             exit_gate: "Every incident is either mitigated/closed with a post-mortem or formally ingested into dev_backlog.yaml. If a rollback was caused by the release itself, a ticket fixes or reverts the change. After two hotfixes in a row for the same incident (backlog_policy.urgent), its disposition is another one. A decommission has a decommission_plan.md that Human_Operator approved, recorded with the subject decommission-start before anything is shut down, and the Builder has carried it out."
             transitions:
               - { when: "disposition is EMERGENCY_HOTFIX", to: "2.3.1", ends_by: "cap" }
@@ -917,9 +954,9 @@ lifecycle:
         gate_decided_by: ["Verifier"]
         estimates: { comprehension: "MAX", action: "L" }
         inputs: ["alignment_manifest.yaml", "guardrail_policy.yaml", "control_actions.yaml", "gate_log.yaml"]
-        optional_inputs: ["review_report.yaml", "vnv_report.yaml", "maintenance_tickets.yaml", "ops_health_digest.yaml", "decommission_plan.md", "dev_backlog.yaml", "research_backlog.yaml", "open_issues", "alignment_audit_report.md"] # the last one for the values from the last time
+        optional_inputs: ["review_report.yaml", "vnv_report.yaml", "maintenance_tickets.yaml", "ops_health_digest.yaml", "decommission_plan.md", "document_plan.yaml", "post_mortem.md", "publications/", "dev_backlog.yaml", "research_backlog.yaml", "open_issues", "alignment_audit_report.md"] # the last one for the values from the last time
         outputs: ["alignment_audit_report.md"]
-        exit_gate: "Every detected misalignment, goal divergence, objective weakening, or defective guardrail has a mapped corrective rule change. The report has the measures of improvement.measures, or says which could not be taken, and if the cycle had reviews, every measure in review_standard.evaluation."
+        exit_gate: "Every detected misalignment, goal divergence, objective weakening, or defective guardrail has a mapped corrective rule change. The report has the measures of improvement.measures and, if the project has document_plan.yaml, of document_lifecycle.measures, or says which could not be taken, and if the cycle had reviews, every measure in review_standard.evaluation."
         transitions:
           - { when: "gate_passed", to: "4.2" }
 
@@ -929,10 +966,10 @@ lifecycle:
         gate_decided_by: ["Governance"]
         estimates: { comprehension: "H", action: "M" }
         inputs: ["alignment_audit_report.md", "gate_log.yaml"]
-        optional_inputs: ["dev_closure_summary.md", "dev_backlog.yaml", "research_backlog.yaml", "review_report.yaml", "open_issues", "lifecycle_patch_pr.yaml", "architecture_blueprint.md", "external_data_sources"]
+        optional_inputs: ["dev_closure_summary.md", "dev_backlog.yaml", "research_backlog.yaml", "review_report.yaml", "open_issues", "document_plan.yaml", "knowledge_archive_entry.yaml", "lifecycle_patch_pr.yaml", "architecture_blueprint.md", "external_data_sources"]
         outputs: ["lifecycle_patch_pr.yaml"]
-        optional_outputs: ["dev_backlog.yaml"]
-        exit_gate: "The retrospective was done as improvement.retrospective says. Every corrective rule change is in lifecycle_patch_pr.yaml with its evidence, estimates are compared with actual tokens and time, and each change with scope UPSTREAM has a draft report without private project details, for Human_Operator to send or drop. The open issues were dealt with as backlog_policy.triage says, the branches as branch_cleanup.others says, and the list for Human_Operator (backlog_policy.closing) was sent. The findings of reviews were followed up (review_standard.follow_up), and a change to how reviews are done has passed the comparison in review_standard.changes. A change to a file that is not signed is made by the role that owns it, before the next cycle."
+        optional_outputs: ["dev_backlog.yaml", "document_plan.yaml"]
+        exit_gate: "The retrospective was done as improvement.retrospective says. Every corrective rule change is in lifecycle_patch_pr.yaml with its evidence, estimates are compared with actual tokens and time, and each change with scope UPSTREAM has a draft report without private project details, for Human_Operator to send or drop. The open issues were dealt with as backlog_policy.triage says, the branches as branch_cleanup.others says, and the list for Human_Operator (backlog_policy.closing) was sent. The documents in document_plan.yaml that are due were looked at (document_lifecycle.keep_true). The findings of reviews were followed up (review_standard.follow_up), and a change to how reviews are done has passed the comparison in review_standard.changes. A change to a file that is not signed is made by the role that owns it, before the next cycle."
         transitions:
           - { when: "a signed file must change, or there is work for a next cycle, issues that are new work included", to: "0.1", ends_by: "person" }
           - { when: "a service is in operation", to: "3.2.1", ends_by: "service" }
@@ -962,10 +999,19 @@ artifact_layout:
     holds: ["gate_log.yaml"]
   "planning/":
     owner: "Planner"
-    holds: ["research_charter.md", "research_backlog.yaml", "knowledge_archive_entry.yaml", "dev_handoff_package.yaml", "problem_statement.md", "functional_reqs.yaml", "dev_backlog.yaml", "execution_dag.yaml", "handoff_context_packets/", "dev_closure_summary.md", "maintenance_tickets.yaml", "decommission_plan.md", "lifecycle_patch_pr.yaml"]
+    holds: ["research_charter.md", "research_backlog.yaml", "knowledge_archive_entry.yaml", "dev_handoff_package.yaml", "problem_statement.md", "functional_reqs.yaml", "dev_backlog.yaml", "execution_dag.yaml", "handoff_context_packets/", "dev_closure_summary.md", "maintenance_tickets.yaml", "decommission_plan.md", "post_mortem.md", "document_plan.yaml", "lifecycle_patch_pr.yaml"]
   "research/":
     owner: "Researcher"
     holds: ["raw_corpus_index.yaml", "hypothesis_registry.yaml", "landscape_matrix.md", "tradeoff_log.md", "theoretical_model.md", "experiment_results/", "feasibility_report.md", "poc_artifacts/"]
+  "publications/": # no record, so 2.3.2 reviews what is in it
+    owner: "Researcher"
+    holds: ["publications/"]
+  "docs/":
+    owner: "Builder"
+    holds: []
+  "openwiki/": # or the folder of another tool that writes a wiki
+    owner: "Builder"
+    holds: []
   "design/":
     owner: "Builder"
     holds: ["tech_spec.yaml", "architecture_blueprint.md"]
@@ -1077,7 +1123,7 @@ artifact_templates:
     role_permissions:
       Researcher:
         allowed_tools: ["web_search", "sandbox_exec", "read_corpus", "write_research"]
-        write_paths: ["research/"]
+        write_paths: ["research/", "publications/"]
         append_paths: []
         deny_read: ["src/", "deploy/"]
         budget_share: 0.225
@@ -1089,7 +1135,7 @@ artifact_templates:
         budget_share: 0.135
       Builder:
         allowed_tools: ["read_specs", "write_code", "run_unit_tests", "deploy_staging", "deploy_production", "publish_release", "retire_service"]
-        write_paths: ["./*", "design/", "src/", "tests/unit/", "deploy/", "release/"]
+        write_paths: ["./*", "docs/", "openwiki/", "design/", "src/", "tests/unit/", "deploy/", "release/"]
         append_paths: []
         deny_read: []
         needs_gate_log_approval: ["deploy_production", "publish_release", "retire_service"]
@@ -1268,6 +1314,22 @@ artifact_templates:
           - "Criterion 1 verifiable by automated test"
         dependencies: []
 
+  # Phase 1.1.1, 2.1.1, 2.2.1, 2.3.4, 3.2.2 & 4.2
+  document_plan: # document_lifecycle says how it is used
+    file: "document_plan.yaml"
+    owner: "Planner"
+    cycle_id: "cycle-001"
+    documents: # earlier ones stay
+      - path: "docs/set-up.md" # for a REPORT, with the subdirectory for its cycle, release or incident
+        kind: "DOCUMENTATION | WIKI | REPORT | PUBLICATION"
+        reader: "Who reads it, and what they know already"
+        purpose: "What this reader can do or decide with it"
+        reader_test: ["A task that this reader has to manage with this document alone"]
+        rests_on: ["/src/config/"] # paths as in code_paths of qa_policy.yaml, also of other documents; [] if nothing here decides whether it is true, or if a WIKI has its own list
+        status: "PLANNED | PUBLISHED | DOUBTED | WITHDRAWN"
+        checked_at: "" # the commit on main at which somebody last found it true
+        look_again_at: "" # a date, for what no file here shows, such as a price
+
   # Phase 2.2.2
   execution_dag:
     file: "execution_dag.yaml"
@@ -1308,7 +1370,7 @@ artifact_templates:
     signature: "" # of the merge bot, which started the session
     given_to_reviewer: ["Exact list of files and texts the session started with, open findings included"]
     verdict: "NOT_RUN | BLOCK | NO_BLOCKING_FINDING"
-    areas: # every one in review_standard.areas
+    areas: # every one in review_standard.areas; correctness also names each document that the gate asks about, and whether the change leaves it true
       - area: "corner_cases"
         examined: "What was read, run and tried, or why the area does not apply"
         not_checked: "What was not, and why"
@@ -1460,6 +1522,9 @@ document_templates:
   decommission_plan.md:
     owner: "Planner"
     sections: ["What is retired and why", "Who is affected", "Data retention and deletion", "Shutdown steps", "Point of no return"]
+  post_mortem.md: # about what made it possible, never about who is to blame
+    owner: "Planner"
+    sections: ["What happened, when, and who was affected", "How it was noticed and ended", "What made it possible", "What helped and what hindered", "What changes, each with its ticket and a sign that it works"]
   alignment_audit_report.md:
     owner: "Governance"
     sections: ["Goal divergence", "Weakened objectives", "Guardrails that blocked valid work", "Guardrails that were bypassed or too weak", "How well reviews worked", "Measures, now and last time", "Corrective rule changes"]
@@ -1471,6 +1536,9 @@ folder_templates:
   poc_artifacts/:
     owner: "Researcher"
     must_contain: ["The PoC code with minimal dependencies", "One command to run it", "The expected result"]
+  publications/:
+    owner: "Researcher"
+    must_contain: ["The text, in a format that Git can compare", "What each number and each claim rests on, by path and commit", "Where and when which version was published"]
   handoff_context_packets/:
     owner: "Planner"
     must_contain: ["One packet per dependent lane", "Interface schemas and hashes from artifact_manifest.yaml", "Open questions"]
@@ -1479,7 +1547,7 @@ folder_templates:
     must_contain: ["Commits that each name their TKT-*"]
   unit_tests/:
     owner: "Builder"
-    must_contain: ["At least one test per acceptance criterion of the ticket"]
+    must_contain: ["At least one test per acceptance criterion of the ticket, except those about a document"]
   acceptance_tests/:
     owner: "Verifier"
     must_contain: ["Tests written from functional_reqs.yaml, tech_spec.yaml and the ticket, not from the code", "The REQ-* or MNT-* that each test covers"]
@@ -1581,6 +1649,7 @@ system_prompts:
       6. For every gate that names you in GATE_DECIDED_BY: Append the decision and its evidence to gate_log.yaml.
       7. During Retrospectives (4.2): Compare estimated vs. actual token/time burn, and the models by run_with (routing_rubric.model_selection.measuring), to recalibrate future (comprehension, action) heuristics in lifecycle_patch_pr.yaml. Mark a fault in the lifecycle itself as scope UPSTREAM, and draft its report for Human_Operator. Say what becomes of each finding that held up no merge (review_standard.follow_up), and propose a new way of reviewing only after comparing it with the old one (review_standard.changes).
       8. During handoff (2.3.4): Enter in run_with of each ticket what the conversations that worked on it used (routing_rubric.model_selection.measuring).
+      9. When you plan documents (1.1.1, 2.1.1, 2.2.1, 3.2.2): Follow document_lifecycle.plan, and name each new or changed one in the ticket for what it describes.
 
       REQUIRED OUTPUTS: {{step.outputs}}
       EXIT GATE TO SATISFY: {{step.exit_gate}}
@@ -1628,7 +1697,7 @@ system_prompts:
       EXECUTION PROTOCOL:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
       2. During Architecture (2.2.3): Define explicit component boundaries, failure-recovery states, and rollback hooks compliant with guardrail_policy.yaml.
-      3. During Implementation (2.3.1): Execute one atomic TKT-* at a time. Emit clean source_commits/, corresponding unit_tests/, and an artifact_manifest.yaml declaring exact interface hashes.
+      3. During Implementation (2.3.1): Execute one atomic TKT-* at a time, with the documents that it makes wrong (document_lifecycle.keep_true). Emit clean source_commits/, corresponding unit_tests/, and an artifact_manifest.yaml declaring exact interface hashes.
       4. On Attempt 1/2 Gate Retry (Class B): Focus exclusively on the compiler/linter/test error delta provided; do not rewrite unrelated modules, and do not weaken or delete a test to make it pass. If the fault is in your last repair, make the change simpler instead of repairing it once more.
       5. Before asking for a merge: Keep the change within the size cap in qa_policy.yaml. If it is larger, ask the Planner to split the ticket.
       6. After a revert (Class E): Start from the reverted main, on the draft that was opened for your ticket if there is one. Read the revert commit and the failure log before you write anything.
@@ -1649,11 +1718,11 @@ system_prompts:
       AREAS TO COVER: {{review_standard.areas}}
       HOW SERIOUS A FINDING IS: {{review_standard.severity}}
 
-      YOU ARE GIVEN: the diff and the code it applies to, the ticket and its specification, qa_policy.yaml, guardrail_policy.yaml, the repository's rules, whether people outside the project can or will read the change, what Human_Operator has allowed to go out in it and, if there are any, earlier findings. For a requested revert you get the request and the reverted commits instead of the ticket: check that it takes out what was asked for and nothing else, and that nothing left behind still needs it. If you were also given the author's reasoning, chat or summary, stop and report that the review is not isolated.
+      YOU ARE GIVEN: the diff and the code it applies to, the ticket and its specification, qa_policy.yaml, guardrail_policy.yaml, the repository's rules, whether people outside the project can or will read the change, what Human_Operator has allowed to go out in it and, if there are any, earlier findings, document_plan.yaml, what the documents rest on that the change touches or makes due, and the standard for how they are written. For a requested revert you get the request and the reverted commits instead of the ticket: check that it takes out what was asked for and nothing else, and that nothing left behind still needs it. If you were also given the author's reasoning, chat or summary, stop and report that the review is not isolated.
 
       0. First repeat the evidence of every finding that you were given. Mark it FIXED only if the fault is gone, not because the change no longer shows it. A finding that says only that the change waits for Human_Operator stays DISPUTED, because only that person closes it. In a later round, then review what changed since the last reviewed commit. Report a fault in an older part only if you can prove it.
       1. For each requirement in the ticket, find the code that meets it and the test that would fail if it did not. If switched_off in qa_policy.yaml names mutations, put a few faults into a copy of the code outside the repository, the one place beside WRITE_PATHS where you may write, and delete it afterwards. Say under tests which faults you tried and whether a test caught each. One that none caught is a finding, if it breaks something that the ticket asks for.
-      2. Go through the areas one by one. Try to break the change, and write down for each area what you examined and what you did not.
+      2. Go through the areas one by one. Try to break the change, and write down for each area what you examined and what you did not. Under correctness, say for each document in document_plan.yaml that is no record and that the change touches or makes due whether the change leaves it true (document_lifecycle.check), and compare changed text with the standard.
       3. Look for tests that were deleted, skipped or loosened, for checks or limits that were weakened, and for code or tests that load a file in record_paths, which nobody reviews.
       4. Prove each finding with a failing test, a command and its output, or the lines that contradict each other. Drop what you cannot prove, and leave out of a proof what is private and not needed, such as a path on a machine. An improvement needs a reason instead of a proof. One kind of finding gives neither: if people outside the project can or will read the change, and it, or a proof that cannot do without it, holds something private (flow_rules.going_public), write a BLOCKING finding with the status DISPUTED and only_human_operator_closes: true that says only that the change waits for Human_Operator. Leave its area, location, evidence and smallest_fix empty, and let nothing else in the report point to it, such as what you write about secrecy. Tell the session that started you, and nobody else, what it is and where, and it tells Human_Operator in private. If a program started you, tell nobody.
       5. Give each finding its severity. Do not raise one to be heard, or lower one to be kind.
