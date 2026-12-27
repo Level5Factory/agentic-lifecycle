@@ -57,7 +57,7 @@ Any agent can do this, whichever lab made its model and whichever program runs i
 
    It cannot tell whether a reason under `tailoring` is a good one. A person has to read those.
 
-4. **Tell your agents.** Put this in `AGENTS.md`, which the programs of many labs read at the start of a session. If yours reads [another file](docs/agent-programs.md), or prefers one that is already there, such as `CLAUDE.md`, let that one point to it. If it reads none, start each session with this text:
+4. **Tell your agents.** Put this in `AGENTS.md`, which the programs of many labs read at the start of a session. If yours reads [another file](docs/agent-programs.md), let that one point to it. For Claude Code, also write a `CLAUDE.md` with the line `@AGENTS.md`. If it reads none, start each session with this text:
 
    ```markdown
    This project follows governance/lifecycle.yaml with the profile in

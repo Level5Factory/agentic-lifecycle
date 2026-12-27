@@ -10,6 +10,7 @@ from test_validate_lifecycle import ROOT, v
 NAMES = re.compile(r"claude|anthropic|openai|chatgpt|\bgpt|codex|gemini|opencode|cursor|copilot|windsurf|deepseek|mistral|qwen|kimi|llama|grok|\b(opus|sonnet|haiku)\b", re.I)
 PAGE = (ROOT / "docs/agent-programs.md").read_text(encoding="utf-8")
 README = (ROOT / "README.md").read_text(encoding="utf-8")
+LIFE = yaml.safe_load((ROOT / "lifecycle.yaml").read_text(encoding="utf-8"))
 
 
 def test_the_lifecycle_names_a_program_only_among_the_protected_paths():
@@ -28,7 +29,18 @@ def test_the_lifecycle_names_a_program_only_among_the_protected_paths():
     ],
 )
 def test_what_an_agent_needs_is_said(rule):
-    assert rule in yaml.safe_load((ROOT / "lifecycle.yaml").read_text(encoding="utf-8"))["adoption"]["any_agent"]
+    assert rule in LIFE["adoption"]["any_agent"]
+
+
+def test_what_instructs_agents_belongs_to_governance():
+    may = LIFE["artifact_templates"]["autonomy_matrix"]["role_permissions"]
+    assert LIFE["artifact_layout"][".agents/"]["owner"] == "Governance"
+    assert [role for role, each in may.items() if ".agents/" in each["write_paths"]] == ["Governance"]
+    assert "You NEVER modify governance/, .github/, .agents/ or any other folder that instructs agents" in LIFE["system_prompts"]["Builder"]["template"]
+
+
+def test_claude_code_gets_the_text_for_agents():  # it does not read AGENTS.md in every version and session
+    assert "write a `CLAUDE.md` with the line `@AGENTS.md`" in README and "`@AGENTS.md` in `CLAUDE.md`" in PAGE
 
 
 @pytest.mark.parametrize("name", ["lifecycle-adoption.yaml", "models.toml", "agent.md", "prompteng.toml"])
@@ -42,8 +54,7 @@ def test_the_text_for_agents_names_no_program():
 
 
 def test_what_the_programs_read_is_protected():
-    table = "".join(line for line in PAGE.splitlines(True) if line.startswith("| ") and "`L`" not in line)
-    read = set(re.findall(r"`(\.\w+/|[A-Z][\w.]+\.md|opencode\.jsonc?)", table))
+    read = set(re.findall(r"`(\.\w+/|[A-Z][\w.]+\.md|opencode\.jsonc?)", PAGE))
     assert {".claude/", ".codex/", ".gemini/", ".opencode/", "AGENTS.md", "AGENTS.override.md", "CLAUDE.local.md", "GEMINI.md", "opencode.jsonc"} <= read <= v.PROTECTED
 
 

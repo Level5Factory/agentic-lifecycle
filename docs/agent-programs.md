@@ -4,20 +4,20 @@ The lifecycle works with any agent program and with the models of any lab, also 
 
 | | [Claude Code](https://code.claude.com/docs/en/overview) | [Codex](https://developers.openai.com/codex) | [Gemini CLI](https://geminicli.com/docs) | [OpenCode](https://opencode.ai/docs) |
 | --- | --- | --- | --- | --- |
-| Reads at the start (step 4) | [`AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md) | [`AGENTS.md`](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | `GEMINI.md`, or [what `context.fileName` names](https://geminicli.com/docs/cli/gemini-md/) in `.gemini/settings.json` | [`AGENTS.md`](https://opencode.ai/docs/rules/) |
-| Prefers, if it is there | `CLAUDE.md`, `CLAUDE.local.md` | `AGENTS.override.md` | | |
+| Reads at the start (step 4) | [`CLAUDE.md`](https://code.claude.com/docs/en/memory#agents-md) | [`AGENTS.md`](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | [`GEMINI.md`](https://geminicli.com/docs/cli/gemini-md/) | [`AGENTS.md`](https://opencode.ai/docs/rules/) |
+| Gets `AGENTS.md` through | the line `@AGENTS.md` in `CLAUDE.md` | nothing more | `{"context": {"fileName": "AGENTS.md"}}` in `.gemini/settings.json` | nothing more |
 | Starts a new session from a script | `claude -p "..."` | `codex exec "..."` | [`gemini -p "..."`](https://geminicli.com/docs/cli/headless/) | `opencode run "..."` |
 | Files for agents | [`.claude/agents/*.md`](https://code.claude.com/docs/en/sub-agents) | [`.codex/agents/*.toml`](https://developers.openai.com/codex/subagents) | [`.gemini/agents/*.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md) | [`.opencode/agents/*.md`](https://opencode.ai/docs/agents/) |
 | Model and effort in them | `model`, `effort` | `model`, `model_reasoning_effort` | `model` | `model`, as `vendor/model` or `vendor/model#effort` |
 | Default for new sessions | `.claude/settings.json` | `.codex/config.toml` | `.gemini/settings.json` | [`opencode.json` or `opencode.jsonc`](https://opencode.ai/docs/config/) |
 
-**A file that the program prefers** hides `AGENTS.md`, and nothing reports that. If the project has a `CLAUDE.md`, write the line `@AGENTS.md` into it. Do without `CLAUDE.local.md` and `AGENTS.override.md`, or put the text of step 4 there as well.
+**Where `AGENTS.md` can go unread**, and nothing reports it: Claude Code reads it by itself only from version 2.1.277 on, not in every session, and not beside a `CLAUDE.md` or `CLAUDE.local.md`. With the line in `CLAUDE.md` it does. Codex reads an `AGENTS.override.md` in its place, so do without that file.
 
 **Another program** needs three things: a file or a first message with the text of step 4, a way to start a session that knows nothing of the others, and a way to choose the model of a session. If it has only the first, a person does the other two by hand.
 
-**What is protected.** All these names are in `protected_paths` of `qa_policy.yaml` from the start, also those of programs that you do not use, because somebody may open the project with one of them. Add those of any other program.
+**What is protected.** All these names are in `protected_paths` of `qa_policy.yaml` from the start, also those of programs that you do not use, because somebody may open the project with one of them. Add those of any other program, and any other file that you let one of these read, such as one that `context.fileName` names.
 
-**Who may write there.** Only Governance. The template of `autonomy_matrix.yaml` names `.agents/` for that. Add the folder of each program that the project uses, such as `.codex/`, to the `write_paths` of Governance. There can be several, and `layout_overrides` needs no entry.
+**Who may write there.** The folders belong to Governance. The template of `autonomy_matrix.yaml` names `.agents/`. Add the folder of each program that the project uses, such as `.codex/`, to the `write_paths` of Governance. There can be several, and `layout_overrides` needs no entry. The files in the root, such as `AGENTS.md` and `opencode.json`, belong to the Builder like all others there. A change to any of them is one to a protected path.
 
 ## A file for each level
 
@@ -61,6 +61,6 @@ More models do not always cost less. Claude has four lines of them, and the exam
 On 2026-12-27, with an invented project and a machine that reached nothing but the model and copies of the two repositories:
 
 - **From the README alone:** a model of DeepSeek (`deepseek-v4.1-flash`) in OpenCode was given the address of the README and a description of the project, once before this page was written and once after. Both times it did steps 1 to 4, the check of step 3 passed, and it stopped at the first step of the lifecycle, because that needed a stronger model and another session. It signed nothing for the person. This version corrects what it found unclear or made for another program.
-- **Files for agents:** `models.py` wrote them for the four programs. OpenCode 1.19.6 lists them, Codex 0.180.0 offers them to its model together with `AGENTS.md`, and Gemini CLI 0.74.1 reads them without an error and refuses one with `effort`.
+- **Files for agents:** `models.py` wrote them for the four programs. OpenCode 1.19.6 lists them, Codex 0.180.0 offers them to its model together with `AGENTS.md`, and Gemini CLI 0.74.1 reads them without an error, refuses one with `effort`, and reads `AGENTS.md` with the setting above.
 
 Work on this repository itself is done with Claude. **Not tried:** the steps of the lifecycle with agents of another lab, and Codex and Gemini CLI with a model.

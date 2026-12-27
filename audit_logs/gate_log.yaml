@@ -763,3 +763,14 @@ entries:
     reason: "Two BLOCKING findings: folders of several agent programs without an owner, and instruction files that were not protected"
     evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab", "https://github.com/Level5Factory/agentic-lifecycle/pull/25"]
     decided_at: "2026-12-27T15:14:18Z"
+  - gate_id: "GATE-070"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 25"
+    commit: "8fd010c845de135529101db41bb9230d7f558d8c"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "Two BLOCKING findings: a file that one program may leave unread, and a wrong owner on the new page"
+    evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab", "https://github.com/Level5Factory/agentic-lifecycle/pull/25"]
+    decided_at: "2026-12-27T15:24:02Z"
