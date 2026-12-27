@@ -9,7 +9,7 @@ links:
     to: concepts-lifecycle-file
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:05:05.984Z
+    at: 2026-12-27T16:23:04.294Z
 sources:
   - id: openwiki-source-cfac8d9a1ab0ff13d5f9057b
     resource: repo://lifecycle.yaml
@@ -35,7 +35,7 @@ A finding closes when a new review repeats its evidence on a changed commit and 
 
 ## When main breaks
 
-`Class_E_Broken_Main` asks for the order: first restore, then repair. A restore is a new commit whose files are exactly those of the last settled one. What went out with it is not lost. As a rule, each push is opened again as a change of its own and takes the usual way. `rework`, `leaked_secret` and `request_to_restore` name the exceptions, such as a secret in it.
+`Class_E_Broken_Main` asks for the order: first restore, then repair. A restore is a new commit whose files are exactly those of the last settled one. It needs no review, no approval and no limit for its size. If it would take out a commit that somebody pushed around the gate, the person is told first and has time to answer. What went out with it is not lost. As a rule, each push is opened again as a change of its own and takes the usual way. `rework`, `leaked_secret` and `request_to_restore` name the exceptions, such as a secret in it.
 
 A failed test counts only if it fails three times out of three and never on the last settled commit. If too much has to be restored, a limit in `qa_policy.yaml` stops all merging until the person allows it again. Only restores and changes to records go on.
 

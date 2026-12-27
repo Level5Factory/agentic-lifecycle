@@ -11,7 +11,7 @@ links:
     to: processes-change-to-main
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:13:06.519Z
+    at: 2026-12-27T16:23:04.294Z
 sources:
   - id: openwiki-source-cd9ba4e69e55e460553a85cc
     resource: repo://.github/workflows/checks.yml
@@ -53,6 +53,7 @@ generated: { by: "coding-agent/openwiki-0.11.0", at: "2026-12-27T15:55:12.457Z" 
 | `scripts/` | [The validator](../components/validator.md) and [the guide in parts](../components/guide.md) |
 | `templates/` | Files that a project copies and fills in |
 | [`docs/agent-programs.md`](../../docs/agent-programs.md) | How four agent programs read the rules, and what was tried with them |
+| [`docs/tool-costs.md`](../../docs/tool-costs.md) | What the scripts and tests cost, and how to measure it |
 | `specs/` | Two tools that do not exist yet: the merge bot and a list of the issues to deal with |
 | `verification/reviews/`, `audit_logs/` | The records of past changes |
 
@@ -91,7 +92,7 @@ Everything here is public. `flow_rules.going_public` asks for three checks befor
 
 ## This wiki
 
-An agent writes the pages in `openwiki/` and corrects them, and nothing does that by itself. If you change what a page says, edit the page in the same change. The tool `wiki.py` then takes the page over with `wiki.py update`. It also remembers the lines that each statement rests on, and `wiki.py due` names the statements whose lines have changed. Run that after each change to a rule. All other files in `openwiki/` come from the tool, and nobody edits them.
+An agent writes the pages in `openwiki/` and corrects them, and nothing does that by itself. If you change something that a page describes, edit the page in the same change. The tool `wiki.py` then takes the page over with `wiki.py update`. It also remembers the lines that each statement rests on, and `wiki.py due` names the statements whose lines have changed. Run that after each change to a rule. Only the lines `title`, `description` and `license` at the top of `openwiki/index.md` are written by hand too. All other files in `openwiki/` come from the tool, and nobody edits them.
 
 [Its guide](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/documentation.md) and the tool itself are in `common-agent-infrastructure-operations`, which has the tools for all projects. The workflows above come from another repository, `agent-infrastructure-operations`.
 

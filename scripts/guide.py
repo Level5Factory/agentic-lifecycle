@@ -17,7 +17,7 @@ from pathlib import Path
 from textwrap import dedent
 
 import yaml
-from validate_lifecycle import AUTOMATED, DOTTED_NAME, all_steps, participants
+from validate_lifecycle import AUTOMATED, DOTTED_NAME, SafeLoader, all_steps, participants
 
 EVERYBODY = ["transitions", "gate_decided_by", "gate_passed", "gate_failed", "rework", "optional_inputs", "optional_outputs", "schema_validation"]
 # Where a rule applies besides the steps that name it.
@@ -34,6 +34,7 @@ ALSO = {
     "adoption.without_a_merge_bot": ["2.3.3"],
     "adoption.without_a_merge_bot.limits": ["2.3.5", "4.1"],
     "adoption.core_rules": ["0", "4"],
+    "adoption.tools": ["0.3", "2.1.3", "4.2"],
     **{f"branch_cleanup.{rule}": ["2.3.3", "4.2"] for rule in ("delete", "keep", "how", "who")},
     **{f"backlog_policy.{rule}": ["1.1.1", "2.1.1", "4.2"] for rule in ("new_work", "scope")},
     "backlog_policy.claim": ["2.3.1"],
@@ -57,7 +58,7 @@ SESSIONS = {"2.3.2": "Independent_Review"}  # a session with a prompt of its own
 
 class Guide:
     def __init__(self, text, permissions=None):
-        self.lines, self.data, self.root = text.splitlines(), yaml.safe_load(text), yaml.compose(text)
+        self.lines, self.data, self.root = text.splitlines(), yaml.load(text, SafeLoader), yaml.compose(text, SafeLoader)
         self.steps, self.nodes = all_steps(self.data), dict(with_id(self.root))
         template = ("the example in lifecycle.yaml, until a signed file is given", self.data["artifact_templates"]["autonomy_matrix"])
         self.source, self.permissions = template if permissions is None else ("the project's autonomy_matrix.yaml", permissions)

@@ -322,6 +322,12 @@ branch_cleanup:
 # ------------------------------------------------------------------------------
 adoption:
   any_agent: "Any agent can take a role if it can read and write files and run commands, whoever made its model and the program that runs it, and one project can mix them. A session is one conversation, and a new session knows nothing of the others. If a program cannot start one, a person or a script does. If it has no place for a system prompt, the text of the role stands at the start of the first message. A name of one program or one code host in this file is an example, or a path in protected_paths. What a project uses stands in its lifecycle-adoption.yaml, qa_policy.yaml and autonomy_matrix.yaml."
+  tools: # what agents run for this lifecycle, such as checks and scripts, whether the project takes them over or builds them; not the merge bot, which has to run where no agent can act
+    fresh_session: "A tool works in a new cloud session that has only the repository and the usual package sources: a few commands set it up, and nothing else has to be running first."
+    few_tokens: "One call does the whole job. It prints a few lines at most, such as what is wrong and where, and its exit code says whether it passed. Everything longer goes into a file."
+    heavy_parts: "Where a part of a tool needs much time or memory, a setting can move it to another machine. No tool requires that: without the setting it does the same work, only slower. Special hardware is required only where the product itself needs it, for example for its tests."
+    another_machine: "This is one besides the sessions of the agents and the project's CI. Nobody rents, builds or uses it before a file in flow_rules.signed_files names it, what it may cost and what may be sent there, so that Human_Operator has agreed (0.3)."
+    measured: "Before a tool is taken over, and when it gets slow, measure in a new session: the time to set it up, the download, the time and memory of a run, and what an agent has to read. Name a limit only where there is a measurement."
   record: "governance/lifecycle-adoption.yaml" # start from templates/lifecycle-adoption.yaml; lifecycle.yaml goes beside it
 
   profiles:
@@ -364,6 +370,7 @@ adoption:
     - "Several markdown documents merged into one, as long as every required section is present."
     - "What needs_human_operator and switched_off in qa_policy.yaml name."
     - "backlog_policy, except urgent."
+    - "tools, except another_machine."
 
   # Agents and roles need not match one to one.
   staffing: "One agent or session may hold several roles, but never the lead and a deciding role of the same step. The Builder and the Verifier of the same ticket also share no context."
@@ -446,7 +453,7 @@ lifecycle:
         inputs: ["alignment_manifest.yaml", "risk_taxonomy"]
         optional_inputs: ["gate_log.yaml", "control_actions.yaml", "lifecycle_patch_pr.yaml"]
         outputs: ["guardrail_policy.yaml", "qa_policy.yaml"]
-        exit_gate: "The categories security, secrecy, quality and budget each have at least one guardrail, every guardrail defines an explicit trigger condition, enforcement severity, and fallback/escalation path, and every approved change in lifecycle_patch_pr.yaml with scope PROJECT that targets one of the two files is applied. qa_policy.yaml names a command for every check. switched_off there names only what 2.3.3 allows, and test_audit needs no command if that is both of its parts. generated_paths lists every file that is generated from a signed one. Each new or changed command has run on the current code and given a result, and passes while there is nothing yet for it to check. The protected paths include every signed file and every file that defines a command or that a command reads its settings from. All paths follow layout_overrides. No command loads code from record_paths. If people outside can read anything of the project, or will, the three checks of flow_rules.going_public have run once, and lifecycle-adoption.yaml says, without private details, where the program and the lists are and how to reach Human_Operator in private."
+        exit_gate: "The categories security, secrecy, quality and budget each have at least one guardrail, every guardrail defines an explicit trigger condition, enforcement severity, and fallback/escalation path, and every approved change in lifecycle_patch_pr.yaml with scope PROJECT that targets one of the two files is applied. qa_policy.yaml names a command for every check. switched_off there names only what 2.3.3 allows, and test_audit needs no command if that is both of its parts. generated_paths lists every file that is generated from a signed one. Each new or changed command keeps to adoption.tools, has run on the current code and given a result, and passes while there is nothing yet for it to check. The protected paths include every signed file and every file that defines a command or that a command reads its settings from. All paths follow layout_overrides. No command loads code from record_paths. If people outside can read anything of the project, or will, the three checks of flow_rules.going_public have run once, and lifecycle-adoption.yaml says, without private details, where the program and the lists are and how to reach Human_Operator in private."
         transitions:
           - { when: "gate_passed", to: "0.3" }
 

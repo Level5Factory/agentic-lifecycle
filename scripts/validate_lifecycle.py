@@ -20,6 +20,11 @@ from collections.abc import Hashable
 
 import yaml
 
+try:  # ten times as fast, where PyYAML brings it along
+    from yaml import CSafeLoader as SafeLoader
+except ImportError:
+    from yaml import SafeLoader  # type: ignore[assignment]
+
 AUTOMATED = "automated_check"
 HUMAN = "Human_Operator"
 RELEASE_TOOLS = {"deploy_production", "publish_release", "retire_service"}
@@ -646,7 +651,7 @@ def check_adoption(doc, record):
             yield f"tailoring entry {number} changes a core rule, which every project keeps"
 
 
-class UniqueKeyLoader(yaml.SafeLoader):
+class UniqueKeyLoader(SafeLoader):
     """YAML silently keeps the last of two equal keys. Refuse them instead."""
 
     def construct_mapping(self, node, deep=False):

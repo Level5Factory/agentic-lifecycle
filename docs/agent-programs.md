@@ -55,7 +55,7 @@ The lifecycle works with any agent program and with the models of any lab, also 
   template = "governance/agent.toml"
   ```
 
-`models.py --agents` then writes the files of both, and `--vendor codex` asks for a model of the second one. Both were tried. The sign-off at step 0.3 does not cover the models that stand only here, but the file is a protected path.
+`models.py --agents` then writes the files of both, and `--vendor codex` asks for a model of the second one. Both commands were tried, but not the models of the second lab. The sign-off at step 0.3 does not cover the models that stand only here, but the file is a protected path.
 
 In Claude Code, the variable `CLAUDE_CODE_EFFORT_LEVEL` overrides the effort in all of these files, so leave it unset.
 
