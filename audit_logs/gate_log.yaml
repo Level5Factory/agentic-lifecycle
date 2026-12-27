@@ -1,5 +1,5 @@
 # Gate decisions on changes to this repository. New entries go at the end; none are edited.
-# A PASS here is not a merge. Until 2026-12-27 the maintainer merged, and since then what the README says under "How the lifecycle improves".
+# A PASS here is not a merge. Until 2026-12-27 the maintainer merged. Since then changes are merged as the README says under "How the lifecycle improves".
 # GATE-001 to GATE-012 name the wrong decider, see GATE-013. The last review of a pull request stands on
 # the pull request itself, because an entry about it would change the commit that it covers.
 entries:
@@ -873,3 +873,25 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 23e01e4 by a session that neither wrote nor reviewed it"
     evidence: ["verification/reviews/4.0.0.yaml#tools", "https://github.com/Level5Factory/agentic-lifecycle/pull/28"]
     decided_at: "2026-12-27T16:31:36Z"
+  - gate_id: "GATE-080"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 29"
+    commit: "7af89b6669479be4ef277343d0ec599d6b89f8b0"
+    attempt: 4
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 6684813 by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#improvement", "https://github.com/Level5Factory/agentic-lifecycle/pull/29"]
+    decided_at: "2026-12-27T16:49:52Z"
+  - gate_id: "GATE-081"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 30"
+    commit: "4bef425a0d078d68e2c1b9872f2bb197621b1151"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: the new key other_machines asked for what a public project keeps private"
+    evidence: ["verification/reviews/4.0.0.yaml#release", "https://github.com/Level5Factory/agentic-lifecycle/pull/30"]
+    decided_at: "2026-12-27T17:01:53Z"

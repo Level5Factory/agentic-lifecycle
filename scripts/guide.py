@@ -35,6 +35,7 @@ ALSO = {
     "adoption.without_a_merge_bot.limits": ["2.3.5", "4.1"],
     "adoption.core_rules": ["0", "4"],
     "adoption.tools": ["0.3", "2.1.3"],
+    "adoption.tools.another_machine": ["1.2.2", "1.3.1", "2.2.3", "2.3.1", "2.4.1"],  # where the heavy work is
     **{f"branch_cleanup.{rule}": ["2.3.3", "4.2"] for rule in ("delete", "keep", "how", "who")},
     **{f"backlog_policy.{rule}": ["1.1.1", "2.1.1", "4.2"] for rule in ("new_work", "scope")},
     "backlog_policy.claim": ["2.3.1"],

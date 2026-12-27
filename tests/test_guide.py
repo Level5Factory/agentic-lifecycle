@@ -91,6 +91,7 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "without_a_merge_bot": "2.3.3",
         "core_rules": "0.1 0.2 0.3 4.1 4.2",
         "heavy_parts": "0.2 0.3 2.1.3",
+        "another_machine": "0.2 0.3 1.2.2 1.3.1 2.1.3 2.2.3 2.3.1 2.4.1",
         "delete": "2.3.3 4.2",
         "how": "2.3.3 4.2",
         "levels": "2.2.1 4.2",
@@ -418,6 +419,7 @@ def test_without_the_fast_yaml_reader_the_scripts_say_the_same(tmp_path):
         return subprocess.run([sys.executable, "-c", f"{code}sys.exit({which}.main())", ROOT / "scripts", *args], cwd=tmp_path, capture_output=True, text=True)
 
     if hasattr(yaml, "CSafeLoader"):  # otherwise all tests here run without it
+        assert v.SafeLoader is yaml.CSafeLoader
         assert run("g", ROOT / "lifecycle.yaml", "slow.md").returncode == 0
         assert (tmp_path / "slow.md").read_text(encoding="utf-8") == g.write(TEXT)
         assert run("v", ROOT / "lifecycle.yaml").stdout.endswith("lifecycle.yaml: OK\n")

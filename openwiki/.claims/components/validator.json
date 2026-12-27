@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6bced0d5ec81875c15f563b51df2696a90ebf040e9d522c8e0a12f68e6df8aa5",
+  "pageVersion": "sha256:c8fa02313d4651b73b3381811ff848375b38aafff275390d2117635887e81254",
   "claims": [
     {
       "id": "claim_1a1c049939094d01a0ae8dfe8f205d55",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:ab404ba8ae5e0d373025acf7fa6a53e9a92ca3433dc142249d702cd68991a30b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYzMGVhNGNjNGEwNTQ3MTIyYjE0YzdkMWM1ZTJiNGI0YjdjMmRkYmIzNTY3NDliNzdiZWUzOTE3MDYzNWMyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJlYmU0NzI2OGUyOTBlMjlhMGU3NmQ5NWY2ZDYxZmJkNTk1ZTk5NTJmYTg1ZGZjYTU3N2VlNjFhNmE4MThiMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY4MmNiZGI0YzhiMDc1MThiZjQ4NmM1ODk5MGZjMzkxNzgzYWEyMGE5MTZiZmIyN2FkMjExZWIxZDVjMzY0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY0OGY1MmQzNjM2ZmY3MTE0N2Y1ZDMxZmMyNjhiZTg3NTdkN2JiOWVmZmYyNDQyMTI4YTJhYWNjY2IyN2M4YSJ9"
         },
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L734-L734",
+          "resource": "repo://scripts/validate_lifecycle.py#L739-L739",
           "version": "repo-lines-v1:sha256:f1538c2100a90afe11940ce8c5ddec9ece6069130a36f206e5055ffe87cf93bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE1MzhjMjEwMGE5MGFmZTExOTQwY2U4YzVkZGVjOWVjZTYwNjkxMzBhMzZmMjA2ZTUwNTVmZmU4N2NmOTNiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE1MzhjMjEwMGE5MGFmZTExOTQwY2U4YzVkZGVjOWVjZTYwNjkxMzBhMzZmMjA2ZTUwNTVmZmU4N2NmOTNiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTRkZjIyOWRhNWI1MDNmY2RlMDJmMjhkMWVkMmY4ZjA5MDYwZmIzZWRiNmUyYjZjOGI0NmY3MmZmZTFmNDExZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q0MTM0MGNjMjM5YTE1OWNlOWI2MDIyZTlmNjMyMjgzMmUyZWFkNzZjYWU5ZTQ3NTRkMjEwZWI4ZmI2ZDVlOCJ9"
         }
       ]
@@ -21,7 +21,7 @@
       "statement": "The adoption record is checked only if the lifecycle has no problem.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L726-L728",
+          "resource": "repo://scripts/validate_lifecycle.py#L731-L733",
           "version": "repo-lines-v1:sha256:54f885b9685d5d3fa72a8b287489da6d0fb61b991e85aad4b127603650f190ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVlNDMxMjVhNWUyYWYzMzI5NjU3NWVlZjU3ZmMzYWNmN2ZmODFhOGY5NzY5ZDVlODMzMGZjNGViNTMxMDU4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE4ZmQ1ZWE1YWY5MzdjNzc4YjY3MWI3MjFjNWYzZGU1M2FlNGY2NWEzYjVlYmU5YWE0OWRkZWM1OTU0ZTQ5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWQ4ZGNlZDZmZWFiNzNhZWMzYjYzZGEyZjY2NGFmZGJjYmVhYmZiMmM5YzE1ZDU3OTZiNmU4ZWZlYzkxNDYzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTFhMzM1ODUzYWJiMGNhMjBiMGQwYWFmMmJmOTY5NGIwNTk0YzdlOWI5NzRlOTU0MDhhNTVjMDQ1OWMwNmViMyJ9"
         }
       ]
@@ -133,7 +133,7 @@
       "statement": "A tailoring entry whose target is a core rule is refused. The script does not read what the entry changes.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L680-L682",
+          "resource": "repo://scripts/validate_lifecycle.py#L685-L687",
           "version": "repo-lines-v1:sha256:91dd7200eaae0562080e2d49730b44cfe5094b31551421eef8d3be309e04a4a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI4MDIxOWM1MjdhYTFmODhlM2EyZTk2NjhiNWZkMWYyNDI5OGJlODkwYjNjZTVlMDQwNDFjODQwODEyNTJjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMwNzMzYWEyN2U4YWVlYjZiOWM4ZWViNzI3ZDMwOGMzMTE3Y2E3ZjM1YzllODAyNWVjOTZhMmE3NDA3OTU3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmIwODdiZDg4YjgzZTdkZDJiNDVhMWFjMmRlYmRlNmE4YjdmOTk3ZmNkOTExMDhlNTc3N2E2ZmRjNjgwN2Y1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjMzNDkxN2NjNDJiMTMzYzA3NDMxMDIyYjUyMTU2MzkxNGViODAzNjBmZjQxOTgxNjEwMDA1YjQ2YzAwNDAxMSJ9"
         }
       ]
@@ -143,7 +143,7 @@
       "statement": "A key that stands twice in a file is refused.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L685-L686",
+          "resource": "repo://scripts/validate_lifecycle.py#L690-L691",
           "version": "repo-lines-v1:sha256:29f47ea4026532911dd6c89e0677bf539db73eb464514394ab4cabbc26af5d86:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTM1MTE2ODVjYWIwMmNlN2I5NmIzZjQzYjY1ZWY4OGIxMDMxY2FiYmJkNWZlMzQ4NmFkN2I1MjI1ZTNlOTBmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVmYTg5NzY4Mzg1MGZmODcxOTk0ZjQ3ODFkZmJiMjA3ZGI2ZDdmNzdkZmY5OWFlZDI5OWJhNGExMzY0Y2Q3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzllOTgwZjg0OGJmNDU0Y2E2OTAwNmVjY2QwODk0MTIyYjA4NGUzNWZkYjk5MzQzNDgwMTQxYjk2ZmVjZTI2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjU3YTE5ODYyZDJiNGQ5MTgzOTU3ZTgwNjAxYmRjZDg5ZDY4Mjg5ZmUxYTk0YWIxN2E4ODk3YWFlNzIzODFkYiJ9"
         }
       ]
@@ -153,7 +153,7 @@
       "statement": "A file that cannot be read becomes one more problem in the list.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L709-L716",
+          "resource": "repo://scripts/validate_lifecycle.py#L714-L721",
           "version": "repo-lines-v1:sha256:e97ff33eb3467f12527519acd03d0f77f9290e875f94679ad31757a1637752c7:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQwMTU0M2U1ZWQzNzhlZTY5MTUxNjZiYWQ5MjI5YWI1ZGY3ZDFjZWU0MjVmZjdkOWFhZjNhZDNlZjhhZjM2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjYwMDU1MmRiMTBlNzMzMmUxYzlmMTZiZjY3ODcyNmViYTllZDFhMTQ1NTc2NGNmNDM1NmJkMGMzNGU0MTUwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2MyZGVmMjc2OWMwMzY1YjIzMmM2ZGM0NWU4ODZkZmMzNjYxOGIyNDhlODczYzQwNDU5ZmU4Nzg5MGE5N2M0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTAwYzEzMDgyZmE2NjE2N2E0NDg3YTRkMjlhNWNiNjhhN2FkNTBiNTQ3NTI3ZDczMDAwZTJhMzE0OWM1MmY1MyJ9"
         }
       ]
@@ -177,10 +177,20 @@
           "version": "repo-lines-v1:sha256:f4d2d649dbfe4918f27e81086d2e972fa2cafc54809aebeed878062b3c3b564b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFhMjZlNTNlY2UxMTNlNzQ2ZDg4YjE4ZjdmOTVjZGZhZDQzOTMyNjZmNGRmZTcxNzI2YjE5MmRjZDZhMTUxNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFlOTIzMjk3NmJiNzk3N2NiYTUyMDFiYWZkMWE5NmU4YmMyMDM0ZDJjZmNlNTRiYzI5NGUwZjQ3YWQwOGE1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGNlMGI3N2YzNjA5OWU2OGZjZGI4ZmE4OGI4NzcxYzcyZTk1ZDFmYzUyZWNjYjBkZWE1NWI3MTFlM2QyZGFiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWE3MjBmNTc4MWZhNDczMTUxNWFhN2NmOTM2MWI4Y2NkMTg4Y2NiNDcxMjc2ODFkZjJjYTI5OTkzOWY0MzYwOSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_ac11ea5f0155453a9875f65c50e7e517",
+      "statement": "Each entry under other_machines names the machine, what it may cost and what may be sent there.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L676-L679",
+          "version": "repo-lines-v1:sha256:944a5161d3b85264151e781029bc6edfe06a1850ecc273fff3537b83d5bad734:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzViNzNjNTI4NmQ2YTY5NjY3NDliZDU2ZGIzOTcyYjU4NDEyNTdkN2ViMzIxOTZjMmEyNzQ4M2NlMWYyZWEzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IzYjVhZjU4YmE1NzczZWQ0MmY1ZTdlNjM5NjgyZmQzNDFhYTRkZWIxZGU1ODlkNjNhMWVhZGRmZWVkZDg2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI4OTJiMjEzMDRiMzRhZjAwMjU0MzQzZWQ5NzkwMTE4MDc4YmZiNTVmNGIwZDY2ZmUxOWI0NjUwMmYxMzZhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc1ZDg2ZTg2NTM3MGQ0OTVkYWE4NzI2NzZmNjljZmM4NTE3MmRmNDZiM2JlNDE2MDAzNjZhNjMzN2ZlZjkzMCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T16:37:22.619Z"
+    "at": "2026-12-27T16:54:13.230Z"
   }
 }

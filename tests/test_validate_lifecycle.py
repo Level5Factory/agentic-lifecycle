@@ -621,6 +621,7 @@ def test_a_similar_name_is_not_inside_a_directory(doc, record):
 
 
 CHANGE = {"target": "1.2.1", "change": "Compare 5", "reason": "Crowded field"}
+MACHINE = {"machine": "a small server", "cost": "as agreed", "sent": "src/ and tests/"}
 RECORD_FAULTS = {
     "is for version 1.0.0": lambda r: put(r["lifecycle"], "version", "1.0.0"),
     "unknown key tailorings": lambda r: put(r, "tailorings", []),
@@ -665,6 +666,9 @@ RECORD_FAULTS = {
     "src/ inside governance/, which": lambda r: put(r, "layout_overrides", {"src/": "Governance/code/"}),
     "src/ inside governance/": lambda r: put(r, "layout_overrides", {"src/": "governance/code/"}),
     "src/ inside verification/": lambda r: put(r, "layout_overrides", {"src/": "verification"}),
+    "other_machines entry 1 has no cost": lambda r: put(r, "other_machines", [{**MACHINE, "cost": ""}]),
+    "other_machines entry 2 has no sent, or one that is not text": lambda r: put(r, "other_machines", [MACHINE, {**MACHINE, "sent": ["src/"]}]),
+    "other_machines entry 1 has no machine": lambda r: put(r, "other_machines", [{**MACHINE, "machine": " "}]),
     "tailoring entry 1 has no target": lambda r: put(r, "tailoring", [{**CHANGE, "target": ""}]),
     "tailoring entry 2 has no target, or one that is not text": lambda r: put(r, "tailoring", [CHANGE, {**CHANGE, "target": 4.2}]),
     "tailoring entry 1 has no change": lambda r: put(r, "tailoring", [{**CHANGE, "change": ""}]),
@@ -695,6 +699,12 @@ def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
 
 @pytest.mark.parametrize("where, words", [
     (("artifact_templates", "qa_policy", "checks", "security"), "that the last settled commit on main"),
+    (("backlog_policy", "urgent"), "After two of them in a row for the same problem, the next repair is a ticket of the next release instead. A problem that a HOTFIX caused counts as the same one."),
+    (("improvement", "progress", "then"), "only Human_Operator decides for what backlog_policy.closing leaves to them, such as a fault that is still there, a CRITICAL requirement, or"),
+    (("improvement", "shared_work"), "or say in the blueprint that nobody here can reach them"),
+    (("adoption", "tools", "fresh_session"), "never goes into the repository, and without it the tool says so and does not pass"),
+    (("adoption", "tools", "another_machine"), "If people outside can read that file, the entry has only general words"),
+    (("system_prompts", "Verifier", "template"), "per SPEC-* with the method that was used"),
     (("backlog_policy", "urgent"), "security scans, none older than a day, of the last settled commit on main and of what is released"),
     (("routing_rubric", "model_selection", "handing_over"), "gets only what isolation there lists for its round"),
     (("flow_rules", "gate_decided_by"), "nobody can pass it that way"),
@@ -722,6 +732,22 @@ def test_corrections_from_reviews_stay_in_the_gates():
     assert "with that branch in place of main where the age of a PASS counts" in step(LIFECYCLE, "2.4.1")["exit_gate"]
     assert "approved what differs there in signed files and, if 2.3.3 asks for that, in protected paths" in step(LIFECYCLE, "2.4.1")["exit_gate"]
     assert "where outsiders can read the alert only once Human_Operator allows it" in step(LIFECYCLE, "3.2.1")["exit_gate"]
+    assert "what is new or changed in the blueprint follows improvement.alternatives" in step(LIFECYCLE, "2.2.3")["exit_gate"]
+    assert "as spec_id and method in vnv_report.yaml show" in step(LIFECYCLE, "2.4.1")["exit_gate"]
+
+
+def test_a_check_names_its_contract_and_method_and_older_reports_may_lack_both():
+    assert {"spec_id", "method"} <= set(LIFECYCLE["artifact_templates"]["vnv_report"]["checks"][0])
+    assert LIFECYCLE["flow_rules"]["optional_keys"]["vnv_report.yaml"] == ["checks.spec_id", "checks.method"]
+
+
+def test_the_steps_that_count_repeats_may_read_what_they_count():
+    assert "gate_log.yaml" in step(LIFECYCLE, "1.2.3")["optional_inputs"]
+    assert "maintenance_tickets.yaml" in step(LIFECYCLE, "2.1.1")["optional_inputs"]
+
+
+def test_the_trigger_covers_stalled_work_that_only_a_person_may_end():
+    assert any("only this person knows the answer or may end it" in each for each in LIFECYCLE["escalation_and_retry_policy"]["human_in_the_loop_triggers"])
 
 
 def test_command_passes_on_the_real_file_and_a_filled_record(tmp_path, capsys, record):
@@ -769,3 +795,16 @@ def test_command_reports_a_badly_laid_out_record(tmp_path, capsys, record):
     record["tailoring"] = ["skip it"]
     code, out = run(tmp_path, capsys, yaml.safe_dump(record), ROOT / "lifecycle.yaml", "--adoption", "FILE")
     assert code == 1 and "not laid out as expected" in out
+
+
+def test_a_record_may_name_other_machines_or_leave_them_out(record):
+    record["other_machines"] = [MACHINE]
+    assert not list(v.check_adoption(LIFECYCLE, record))
+    del record["other_machines"]
+    assert not list(v.check_adoption(LIFECYCLE, record))
+
+
+def test_command_reports_an_empty_list_that_needs_an_entry(tmp_path, capsys, doc):
+    doc["artifact_templates"]["review_report"]["findings"] = []
+    code, out = run(tmp_path, capsys, yaml.safe_dump(doc))
+    assert code == 1 and "not laid out as expected (IndexError" in out

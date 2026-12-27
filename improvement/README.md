@@ -38,6 +38,8 @@ Nobody gets one of these as a target, and they are never one number. Whoever is 
 | What agents of more than one lab have tried | [Agent programs and models](../docs/agent-programs.md) | Steps 1 to 4 of the set-up |
 | What a project says about using the lifecycle, in words | Feedback issues | None yet |
 
+Changes to what we count: on 2026-12-27, the ways back between steps without a limit on attempts left this table (18 of 29), because each now says what ends it and the validator refuses one that does not. On the same day, before anybody had counted, the first bet got a count that `bets.toml` alone can answer.
+
 ## What the first pass found
 
 - **Fact:** the record of pull request 3 says that from round 5 on most serious findings were in the corrections of the round before, and that patching did not help, but making the rule simpler did. The rules allowed two retries, and we took 26 rounds.
