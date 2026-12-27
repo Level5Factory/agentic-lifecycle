@@ -422,7 +422,8 @@ def test_a_signed_file_always_needs_the_person():
     merge = step(LIFECYCLE, "2.3.3")["exit_gate"]
     assert "removes or skips tests passes those checks only if Human_Operator approved it" in merge
     assert "All three do if the key is missing" in merge
-    assert "A change to a file in flow_rules.signed_files, or to one in generated_paths that is made from it, always needs that person" in merge
+    assert "A change to a file in flow_rules.signed_files, or to one generated from it, always needs that person" in merge
+    assert "generated_paths lists every file that is generated from a signed one" in step(LIFECYCLE, "0.2")["exit_gate"]
     assert "signed files always do" in LIFECYCLE["adoption"]["core_rules"]["CR-09"]
     assert "Human_Operator approved what needs that by 2.3.3" in str(LIFECYCLE["adoption"]["without_a_merge_bot"]["conditions"])
     assert "A change needs that person's approval (2.3.3, 2.4.1)" in str(LIFECYCLE["escalation_and_retry_policy"]["human_in_the_loop_triggers"])
@@ -435,7 +436,8 @@ def test_only_a_part_of_the_test_audit_can_be_switched_off_and_the_result_says_s
     assert "switched_off there names only what 2.3.3 allows" in step(LIFECYCLE, "0.2")["exit_gate"]
     assert "test_audit needs no command if that is both of its parts" in step(LIFECYCLE, "0.2")["exit_gate"]
     reviewer = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
-    assert "a copy of the code outside the repository. WRITE_PATHS limits only what you write inside it" in reviewer
+    assert "a copy of the code outside the repository, the one place beside WRITE_PATHS where you may write" in reviewer
+    assert "Never write outside WRITE_PATHS (Independent_Review has one exception)" in LIFECYCLE["system_prompts"]["shared_runtime_header"]
     assert "Say under tests which faults you tried. One that no test caught is a finding" in reviewer
 
 
@@ -664,6 +666,9 @@ def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
     (("flow_rules", "gate_decided_by"), "nobody can pass it that way"),
     (("flow_rules", "living_documents"), "Each decision of these steps, also a FAIL, goes into gate_log.yaml on main with content_hashes, before the change that has the new content"),
     (("backlog_policy", "urgent"), "Until they allow it, nothing about it is added in public except that it waits for them. That goes for alerts and tickets too."),
+    (("adoption", "without_a_merge_bot", "limits"), "the reviewed commit, the CI run and the report, or that it touches records only"),
+    (("adoption", "without_a_merge_bot", "limits"), "with the approval if the rules of that time ask a message to name it"),
+    (("escalation_and_retry_policy", "failure_taxonomy", "Class_E_Broken_Main", "commit_without_merge_receipt"), "if an approval or a decision of 2.1.2, 2.1.3 or 2.2.3 is missing"),
     (("adoption", "without_a_merge_bot", "merge"), "the approval if it needed one, what is switched off"),
     (("escalation_and_retry_policy", "failure_taxonomy", "Class_E_Broken_Main", "commit_without_merge_receipt"), "Until a change to protected_paths is settled, agents go by the last settled version of those files. Human_Operator is told"),
     (("system_prompts", "Governance", "template"), "what needs_human_operator leaves out, with what that costs"),
