@@ -329,10 +329,23 @@ def test_the_command_passes_on_every_option(tmp_path):
 
 
 OWN = DOC["artifact_templates"]["autonomy_matrix"]
-WRONG = ["", "- a list\n", "file: autonomy_matrix.yaml\n", yaml.safe_dump({**OWN, "role_permissions": {}}), yaml.safe_dump({**OWN, "role_permissions": {**OWN["role_permissions"], "Builder": {}}})]
+WRONG = ["", "- a list\n", "file: autonomy_matrix.yaml\n", "a: [\n"]
 
 
-@pytest.mark.parametrize("option, text", [*(("--permissions", text) for text in WRONG), *(("--adoption", text) for text in WRONG[:3])])
+def builder(**changed):
+    """The example with other permissions for one role."""
+    return yaml.safe_dump({**OWN, "role_permissions": {**OWN["role_permissions"], "Builder": {**OWN["role_permissions"]["Builder"], **changed}}})
+
+
+HALF = [
+    yaml.safe_dump({**OWN, "role_permissions": {}}),
+    yaml.safe_dump({**OWN, "role_permissions": {**OWN["role_permissions"], "Builder": {}}}),
+    yaml.safe_dump({**OWN, "all_roles_deny_read": None}),
+    *(builder(**{key: value}) for key in ("allowed_tools", "write_paths", "append_paths", "deny_read", "needs_gate_log_approval") for value in ("src/", None, [1])),
+]
+
+
+@pytest.mark.parametrize("option, text", [*(("--permissions", text) for text in WRONG + HALF), *(("--adoption", text) for text in WRONG)])
 def test_the_command_stops_at_a_wrong_file(tmp_path, option, text):
     shutil.copy(ROOT / "lifecycle.yaml", tmp_path)
     (tmp_path / "own.yaml").write_text(text, encoding="utf-8")
@@ -349,9 +362,10 @@ def test_a_word_does_not_bring_what_the_step_has():
 
 
 def test_a_route_that_no_step_uses_goes_to_nobody():
-    text = re.sub(r"\n( +)routing:\n", r'\g<0>\1  "4": "Never."\n\1  "4.1": "Here."\n\1  "4.2": "There."\n', TEXT, count=1)
-    guide = list(parts(g.write(text)))
-    assert [body for _, _, _, body in guide if "Here." in body] and not [body for _, _, _, body in guide if body.strip() == "Never."]
+    route = re.search(r'\n( +)"4": "(.*)"(?=\n)', TEXT)
+    text = TEXT.replace(route[0], f'{route[0]}\n{route[1]}"4.1": "Here."\n{route[1]}"4.2": "There."', 1)
+    before, after = ([body.strip() for _, _, _, body in parts(g.write(each))] for each in (TEXT, text))
+    assert route[2] in before and route[2] not in after and "Here." in after and "There." in after
 
 
 def test_the_guide_keeps_the_notices_of_the_lifecycle():
