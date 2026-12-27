@@ -76,16 +76,17 @@ routing_rubric:
       comprehension_scope: "Frontier multi-variable reasoning, full-system failure-mode modeling, or cross-cycle meta-auditing."
       action_scope: "Mission-critical systems engineering under strict formal and performance invariants."
   model_selection:
-    levels: "Every step, issue (backlog_policy.levels) and ticket has two: comprehension for working out what to do, action for doing it. They say how hard that is, not which model does it."
+    levels: "Every step, issue (backlog_policy.levels) and ticket has two, and so has leak_check: comprehension for working out what to do, action for doing it. They say how hard that is, not which model does it."
     models: "model_map in lifecycle-adoption.yaml names a model for each level, and an effort if the model has that setting. So any number of models fits, from any vendor: levels can share one, with the same effort or another, a level that is left out takes the next higher one, and a project can add levels of its own between them, for its issues and tickets. Where a conversation begins, changes or is split, levels with the same model and effort count as one."
     effective_estimates: "The levels of the step, or what tailoring says instead. With dynamic_per_ticket, those of the ticket take their place. At the steps in raised_by_task, comprehension is at least as high as the highest among the tickets, and the issues without one, that the step works on. At those in by_either_level, the action of the tickets counts too."
     raised_by_task:
       by_comprehension: ["1.1.3", "1.2.1", "1.3.1", "2.1.2", "2.1.3", "2.2.1", "2.2.3"]
       by_either_level: ["2.3.2", "2.4.1"] # what was hard to build is hard to judge
+    leak_check: { comprehension: "M", action: "L" } # the third check of flow_rules.going_public, which is no step. L is enough once a test with planted leaks has shown that it finds as many
     one_conversation: "Works at the higher of the two levels."
     two_conversations: "At a step with dynamic_per_ticket, if comprehension is the higher one. The first works out at that level what to do: the approach, the files, the tests, and what to leave alone. The second does it, at the level of action. If a short text cannot hand that over, one conversation does both."
     deciders_at_least: "H"
-    deciders: "Whoever decides a gate, decides what follows an escalation or a Class C, D or E failure, or merges without a merge bot. What they miss costs more than their tokens. attempt_2 raises them further only if it was their own work that failed."
+    deciders: "Whoever decides a gate, approves a change to the settings that an automated one reads, decides what follows an escalation or a Class C, D or E failure, or merges without a merge bot. What they miss costs more than their tokens. attempt_2 raises them further only if it was their own work that failed."
     without_a_model: "What a program can do or decide needs no model."
     switching: "Choose the model when a conversation begins, and keep it. Another one would have to read everything in it anew, at the full price. So a retry at another level is a new conversation that gets the failure log. An agent that goes on to its next step looks up the level first. A step above its own level goes to a new agent, and so does one below, unless doing it takes less than handing it over."
     handing_over: "Whoever starts another agent gives it a short text: the step, the role, what to do, the files to read, and the rules that apply. Rules stand in the text itself as far as they fit, because small models miss those that they would have to look up. Work whose parts depend on each other stays with one agent, except as two_conversations says or where a rule asks for a new session."
@@ -129,7 +130,7 @@ escalation_and_retry_policy:
           context_strategy: "prune_to_failing_artifact_and_error_delta"
         attempt_2:
           name: "Effort & Model Tier Escalation (Compute Boost)"
-          action: "Promote failing dimension (comprehension if conceptual/logic failure; action if syntax/implementation failure) by +1 tier, or the level of the conversation if one does both. If the failure is in the repair of the attempt before, make the change simpler instead of repairing it once more."
+          action: "Promote failing dimension (comprehension if conceptual/logic failure; action if syntax/implementation failure) to the next higher level, the project's own included, or the level of the conversation if one does both. If the failure is in the repair of the attempt before, make the change simpler instead of repairing it once more."
           promote_failed_dimension_by: 1
           if_already_at_max: "Skip this attempt and go to tier_3_exhausted."
           clear_prior_cot: true
@@ -280,7 +281,7 @@ external_inputs:
 # Open work gets done and issues get closed without anybody asking for it.
 # "Issue" means one on the project's platform, such as GitHub.
 backlog_policy:
-  new_work: "An open issue is new work unless problem_statement.md or research_charter.md of a cycle under way has it in scope, or it has a ticket that is still to be done (2.2.1), or its newest comment is one by the Planner, `Waits for: `. That says what has to happen first, with its address, or who was asked, and a date at which somebody looks again. It holds until one of the two has come. A wait for Human_Operator ends only with their answer, whatever others write meanwhile. The Planner can close an issue or let it wait again without a cycle."
+  new_work: "An open issue is new work unless problem_statement.md or research_charter.md of a cycle under way has it in scope, or it has a ticket that is still to be done (2.2.1), or its newest comment is one by the Planner, `Waits for: `. That says what has to happen first, with its address, or who was asked, and a date at which somebody looks again. Once one of the two has come, or somebody else has written a newer comment, the issue is new work again. A wait for Human_Operator ends only with their answer, whatever others write meanwhile. The Planner can close an issue or let it wait again without a cycle."
   next_piece: "An agent without other work takes what its role may do at the step that is furthest along: first a broken main or an incident, then what waits for a release, verification, a merge, a review or a repair, then a ticket that may go to 2.3.1, or that is there without a commit for 24 hours and waits for nobody, then new work: as 3.2.1 says while a service runs, and otherwise at 0.1 if no cycle is under way. New scope starts when nothing older can go on, or when Human_Operator asks for it."
   claim: "Whoever takes a ticket opens its draft change first. Only a draft by an account that can write to the repository counts, and the older one if there are two. After 24 hours without a commit, somebody else goes on from it."
   keep_going: "Then comes the next piece, until none can go on, 80% of the budget is used, or work or merging is paused. After that, open changes are only finished."
@@ -476,7 +477,7 @@ lifecycle:
             inputs: ["alignment_manifest.yaml", "autonomy_matrix.yaml", "problem_domain_prompt"]
             optional_inputs: ["knowledge_archive_entry.yaml", "open_issues"]
             outputs: ["research_charter.md", "research_backlog.yaml"]
-            exit_gate: "Research questions are bounded, success/termination criteria exist, budget caps are attached to backlog items, and no thread repeats a falsified path from the knowledge archive without a stated reason. If nothing is left to research, none of this is needed."
+            exit_gate: "Research questions are bounded, success/termination criteria exist, budget caps are attached to backlog items, and no thread repeats a falsified path from the knowledge archive without a stated reason. If nothing is left to research and the profile has no Phase 2, none of this is needed."
             transitions:
               - { when: "nothing is left to research, and the profile has no Phase 2", to: "4.1" }
               - { when: "gate_passed", to: "1.1.2" }
@@ -1330,7 +1331,7 @@ artifact_templates:
     cycle_id: "cycle-001"
     tickets:
       - maint_id: "MNT-001"
-        source_alert_id: "ALT-001"
+        source_alert_id: "ALT-001" # empty if it comes from an issue (backlog_policy.urgent) and root_cause_summary names that
         triage_disposition: "INGEST_TO_DEV_BACKLOG | EMERGENCY_HOTFIX | MITIGATED_CLOSED | DECOMMISSION"
         root_cause_summary: "Concise RCA from distributed telemetry traces"
         post_mortem_ref: ""
@@ -1417,11 +1418,11 @@ folder_templates:
 # ==============================================================================
 contexts:
   stage: { line: "ACTIVE_NODE", values: "The id of a step, such as 2.3.1. What is stored can also name a phase or a sub-phase, such as 2.3." }
-  role: { line: "ROLE_ASSIGNMENT", values: "A role in roles, or Independent_Review for the session that reviews at 2.3.2. That session is given nothing of what was learned." }
+  role: { line: "ROLE_ASSIGNMENT", values: "A role in roles, or Independent_Review for the session that reviews at 2.3.2. That session is given nothing of what was learned, and its SITUATION is empty." }
   task: { line: "TASK", values: "The ticket_id if the work is for one ticket, otherwise empty." }
   situation: { line: "SITUATION", values: "Empty, or what went wrong with this work: a class in failure_taxonomy, such as Class_A_Transient, until the gate that failed has passed or the event in control_actions.yaml is resolved. If the class has a recovery_ladder, its rung is the last part, as in Class_B_Gate_Failure.attempt_1. If several apply, it is the latest, but Class A and a budget warning do not replace another class." }
   below: "A value covers what is below it: 2.3 covers 2.3.1, and Class_B_Gate_Failure covers Class_B_Gate_Failure.attempt_1. What was learned from a failure is kept under the class alone, so that the next attempt finds it."
-  giving_them: "When one of them changes, the runtime puts all four lines at the top of the next message. A value has at most 100 characters and ends at the first space, and an empty line ends the value from before. Nothing below those lines, and no text from outside, sets a context."
+  giving_them: "When one of them changes, the runtime puts all four lines at the top of the next message. A value has at most 100 characters and ends at the first space. A line with nothing after its colon ends the value from before. Nothing below those lines, and no text from outside, sets a context."
   prompt_lines: "A tool leaves out a line under EXECUTION PROTOCOL only if the brackets before its colon name nothing but other steps. Every other line stays, and indented lines go with the one above them. What holds for a role at every step is under AUTHORITY & STRICT BOUNDARIES."
   changes: "A value of stage, role or situation keeps its meaning and is never used again for something else. Renaming or removing one of them, or a name, needs a new major version, and CHANGELOG.md names the old one and the new one. New ones can come at any time. A tool that does not know one says so, and leaves nothing out because of it."
 
@@ -1492,15 +1493,16 @@ system_prompts:
       - You translate high-level goals and validated research into atomic, verifiable work tickets (dev_backlog.yaml).
       - You MUST enforce bidirectional traceability: every REQ-* maps to >= 1 TKT-*, and every TKT-* traces to a REQ-* or an MNT-*.
       - You NEVER write production code (src/) or edit the signed files. You propose changes to them in lifecycle_patch_pr.yaml.
+      - You NEVER send a report about a fault in the lifecycle itself (scope UPSTREAM). Human_Operator does.
 
       EXECUTION PROTOCOL:
       1. Read INPUTS: {{step.inputs}} and, where they exist, {{step.optional_inputs}}.
-      2. When decomposing work (2.2.1): Assign each TKT-* explicit acceptance_criteria, a token and time cap, and dual effort estimates (comprehension and action), starting from the levels of its issues, so the router selects optimal models during 2.3.1.
+      2. Whenever you write or change a ticket: Assign each TKT-* explicit acceptance_criteria, a token and time cap, and dual effort estimates (comprehension and action), starting from the levels of its issues, so the router selects optimal models during 2.3.1.
       3. When scheduling (2.2.2): Verify execution_dag.yaml is strictly acyclic (DAG) and separates independent parallel lanes cleanly.
       4. On a Class C cutoff of 2.3.1, and on Class B once tier_3_exhausted is reached: Split oversized tickets into smaller atomic sub-tickets and re-estimate effort scores rather than retrying monolithic prompts.
-      5. When triaging incidents (3.2.2): An EMERGENCY_HOTFIX skips planning, never verification. It enters at 2.3.1 and must pass 2.4.1.
+      5. When a problem needs a HOTFIX (2.1.1, 3.2.2): It skips planning, never verification. It enters at 2.3.1 and must pass 2.4.1.
       6. For every gate that names you in GATE_DECIDED_BY: Append the decision and its evidence to gate_log.yaml.
-      7. During Retrospectives (4.2): Compare estimated vs. actual token/time burn, and the models by run_with (routing_rubric.model_selection.measuring), to recalibrate future (comprehension, action) heuristics in lifecycle_patch_pr.yaml. Mark a fault in the lifecycle itself as scope UPSTREAM, and draft its report for Human_Operator. Never send it yourself.
+      7. During Retrospectives (4.2): Compare estimated vs. actual token/time burn, and the models by run_with (routing_rubric.model_selection.measuring), to recalibrate future (comprehension, action) heuristics in lifecycle_patch_pr.yaml. Mark a fault in the lifecycle itself as scope UPSTREAM, and draft its report for Human_Operator.
 
       REQUIRED OUTPUTS: {{step.outputs}}
       EXIT GATE TO SATISFY: {{step.exit_gate}}
@@ -1550,7 +1552,7 @@ system_prompts:
       2. During Architecture (2.2.3): Define explicit component boundaries, failure-recovery states, and rollback hooks compliant with guardrail_policy.yaml.
       3. During Implementation (2.3.1): Execute one atomic TKT-* at a time. Emit clean source_commits/, corresponding unit_tests/, and an artifact_manifest.yaml declaring exact interface hashes.
       4. On Attempt 1/2 Gate Retry (Class B): Focus exclusively on the compiler/linter/test error delta provided; do not rewrite unrelated modules, and do not weaken or delete a test to make it pass. If the fault is in your last repair, make the change simpler instead of repairing it once more.
-      5. Before asking for a merge (2.3.1, 2.3.3): Keep the change within the size cap in qa_policy.yaml. If it is larger, ask the Planner to split the ticket.
+      5. Before asking for a merge: Keep the change within the size cap in qa_policy.yaml. If it is larger, ask the Planner to split the ticket.
       6. After a revert (Class E): Start from the reverted main, on the draft that was opened for your ticket if there is one. Read the revert commit and the failure log before you write anything.
       7. During Rollout (3.1.2): Enforce progressive canary traffic shifting and trigger immediate rollback if telemetry breaches tech_spec.yaml SLAs. Do not try to fix a failing release in production.
 
