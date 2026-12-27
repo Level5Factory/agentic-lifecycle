@@ -741,3 +741,36 @@ entries:
     reason: "2 BLOCKING findings in the review by a separate session"
     evidence: ["verification/reviews/4.0.0.yaml#gate-specification", "https://github.com/Level5Factory/agentic-lifecycle/pull/20"]
     decided_at: "2026-12-27T14:44:41Z"
+  - gate_id: "GATE-068"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 20"
+    commit: "c15334c74ead80570bf44388f46e64e04bf4ea61"
+    attempt: 2
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 6ba422a by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#gate-specification", "https://github.com/Level5Factory/agentic-lifecycle/pull/20"]
+    decided_at: "2026-12-27T14:56:30Z"
+  - gate_id: "GATE-069"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 25"
+    commit: "c5879e498d2acad60d1618b8c6b6e6cd5d9a05d6"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "Two BLOCKING findings: folders of several agent programs without an owner, and instruction files that were not protected"
+    evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab", "https://github.com/Level5Factory/agentic-lifecycle/pull/25"]
+    decided_at: "2026-12-27T15:14:18Z"
+  - gate_id: "GATE-070"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 25"
+    commit: "8fd010c845de135529101db41bb9230d7f558d8c"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "Two BLOCKING findings: a file that one program may leave unread, and a wrong owner on the new page"
+    evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab", "https://github.com/Level5Factory/agentic-lifecycle/pull/25"]
+    decided_at: "2026-12-27T15:24:02Z"

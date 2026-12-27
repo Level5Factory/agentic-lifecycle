@@ -29,6 +29,7 @@ model_map:
   MAX: { model: "", effort: "" }
 
 # The command that decides each gate marked automated_check. It must fail with a non-zero exit.
+# You can name one that is not written yet, because it fails until it is there.
 # Leave out the steps of phases that your profile does not have, except 2.3.1 to 2.3.3, which every change to main needs.
 automated_checks:
   "2.2.1": "" # every requirement was delivered as it now stands (compare it in Git history, which needs a full clone) or has a ticket still to be done, each of those traces back, and every ticket has estimates and a cap
