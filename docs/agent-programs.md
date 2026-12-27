@@ -5,7 +5,7 @@ The lifecycle works with any agent program and with the models of any lab, also 
 | | [Claude Code](https://code.claude.com/docs/en/overview) | [Codex](https://developers.openai.com/codex) | [Gemini CLI](https://geminicli.com/docs) | [OpenCode](https://opencode.ai/docs) |
 | --- | --- | --- | --- | --- |
 | Reads at the start (step 4) | [`CLAUDE.md`](https://code.claude.com/docs/en/memory#agents-md) | [`AGENTS.md`](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | [`GEMINI.md`](https://geminicli.com/docs/cli/gemini-md/) | [`AGENTS.md`](https://opencode.ai/docs/rules/) |
-| Gets `AGENTS.md` through | the line `@AGENTS.md` in `CLAUDE.md` | nothing more | `{"context": {"fileName": "AGENTS.md"}}` in `.gemini/settings.json` | nothing more |
+| Gets `AGENTS.md` through | the line `@AGENTS.md` in `CLAUDE.md` | nothing more | `{"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}}` in `.gemini/settings.json` | nothing more |
 | Starts a new session from a script | `claude -p "..."` | `codex exec "..."` | [`gemini -p "..."`](https://geminicli.com/docs/cli/headless/) | `opencode run "..."` |
 | Files for agents | [`.claude/agents/*.md`](https://code.claude.com/docs/en/sub-agents) | [`.codex/agents/*.toml`](https://developers.openai.com/codex/subagents) | [`.gemini/agents/*.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md) | [`.opencode/agents/*.md`](https://opencode.ai/docs/agents/) |
 | Model and effort in them | `model`, `effort` | `model`, `model_reasoning_effort` | `model` | `model`, as `vendor/model` or `vendor/model#effort` |
@@ -17,11 +17,11 @@ The lifecycle works with any agent program and with the models of any lab, also 
 
 **What is protected.** All these names are in `protected_paths` of `qa_policy.yaml` from the start, also those of programs that you do not use, because somebody may open the project with one of them. Add those of any other program, and any other file that you let one of these read, such as one that `context.fileName` names.
 
-**Who may write there.** The folders belong to Governance. The template of `autonomy_matrix.yaml` names `.agents/`. Add the folder of each program that the project uses, such as `.codex/`, to the `write_paths` of Governance. There can be several, and `layout_overrides` needs no entry. The files in the root, such as `AGENTS.md` and `opencode.json`, belong to the Builder like all others there. A change to any of them is one to a protected path.
+**Who may write there.** The folders belong to Governance. The template of `autonomy_matrix.yaml` names `.agents/`. At step 0.3, add the folder of each program that the project uses, such as `.codex/`, to the `write_paths` of Governance. Until then it may write there anyway. There can be several, and `layout_overrides` needs no entry. The files in the root, such as `AGENTS.md` and `opencode.json`, belong to the Builder like all others there. A change to any of them is one to a protected path.
 
 ## A file for each level
 
-`governance/agent.md` is a template for programs that read Markdown with a header. `models.py --agents` fills it in for each level (README, "Which model does what"). Set `files` in `governance/models.toml` for your program, add its folder to the `write_paths` of Governance, and change the header of the template to its keys:
+`governance/agent.md` is a template for programs that read Markdown with a header. `models.py --agents` fills it in for each level (README, "Which model does what"). Set `files` in `governance/models.toml` for your program, and change the header of the template to its keys:
 
 - **Claude Code:** `files = ".claude/agents/level-{level}.md"`. Leave the header as it is.
 - **Gemini CLI:** `files = ".gemini/agents/level-{level}.md"`. Take out the line with `effort`.
@@ -38,6 +38,8 @@ The lifecycle works with any agent program and with the models of any lab, also 
   (the text of governance/agent.md below its header)
   """
   ```
+
+**Several programs in one project** each get a line of their own under `[models]`, with a model for each level, and a section of their own under `[agents]`, with their own `files` and `template`. `models.py --agents` then writes the files of all, and `--vendor` asks for the model of one. This was tried with Claude Code and Codex.
 
 In Claude Code, the variable `CLAUDE_CODE_EFFORT_LEVEL` overrides the effort in all of these files, so leave it unset.
 

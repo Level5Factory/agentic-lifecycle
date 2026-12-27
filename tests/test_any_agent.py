@@ -43,6 +43,15 @@ def test_claude_code_gets_the_text_for_agents():  # it does not read AGENTS.md i
     assert "write a `CLAUDE.md` with the line `@AGENTS.md`" in README and "`@AGENTS.md` in `CLAUDE.md`" in PAGE
 
 
+def test_governance_may_write_the_files_for_agents_from_the_start():  # they are needed before 0.3, when the project gets its own permissions
+    assert "Governance may also write in the folder that each agent program of the project reads" in LIFE["flow_rules"]["before_the_first_sign_off"]
+
+
+def test_branches_that_a_tool_cannot_see_to_be_in_use_are_listed():
+    assert "in use in a way that the tool cannot see" in " ".join(LIFE["branch_cleanup"]["keep"])
+    assert "in use in a way that a tool cannot see" in (ROOT / "templates/lifecycle-adoption.yaml").read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("name", ["lifecycle-adoption.yaml", "models.toml", "agent.md", "prompteng.toml"])
 def test_no_template_names_a_program(name):
     assert not NAMES.search((ROOT / "templates" / name).read_text(encoding="utf-8"))
