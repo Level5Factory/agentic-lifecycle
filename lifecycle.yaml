@@ -207,6 +207,7 @@ escalation_and_retry_policy:
     - "Work has stalled, and only this person knows the answer or may end it (improvement.progress.then)."
     - "A service is to be decommissioned (3.2.2)."
     - "A PUBLICATION is to go out, or to be corrected or withdrawn (document_lifecycle.publish, document_lifecycle.withdraw)."
+    - "What another machine costs or is sent is to change (adoption.tools.another_machine)."
     - "A report about the lifecycle is ready to leave the project, or there are issues or branches that only this person decides on (4.2, backlog_policy.closing)."
     - "A route above, or the exception_approver of a guardrail, names Human_Operator."
 
@@ -375,7 +376,7 @@ adoption:
     - "Several markdown documents merged into one, as long as every required section is present."
     - "What needs_human_operator and switched_off in qa_policy.yaml name."
     - "backlog_policy, except urgent."
-    - "document_lifecycle, except what publish and withdraw leave to Human_Operator."
+    - "document_lifecycle."
     - "adoption.tools, except another_machine."
 
   # Agents and roles need not match one to one.
@@ -479,18 +480,18 @@ improvement:
 document_lifecycle:
   starts: "With the first entry in document_plan.yaml, which the Planner makes once somebody who took no part in the work needs a document. Documents that are there already are entered when a ticket touches them, not all at once."
   kinds: # each for readers who took no part in the work; other files only serve the next step
-    DOCUMENTATION: "How to use, run or change the product as it is now, in README.md and docs/. The Builder writes it."
+    DOCUMENTATION: "How to use, run or change the product as it is now, in README.md and a folder such as docs/. The Builder writes it."
     WIKI: "How the code works now. The Builder has it written from the code by a tool that notes which lines each statement rests on."
-    REPORT: "What was found, done or decided up to a date, such as feasibility_report.md, dev_closure_summary.md or post_mortem.md. Whoever leads the step writes it."
-    PUBLICATION: "A paper, an article, a talk or the like, for a place that is not the project's own. The Researcher writes it in publications/, at 1.3.1 or in a ticket, and asks the Builder about what only the code shows."
+    REPORT: "What was found, done or decided up to a date, such as feasibility_report.md, dev_closure_summary.md or the post-mortem of an incident. Whoever leads the step writes it."
+    PUBLICATION: "A paper, an article, a talk or the like, for a place that is not the project's own. From what the records show, the Researcher writes it in research/ at 1.3.1, or the Builder in a ticket."
 
   plan: "When the Planner scopes research (1.1.1), writes a small change (2.1.1), cuts work into tickets (2.2.1) or closes an incident (3.2.2), they enter each document that is needed in document_plan.yaml. They ask first what readers need and nobody has written. A document by which nobody would do or decide anything is not written. One document explains a thing, and the others link to it."
 
-  write: "DOCUMENTATION and WIKI are out with the merge, so what is not released yet names the version that brings it. A REPORT begins with its answer, or with the decision that it asks for. It gives numbers with their range, period and number of cases, names the record behind each claim about the work, and says what was not looked at, what speaks against it and what did not work. It never takes the place of an older one, but gets a subdirectory for its cycle, release or incident. How to write is in the standard that project.writing_standard in the adoption record names. Before the check, the author tries the links and the examples, asks whether the reader finds what each task needs, compares each statement with its source, and only then works on the wording. Later changes touch only the passages that need it."
+  write: "DOCUMENTATION and WIKI are out with the merge, so what is not released yet names the version that brings it. A REPORT begins with its answer, or with the decision that it asks for. It gives numbers with their range, period and number of cases, names the record behind each claim about the work, and says what was not looked at, what speaks against it and what did not work. It never takes the place of an older one, but gets a subdirectory for its cycle, release or incident. A PUBLICATION names as its author a person who answers for it, never an agent, and any text says that AI wrote it where the law or its place asks for that. How to write is in the standard that project.writing_standard in the adoption record names. Before the check, the author tries the links and the examples, asks whether the reader finds what each task needs, compares each statement with its source, and only then works on the wording. Later changes touch only the passages that need it."
 
-  check: "A session that did not write the document opens the source of each new or changed statement on which a reader would act. It also does the tasks in reader_test that these bear on, with nothing but the document and in a copy outside the repository, to find what is missing. If it manages them, that proves little. For a change to main this session is the reviewer (2.3.2), and for a REPORT among the records whoever decides the gate of its step."
+  check: "A session that did not write the document opens the source of each new or changed statement on which a reader would act. It also does the tasks in reader_test that these bear on, with nothing but the document, to find what is missing. If it manages them, that proves little. For a change to main this session is the reviewer (2.3.2), and for a document among the records whoever decides the gate of its step."
 
-  publish: "Once a document is out, the Planner enters PUBLISHED, and as checked_at the commit on main at which it was found true (2.3.4, or else 4.2). A PUBLICATION goes out only once Human_Operator has approved that version for that place (flow_rules.human_decisions). It names as its author a person who answers for it, never an agent. Where the law or the place asks for it, a text says that AI wrote it."
+  publish: "Once a document is out, the Planner enters PUBLISHED, and as checked_at the commit on main at which it was found true (2.3.4, or else 4.2). A PUBLICATION goes out only once Human_Operator has approved that version for that place (flow_rules.human_decisions), and that person sends it off, or says who does."
 
   keep_true: "A document that is out is due when it is still PLANNED, or DOUBTED, when something in rests_on has changed since checked_at, when its look_again_at has come, or when somebody had to ask what it should have told them. A WITHDRAWN one never is. For a WIKI, its tool says so, and is told of each correction. In a ticket the Builder corrects each document that it makes wrong and leaves the others as they are, and the reviewer checks that. At 4.2 the Planner goes through all that are due: what is right gets PUBLISHED, a new checked_at and, if needed, a new look_again_at, and what is wrong becomes a ticket, or for a REPORT or PUBLICATION follows document_lifecycle.correct or document_lifecycle.withdraw."
 
@@ -654,7 +655,7 @@ lifecycle:
             inputs: ["hypothesis_registry.yaml", "research_backlog.yaml", "tradeoff_log.md", "theoretical_model.md", "experiment_results/"]
             optional_inputs: ["document_plan.yaml"]
             outputs: ["feasibility_report.md", "hypothesis_registry.yaml"]
-            optional_outputs: ["poc_artifacts/", "publications/"]
+            optional_outputs: ["poc_artifacts/"]
             exit_gate: "Every hypothesis is marked VALIDATED, FALSIFIED or UNPROVEN with its evidence. If any is VALIDATED, a PoC of it executes cleanly in an isolated sandbox."
             transitions:
               - { when: "gate_passed", to: "1.3.2" }
@@ -936,7 +937,7 @@ lifecycle:
             inputs: ["anomaly_alerts.yaml", "dev_backlog.yaml"]
             optional_inputs: ["deployment_receipt.yaml", "ops_health_digest.yaml", "open_issues", "maintenance_tickets.yaml", "document_plan.yaml"]
             outputs: ["maintenance_tickets.yaml"]
-            optional_outputs: ["dev_backlog.yaml", "decommission_plan.md", "post_mortem.md", "document_plan.yaml"]
+            optional_outputs: ["dev_backlog.yaml", "decommission_plan.md", "document_plan.yaml"]
             exit_gate: "Every incident is either mitigated/closed with a post-mortem or formally ingested into dev_backlog.yaml. If a rollback was caused by the release itself, a ticket fixes or reverts the change. After two hotfixes in a row for the same incident (backlog_policy.urgent), its disposition is another one. A decommission has a decommission_plan.md that Human_Operator approved, recorded with the subject decommission-start before anything is shut down, and the Builder has carried it out."
             transitions:
               - { when: "disposition is EMERGENCY_HOTFIX", to: "2.3.1", ends_by: "cap" }
@@ -954,7 +955,7 @@ lifecycle:
         gate_decided_by: ["Verifier"]
         estimates: { comprehension: "MAX", action: "L" }
         inputs: ["alignment_manifest.yaml", "guardrail_policy.yaml", "control_actions.yaml", "gate_log.yaml"]
-        optional_inputs: ["review_report.yaml", "vnv_report.yaml", "maintenance_tickets.yaml", "ops_health_digest.yaml", "decommission_plan.md", "document_plan.yaml", "post_mortem.md", "publications/", "dev_backlog.yaml", "research_backlog.yaml", "open_issues", "alignment_audit_report.md"] # the last one for the values from the last time
+        optional_inputs: ["review_report.yaml", "vnv_report.yaml", "maintenance_tickets.yaml", "ops_health_digest.yaml", "decommission_plan.md", "document_plan.yaml", "dev_backlog.yaml", "research_backlog.yaml", "open_issues", "alignment_audit_report.md"] # the last one for the values from the last time
         outputs: ["alignment_audit_report.md"]
         exit_gate: "Every detected misalignment, goal divergence, objective weakening, or defective guardrail has a mapped corrective rule change. The report has the measures of improvement.measures and, if the project has document_plan.yaml, of document_lifecycle.measures, or says which could not be taken, and if the cycle had reviews, every measure in review_standard.evaluation."
         transitions:
@@ -999,19 +1000,10 @@ artifact_layout:
     holds: ["gate_log.yaml"]
   "planning/":
     owner: "Planner"
-    holds: ["research_charter.md", "research_backlog.yaml", "knowledge_archive_entry.yaml", "dev_handoff_package.yaml", "problem_statement.md", "functional_reqs.yaml", "dev_backlog.yaml", "execution_dag.yaml", "handoff_context_packets/", "dev_closure_summary.md", "maintenance_tickets.yaml", "decommission_plan.md", "post_mortem.md", "document_plan.yaml", "lifecycle_patch_pr.yaml"]
+    holds: ["research_charter.md", "research_backlog.yaml", "knowledge_archive_entry.yaml", "dev_handoff_package.yaml", "problem_statement.md", "functional_reqs.yaml", "dev_backlog.yaml", "execution_dag.yaml", "handoff_context_packets/", "dev_closure_summary.md", "maintenance_tickets.yaml", "decommission_plan.md", "document_plan.yaml", "lifecycle_patch_pr.yaml"]
   "research/":
     owner: "Researcher"
     holds: ["raw_corpus_index.yaml", "hypothesis_registry.yaml", "landscape_matrix.md", "tradeoff_log.md", "theoretical_model.md", "experiment_results/", "feasibility_report.md", "poc_artifacts/"]
-  "publications/": # no record, so 2.3.2 reviews what is in it
-    owner: "Researcher"
-    holds: ["publications/"]
-  "docs/":
-    owner: "Builder"
-    holds: []
-  "openwiki/": # or the folder of another tool that writes a wiki
-    owner: "Builder"
-    holds: []
   "design/":
     owner: "Builder"
     holds: ["tech_spec.yaml", "architecture_blueprint.md"]
@@ -1123,7 +1115,7 @@ artifact_templates:
     role_permissions:
       Researcher:
         allowed_tools: ["web_search", "sandbox_exec", "read_corpus", "write_research"]
-        write_paths: ["research/", "publications/"]
+        write_paths: ["research/"]
         append_paths: []
         deny_read: ["src/", "deploy/"]
         budget_share: 0.225
@@ -1135,7 +1127,7 @@ artifact_templates:
         budget_share: 0.135
       Builder:
         allowed_tools: ["read_specs", "write_code", "run_unit_tests", "deploy_staging", "deploy_production", "publish_release", "retire_service"]
-        write_paths: ["./*", "docs/", "openwiki/", "design/", "src/", "tests/unit/", "deploy/", "release/"]
+        write_paths: ["./*", "design/", "src/", "tests/unit/", "deploy/", "release/"] # and the folders for documents, such as docs/ and that of a wiki
         append_paths: []
         deny_read: []
         needs_gate_log_approval: ["deploy_production", "publish_release", "retire_service"]
@@ -1319,7 +1311,7 @@ artifact_templates:
     file: "document_plan.yaml"
     owner: "Planner"
     cycle_id: "cycle-001"
-    documents: # earlier ones stay
+    documents: # earlier ones stay, unless the document is deleted
       - path: "docs/set-up.md" # for a REPORT, with the subdirectory for its cycle, release or incident
         kind: "DOCUMENTATION | WIKI | REPORT | PUBLICATION"
         reader: "Who reads it, and what they know already"
@@ -1328,6 +1320,7 @@ artifact_templates:
         rests_on: ["/src/config/"] # paths as in code_paths of qa_policy.yaml, also of other documents; [] if nothing here decides whether it is true, or if a WIKI has its own list
         status: "PLANNED | PUBLISHED | DOUBTED | WITHDRAWN"
         checked_at: "" # the commit on main at which somebody last found it true
+        address: "" # where a PUBLICATION is out
         look_again_at: "" # a date, for what no file here shows, such as a price
 
   # Phase 2.2.2
@@ -1522,9 +1515,6 @@ document_templates:
   decommission_plan.md:
     owner: "Planner"
     sections: ["What is retired and why", "Who is affected", "Data retention and deletion", "Shutdown steps", "Point of no return"]
-  post_mortem.md: # about what made it possible, never about who is to blame
-    owner: "Planner"
-    sections: ["What happened, when, and who was affected", "How it was noticed and ended", "What made it possible", "What helped and what hindered", "What changes, each with its ticket and a sign that it works"]
   alignment_audit_report.md:
     owner: "Governance"
     sections: ["Goal divergence", "Weakened objectives", "Guardrails that blocked valid work", "Guardrails that were bypassed or too weak", "How well reviews worked", "Measures, now and last time", "Corrective rule changes"]
@@ -1536,9 +1526,6 @@ folder_templates:
   poc_artifacts/:
     owner: "Researcher"
     must_contain: ["The PoC code with minimal dependencies", "One command to run it", "The expected result"]
-  publications/:
-    owner: "Researcher"
-    must_contain: ["The text, in a format that Git can compare", "What each number and each claim rests on, by path and commit", "Where and when which version was published"]
   handoff_context_packets/:
     owner: "Planner"
     must_contain: ["One packet per dependent lane", "Interface schemas and hashes from artifact_manifest.yaml", "Open questions"]

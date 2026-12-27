@@ -124,9 +124,9 @@ The rule for issues is `backlog_policy`. [`specs/issue-list.md`](specs/issue-lis
 | Stage | Who, and at which step | It ends when |
 | --- | --- | --- |
 | Plan | The Planner, with the scope of research (1.1.1), a small change (2.1.1), the tickets (2.2.1) or an incident (3.2.2) | Each document has a reader, what that reader can do with it, tasks that show this, and the files that it rests on |
-| Write | The Builder in the ticket for what it describes (2.3.1), the Researcher with the evidence (1.3.1), or whoever leads the step of a report | The author has tried the links and the examples, and compared each statement with its source |
-| Check | A session that did not write it (2.3.2, or whoever decides the gate of a report) | Whatever is new or changed, and a reader would act on, is true, and the reader's tasks can be done with the document alone |
-| Publish | The merge. Whatever appears at a place that is not the project's own, such as a paper or an article, waits for you | It is out, and the Planner has entered that (2.3.4 or 4.2) |
+| Write | The Builder in the ticket for what it describes (2.3.1), or whoever leads the step of a report (1.3.1, 2.4.2, 3.2.2). A paper is written at 1.3.1 or in a ticket | The author has tried the links and the examples, and compared each statement with its source |
+| Check | A session that did not write it (2.3.2, or for a document among the records whoever decides the gate of its step) | Whatever is new or changed, and a reader would act on, is true, and the reader's tasks can be done with the document alone |
+| Publish | The merge. Whatever appears at a place that is not the project's own, such as a paper or an article, waits for you, and you send it off | It is out, and the Planner has entered that (2.3.4 or 4.2) |
 | Keep true | The Builder in each ticket (2.3.1), and the Planner at each retrospective (4.2) | Each document that was due is right again, or has a ticket |
 | Correct or withdraw | Whoever wrote it. The Planner looks for what rests on it, and you ask the publisher of a paper or an article | The text is right again. A report or a paper also says at the top what was wrong, or since when it no longer holds |
 | Measure | Governance (4.1) | The report has the wrong statements in a sample, questions that no document answered, documents that are due, and reports that nobody used |

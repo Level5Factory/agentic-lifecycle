@@ -6,7 +6,7 @@ description: How lifecycle.yaml is built, and how its steps, roles, gates, profi
 tags: [lifecycle, steps, roles, gates]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T17:24:02.478Z
+    at: 2026-12-27T17:38:05.418Z
 sources:
   - id: openwiki-source-cfac8d9a1ab0ff13d5f9057b
     resource: repo://lifecycle.yaml

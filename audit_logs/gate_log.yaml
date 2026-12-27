@@ -906,3 +906,14 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged as cefe22d by a session that neither wrote nor reviewed it"
     evidence: ["verification/reviews/4.0.0.yaml#release", "https://github.com/Level5Factory/agentic-lifecycle/pull/30"]
     decided_at: "2026-12-27T17:12:22Z"
+  - gate_id: "GATE-083"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "cad6009f575ca7a0cdd28f3aabca334c388ff698"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: version 4.1.0 would have made projects change their files"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T17:37:16Z"

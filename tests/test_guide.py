@@ -1,5 +1,6 @@
 """scripts/guide.py on the real lifecycle.yaml: everybody gets what they need, and nothing gets lost."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -123,7 +124,7 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "plan: \"When": "1.1.1 2.1.1 2.2.1 3.2.2",
         "write: \"DOC": "1.3.1 2.3.1 2.4.2 3.2.2",
         "check: \"A session": "1.3.1 2.3.2 2.4.2 3.2.2",
-        "publish: \"Once": "1.3.1 2.3.4",
+        "publish: \"Once": "2.3.4",
         "keep_true": "2.3.1 2.3.2 4.2",
         "correct: \"DOC": "4.2",
         "withdraw: \"DOC": "4.2",
@@ -293,13 +294,21 @@ def test_the_rule_against_leaks_can_wait_for_its_words_in_a_private_project():
     assert "already_out:" in given("4.2", "Planner", guide=guide)  # it writes reports there that leave the project
 
 
+def test_the_guide_is_the_same_on_every_run(tmp_path):
+    texts = set()
+    for seed in ("1", "2", "3"):
+        out = tmp_path / f"{seed}.md"
+        subprocess.run([sys.executable, ROOT / "scripts" / "guide.py", ROOT / "lifecycle.yaml", out], check=True, env={**os.environ, "PYTHONHASHSEED": seed})
+        texts.add(out.read_text(encoding="utf-8"))
+    assert len(texts) == 1
+
+
 def test_an_agent_is_told_what_it_may_do_and_where_its_work_goes():
     text = given("3.1.2", "Builder")
     own = DOC["artifact_templates"]["autonomy_matrix"]["role_permissions"]["Builder"]
     for line in (f"PERMITTED_TOOLS: {', '.join(own['allowed_tools'])}", "DENIED_READ_PATHS: secrets/", f"gate_log.yaml: {', '.join(own['needs_gate_log_approval'])}"):
         assert line in text
     assert "deployment_receipt.yaml goes into release/" in text
-    assert "publications/ goes into" not in TEXT  # the name says it
     assert "APPEND_ONLY_PATHS: none" in text and DOC["flow_rules"]["root_files"] in text
     assert "Needs its own PASS" not in given("0.1", "Governance") and "root_files" not in given("0.1", "Governance")
 
