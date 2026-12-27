@@ -719,3 +719,14 @@ entries:
     reason: "2 BLOCKING findings in the review by a separate session"
     evidence: ["verification/reviews/4.0.0.yaml#policy-settings", "https://github.com/Level5Factory/agentic-lifecycle/pull/19"]
     decided_at: "2026-12-27T14:25:36Z"
+  - gate_id: "GATE-066"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 19"
+    commit: "97f9de6599214866d4275cb67ef707f2de968a8b"
+    attempt: 2
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 4569303 by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#policy-settings", "https://github.com/Level5Factory/agentic-lifecycle/pull/19"]
+    decided_at: "2026-12-27T14:35:14Z"

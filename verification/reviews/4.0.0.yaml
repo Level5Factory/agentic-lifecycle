@@ -59,7 +59,8 @@ guide:
   round-7: { commit: "9d349e3", verdict: "PASS", blocking: "None. Four smaller points: three settled with the policy settings, and the fourth, a rule that could come twice, does not happen" }
 policy-settings:
   round-1: { commit: "draft", verdict: "PASS", blocking: "None. Fourteen smaller findings, RV-01 to RV-14. All but RV-09 and RV-14 were settled before the push" }
-  round-2: { commit: "ad7c619", verdict: "BLOCK", blocking: "Two findings: the reviewer was told to put faults into code where that role may not write, and a release branch asked a person for more than before. Corrected, with its eleven smaller points" }
+  round-2: { commit: "ad7c619", verdict: "BLOCK", blocking: "Two findings: the reviewer was told to put faults into code where that role may not write, and a release branch asked a person for more than before. Corrected, with ten of its eleven smaller points. The last, tests for some of the new texts, came with the gate specification" }
+  round-3: { commit: "97f9de6", verdict: "PASS", blocking: "None. Nine smaller points, settled with the gate specification" }
 gate-specification: # draft 25 of specs/merge-gate.md
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B1 and B2: work with a leak that only a review had found was opened again, and reports went out without the check for leaks" }
   round-2: { commit: "draft", verdict: "BLOCK", blocking: "C1: after an order to take a push out, it and the work on top of it waited for an answer that nobody asked for" }
