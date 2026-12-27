@@ -2,12 +2,12 @@
 
 The maintainer asked on 2026-12-27 that this happens periodically and always: look at the state of the art and extend it, look back at our own work, and measure whether it gets better. A session does one small pass a week. This file says how. [`evidence.yaml`](evidence.yaml) holds the questions that we watch, with what is known about each, and [`passes.yaml`](passes.yaml) what each pass did.
 
-The rules for projects are in [`lifecycle.yaml`](../lifecycle.yaml). This folder is only about work on this repository.
+The rules for projects are in [`lifecycle.yaml`](../lifecycle.yaml). This folder is only about work on this repository. An agent of any lab may do a pass. For other projects there is a [general guide](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/main/docs/improving.md), and a [list of shared tools](https://github.com/Level5Factory/common-agent-infrastructure-operations#the-tools) to look at before building one.
 
 ## One pass
 
 1. **Finish first.** If the pull request of the last pass is still open, finishing it is the whole pass. If a second pass cannot finish it either, it takes the change out, says why in `passes.yaml`, and merges the rest.
-2. **Look back.** Read what was merged since, the [review records](../verification/reviews), and the open feedback. Then take the change in `passes.yaml` whose day to look again came first. With fewer than 20 cases, move its day, but only once. Otherwise it stays if it had the expected effect, and if not, the pass proposes to take it back, or says why it stays. Name the one thing that took most rounds, or was found late.
+2. **Look back.** Read what was merged since, the [review records](../verification/reviews), and the open feedback. Then take the change in `passes.yaml` whose day to look again came first. With fewer than 20 cases, move its day, but only once. Otherwise it stays if it had the expected effect, and if not, the pass proposes to take it back, or says why it stays. Name the one thing that took most rounds, or was found late. Ask of each new rule whether an agent that can only read and write files and run commands could follow it (`adoption.any_agent`): a test finds the names of labs and programs, but not a rule that works only with one of them.
 3. **Look outside.** Take one question from `evidence.yaml`: the one whose date came first, or whose trigger you noticed without searching for it. Look for what would change the answer, and for what speaks against it. Open every source that you name. If none is due, leave this out, unless step 2 raised a question that belongs in the list. The session that reviews opens the source of each new claim too, and the author then puts that day into `checked`.
 4. **Look further.** If nobody has the answer, and four short runs or fewer could show that something is possible, or refute an "always", open an issue that proposes them: the runs, what they may cost, and which result decides for what. They start when the maintainer agrees.
 5. **Decide.** At most one change. One to `lifecycle.yaml` follows [the refinement pass](../README.md#how-the-lifecycle-improves). It names its measure, the value now, the value expected, and the day to look again. Taking a rule out, or making one simpler, comes before adding one, because every agent pays for every rule that it reads.
@@ -31,11 +31,12 @@ Nobody gets one of these as a target, and they are never one number. Whoever is 
 
 | What | From where | On 2026-12-27 |
 | --- | --- | --- |
-| Rounds of review for each change | `attempt` in [`gate_log.yaml`](../audit_logs/gate_log.yaml) | Pull request 1: 15, 3: 26, 4: 25, 7 to 11: 4 to 9 |
+| Rounds of review for each change | `attempt` in [`gate_log.yaml`](../audit_logs/gate_log.yaml) | Pull request 1: 15, 3: 26, 4: 25. Of the 12 from 7 to 25, 6 took four or more, but only 1 of the last 6 |
 | Rounds that the review on GitHub added | [`agent-cognition measure`](https://github.com/Level5Factory/agent-cognition#find-out-whether-something-helps) with `--branch main` | 1 to 7 for each merged change, 2 in the middle |
 | Changes that were reverted, or repaired within 14 days | The same command | Unknown until 14 days have passed |
-| Ways back between steps without a limit on attempts | `transitions` in `lifecycle.yaml` whose `when` does not say `attempts remain` | 18 of 27 |
+| Ways back between steps without a limit on attempts | `transitions` in `lifecycle.yaml` whose `when` does not say `attempts remain` | 18 of 29 |
 | Tokens for each merged change, with its reviews | Nobody records them yet | Unknown |
+| What agents of more than one lab have tried | [Agent programs and models](../docs/agent-programs.md) | Steps 1 to 4 of the set-up |
 | What a project says about using the lifecycle, in words | Feedback issues | None yet |
 
 ## What the first pass found
