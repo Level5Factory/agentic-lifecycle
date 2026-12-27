@@ -26,12 +26,8 @@ jobs:
         lint: checks / lint
         secrets: checks / secrets
         security: checks / security
-      by-hand: |
-        lifecycle.yaml
-        README.md
-        templates/*
-        scripts/*
-        tests/*
+      # No by-hand and no max-lines: the maintainer lets every kind and size of change merge after its review.
+      spec: lifecycle.yaml # so that the reviewer can compare a change with it
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
