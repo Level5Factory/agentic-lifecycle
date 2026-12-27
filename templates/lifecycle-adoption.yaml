@@ -19,6 +19,7 @@ profile: "full"
 # The real model and effort behind each level in routing_rubric. README.md has values to start with. Levels can
 # share a model. Take out `effort` if a model has no such setting, and a level, except MAX, if the next higher one can
 # do its work. A level of your own also needs `above`, which is L, M or H, each only once, and `use_for`, its kind of work.
+# Its name is one word of A-Z, a-z, 0-9, _ and -, in quotes if YAML would read it as something else, such as 5 or NO.
 # If another vendor than your usual one makes a model, add its name as `vendor`.
 model_map:
   L: { model: "", effort: "" }

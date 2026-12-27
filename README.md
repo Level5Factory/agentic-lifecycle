@@ -128,7 +128,7 @@ Nobody has shown yet what this saves in a real project, so measure it: `run_with
 python3 governance/models.py 2.3.1 H,M --role Builder --settings governance/models.toml
 ```
 
-It cannot apply what you write under `tailoring`. So if that changes the levels of a step, its roles or who decides its gate, write that into `governance/models.toml` too, and say so in the entry, because the answers for that step show it as `not taken into account`.
+It cannot apply what you write under `tailoring`. So if that changes the levels of a step or of `leak_check`, the roles of a step, who decides its gate, or `deciders_at_least`, write that into `governance/models.toml` too, and say so in the entry, because the answers for that step show it as `not taken into account`.
 
 If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A level with another `vendor` gets a file too, but it works only if that program can start the model. If it cannot, use the program of that vendor. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
 

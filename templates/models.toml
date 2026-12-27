@@ -5,7 +5,7 @@
 
 parts = ["comprehension", "action"]
 levels = { from = "governance/lifecycle.yaml#routing_rubric.tiers" }
-decide_at_least = { from = "governance/lifecycle.yaml#routing_rubric.model_selection.deciders_at_least" }
+decide_at_least = { from = "governance/lifecycle.yaml#routing_rubric.model_selection.deciders_at_least" }  # if tailoring changes it, put the level here
 without_model = ["Human_Operator", "automated_check"]
 
 [models]  # put the name of your vendor, or of the program that starts your agents, in place of your-vendor
@@ -14,7 +14,7 @@ without_model = ["Human_Operator", "automated_check"]
 [steps]
 from = "governance/lifecycle.yaml#lifecycle"
 keys = { levels = "estimates", decide = "gate_decided_by" }
-# If tailoring changes the levels of a step, its roles or who decides its gate, write that here too, for example:
+# If tailoring changes the levels of a step or of leak_check, the roles of a step or who decides its gate, write that here too, for example:
 # "2.3.4".levels = { comprehension = "M", action = "L" }
 # "2.3.4".decide = ["Governance"]
 "2.3.1".roles.lead = ["Builder", "Governance", "Planner", "Researcher", "Verifier"]  # each for its own files: flow_rules.reaching_main

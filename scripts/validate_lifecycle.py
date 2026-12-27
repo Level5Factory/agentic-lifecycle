@@ -502,8 +502,8 @@ def check_adoption(doc, record):
         if type(effort) not in (str, int, float) or not str(effort).strip() or not text_in(chosen, "model"):
             yield f"model_map has no model for level {level}, or an effort that is not a word or a number"
             continue
-        if not (isinstance(level, str) and re.fullmatch(r"[A-Za-z0-9_-]+", level)) or [str(other).upper() for other in models].count(level.upper()) > 1:
-            yield f"model_map has a level '{level}' that is not one word in quotes, or that differs from another only in upper and lower case"
+        if not (isinstance(level, str) and re.fullmatch(r"[A-Za-z0-9_-]+", level)) or [str(other).upper() for other in {*levels, *models}].count(level.upper()) > 1:
+            yield f"model_map has a level '{level}' that is not one word of A-Z, a-z, 0-9, _ and - in quotes, or that differs from another only in upper and lower case"
         if "vendor" in chosen and not text_in(chosen, "vendor"):
             yield f"model_map has a vendor without a name in level {level}"
         for key in sorted(set(chosen) - {"model", "effort", "vendor", "above", "use_for"}):

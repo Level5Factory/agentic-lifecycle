@@ -422,9 +422,10 @@ RECORD_FAULTS = {
     "model_map has 'XL', which is not one of": lambda r: put(r["model_map"], "XL", {"model": "m", "above": "nonsense", "use_for": "Proofs"}),
     "model_map has 'XS', which is not one of": lambda r: put(r["model_map"], "XS", {"model": "m", "use_for": "Proofs"}),
     "model_map has no model for level XT": lambda r: put(r["model_map"], "XT", "some-model"),
-    "model_map has a level '5' that is not one word in quotes": lambda r: put(r["model_map"], 5, {"model": "m", "above": "H", "use_for": "Proofs"}),
-    "model_map has a level 'False' that is not one word in quotes": lambda r: put(r["model_map"], False, {"model": "m", "above": "H", "use_for": "Proofs"}),
-    "model_map has a level 'h' that is not one word in quotes, or that differs": lambda r: put(r["model_map"], "h", {"model": "m", "above": "H", "use_for": "Proofs"}),
+    "model_map has a level '5' that is not one word of A-Z": lambda r: put(r["model_map"], 5, {"model": "m", "above": "H", "use_for": "Proofs"}),
+    "model_map has a level 'False' that is not one word of A-Z": lambda r: put(r["model_map"], False, {"model": "m", "above": "H", "use_for": "Proofs"}),
+    "model_map has a level 'h' that is not one word of A-Z, a-z, 0-9, _ and - in quotes, or that differs": lambda r: put(r["model_map"], "h", {"model": "m", "above": "H", "use_for": "Proofs"}),
+    "model_map has a level 'm' that is not one word": lambda r: r["model_map"].update(m=r["model_map"].pop("M")),
     "model_map has a vendor without a name in level M": lambda r: put(r["model_map"], "M", {"model": "m", "effort": "low", "vendor": ["a"]}),
     "model_map has an unknown key efort in level MAX": lambda r: put(r["model_map"], "MAX", {"model": "m", "efort": "high"}),
     "model_map has two levels of its own above": lambda r: r["model_map"].update(
