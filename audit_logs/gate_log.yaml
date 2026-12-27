@@ -498,3 +498,14 @@ entries:
     reason: "1 BLOCKING finding in the review on GitHub, about a correction made after attempt 6, which had passed"
     evidence: ["verification/reviews/4.0.0.yaml#pr-7-leaks", "https://github.com/Level5Factory/agentic-lifecycle/pull/7"]
     decided_at: "2026-12-22T19:21:02Z"
+  - gate_id: "GATE-046"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 7"
+    commit: "39b26848f2ec4ab5e83762914bf27b069b1b2c64"
+    attempt: 9
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 74e66b2 by a session that neither wrote nor reviewed it, after the maintainer had said on 2026-12-27 that reviewed changes here merge without waiting"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-7-leaks", "https://github.com/Level5Factory/agentic-lifecycle/pull/7#pullrequestreview-6520977230"]
+    decided_at: "2026-12-27T11:29:18Z"

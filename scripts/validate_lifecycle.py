@@ -25,6 +25,9 @@ GATE_PARTICIPATION = {"reviewer", "approver", "validator", "monitor"}
 REQUIRED_PHASES = {"0", "4"}
 ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolled-back release
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
+CLOSE_REASONS = {"done", "duplicate", "obsolete", "not_wanted"}
+BACKLOG_RULES = {"new_work", "next_piece", "claim", "keep_going", "urgent", "scope", "triage", "closing", "keep_open", "tickets", "reopen", "measure"}
+TRIAGE_STEPS = {"1.1.1", "2.1.1", "4.2"}
 LEAK_RULES = {"covers", "passed", "private", "programs", "already_out"}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
 # Steps that nothing may go around: the step, what lies behind it, and the core rule.
@@ -367,7 +370,7 @@ def check_references(doc, steps):
         known.update(sub["sub_phase_id"] for sub in phase.get("sub_phases", []))
     for step in steps.values():
         known.update(sub["id"] for sub in step.get("sub_steps", []))
-    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "adoption", "lifecycle", "system_prompts"):
+    for section in ("roles", "escalation_and_retry_policy", "flow_rules", "backlog_policy", "adoption", "lifecycle", "system_prompts"):
         for path, text in strings_in(doc[section], section):
             for reference in STEP_REFERENCE.findall(text):
                 if reference not in known:
@@ -375,6 +378,25 @@ def check_references(doc, steps):
     for role in set(doc["roles"]) - {"Human_Operator"}:
         if role not in doc["system_prompts"]:
             yield f"role {role} has no system prompt"
+
+
+def check_backlog(doc, steps):
+    policy = doc["backlog_policy"]
+    if set(policy.get("close") or {}) != CLOSE_REASONS:
+        yield f"backlog_policy.close must have exactly {sorted(CLOSE_REASONS)}"
+    for name in sorted(BACKLOG_RULES - {name for name, text in policy.items() if text}):
+        yield f"backlog_policy has no {name}"
+    for name in sorted(name for name, text in (policy.get("close") or {}).items() if not text):
+        yield f"backlog_policy.close.{name} is empty"
+    if doc["external_inputs"].get("open_issues", {}).get("trusted") is not False:
+        yield "open_issues must not be trusted, because anybody can write one (CR-08)"
+    for step_id in sorted(s for s in TRIAGE_STEPS if "open_issues" not in steps[s].get("optional_inputs", [])):
+        yield f"{step_id}: triage needs open_issues"
+    if "backlog_policy.triage" not in steps["4.2"].get("exit_gate", ""):
+        yield "4.2: the gate does not ask for backlog_policy.triage"
+    permissions = doc["artifact_templates"]["autonomy_matrix"]["role_permissions"]
+    if {role for role, may in permissions.items() if "update_issues" in may["allowed_tools"]} != {"Planner"}:
+        yield "only the Planner closes and opens issues, so only it has update_issues"
 
 
 def check_lifecycle(doc):
@@ -387,6 +409,7 @@ def check_lifecycle(doc):
         check_artifacts(doc, steps),
         check_permissions(doc, steps),
         check_policy(doc, steps),
+        check_backlog(doc, steps),
         check_references(doc, steps),
     ):
         problems.extend(found)
