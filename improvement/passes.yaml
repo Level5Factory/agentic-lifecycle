@@ -1,11 +1,6 @@
 # What each pass did, the newest at the end. README.md says how a pass works.
-# change: nothing, or what changed, with its measure, the value then, the value expected and the day to look again.
+# result: nothing, or what came out, where the pass stopped at a limit, and why a change was taken out again.
 
 - day: 2026-12-27
   question: "All six. The first pass was large on purpose."
-  change:
-    what: "This folder, and rules for all projects that go into lifecycle.yaml in a pull request of their own"
-    measure: "Merged changes that took four or more rounds of review"
-    then: "6 of the 12 from pull request 7 to 25, 1 of the last 6"
-    expected: "At most 1 in 6"
-    look_again: 2027-03-28
+  result: "This folder. Rules for all projects are drafted, and come to lifecycle.yaml with a pull request and a bet of their own."

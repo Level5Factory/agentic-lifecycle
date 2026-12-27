@@ -1,4 +1,4 @@
-"""The form of improvement/evidence.yaml and passes.yaml. Whether a source says what a claim says, only a reader can tell."""
+"""The form of the files in improvement/. Whether a source says what a claim says, only a reader can tell."""
 
 import datetime
 import sys
@@ -35,10 +35,17 @@ def test_each_claim_names_its_source_its_limit_and_a_day(name):
         assert claim["checked"] < QUESTIONS[name]["look_again"]
 
 
-def test_each_pass_says_what_it_changed_and_when_to_look_again():
+def test_each_pass_says_what_came_out():
     days = [entry["day"] for entry in PASSES]
-    assert days == sorted(days)
+    assert days == sorted(days) and all(type(day) is datetime.date for day in days)
     for entry in PASSES:
-        assert {"day", "question", "change"} <= set(entry)
-        change = entry["change"]
-        assert change == "nothing" or (set(change) == {"what", "measure", "then", "expected", "look_again"} and change["look_again"] > entry["day"])
+        assert set(entry) == {"day", "question", "result"}
+        assert all(isinstance(entry[key], str) and entry[key].strip() for key in ("question", "result"))
+
+
+def test_each_bet_says_what_to_count_and_when_to_look():  # bets.py checks more
+    tomllib = pytest.importorskip("tomllib")  # Python 3.11
+    bets = tomllib.loads((ROOT / "improvement" / "bets.toml").read_text(encoding="utf-8"))["bet"]
+    for bet in bets:
+        assert all(isinstance(bet[key], str) and bet[key].strip() for key in ("what", "because", "count", "before", "expect"))
+        assert type(bet["since"]) is type(bet["look"]) is datetime.date and bet["since"] < bet["look"]

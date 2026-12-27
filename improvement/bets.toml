@@ -1,0 +1,12 @@
+# Changes that should improve something, until somebody has looked whether they did. README.md says when.
+# bets.py of common-agent-infrastructure-operations (docs/improving.md there) says which are due, and checks this file.
+
+[[bet]]
+what = "One small pass a week, as README.md here describes it"
+because = "Nobody looked regularly whether our changes help, or at what others have found out"
+count = "Changes that came from a pass and held, in this file"
+before = "0, because there was no pass"
+expect = "2 or more. With fewer, passes get rarer, or stop"
+watch = "The time that a pass takes, and changes that a pass had to take back"
+since = 2026-12-27
+look = 2027-06-27

@@ -8,7 +8,7 @@
 
 loops:
   question: "How does one notice early that an agent works in circles, and what should happen then?"
-  answer: "Somebody other than the agent looks at each retry for anything new. Without any, the approach changes. An alarm starts a decision and never stops a run by itself, and a long run alone is no sign."
+  answer: "Somebody other than the agent looks at each retry for anything new. Without any, the approach changes. An alarm starts a decision, and a long run alone is no sign. Stopping runs by a program helped in one test, for 44% more tokens, which is too little to make it a rule."
   wrong_if: "Runs that changed their approach after the sign succeed no more often than runs that went on as before."
   gaps: "A tested number of repeats after which to stop, and a tested rule for stopping a line of research."
   known:
