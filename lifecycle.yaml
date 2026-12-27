@@ -313,9 +313,9 @@ branch_cleanup:
     - "The default branch and protected branches."
     - "A branch that a release was or will be built from, unless a tag holds its newest commit and no other release is to come from it."
     - "What project.keep_branches in lifecycle-adoption.yaml lists, such as branches whose name records or reserves a build number. Until the project has filled that in, no branch is deleted."
-  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those that have commits which main lacks, and no open change, on the list for Human_Operator (backlog_policy.closing), with what is on them. What this person drops is deleted like the others, only without the first condition. Without an answer it stays, and nobody asks again as long as the branch does not change."
+  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those whose newest commit was not merged, that no open change uses and that are not to be kept, on the list for Human_Operator (backlog_policy.closing), with what is on them, and enters them under branches in lifecycle_patch_pr.yaml. What this person drops is deleted like the others, only without the first condition. Without an answer it stays, and nobody asks again as long as the branch does not change."
   how: "Look at all of this again right before deleting, and delete only if the branch still points to the commit that was looked at. The output of the run names each deleted branch with that commit, so that it can be made again as long as the platform keeps the commit."
-  who: "Whoever merges a change deletes its branch right afterwards. At 4.2 the Planner starts a tool that follows these rules and goes through all of them. No role's permissions list deleting, because only the merge bot, or who stands in for it, and this tool do it. If the tool cannot find out whether one of them holds, the branch stays."
+  who: "Whoever merges a change deletes its branch right afterwards, if all of this allows it. At 4.2 the Planner starts a tool that follows these rules and goes through all of them. No role's permissions list deleting, because only the merge bot, or who stands in for it, and this tool do it. If it is unclear whether one of the conditions holds, the branch stays."
 
 # ------------------------------------------------------------------------------
 # 5. ADOPTION: HOW ANOTHER PROJECT FOLLOWS THIS LIFECYCLE
@@ -362,14 +362,14 @@ adoption:
     - "Extra guardrails, gates, roles or artifacts."
     - "Several markdown documents merged into one, as long as every required section is present."
     - "What needs_human_operator and switched_off in qa_policy.yaml name."
-    - "backlog_policy, and branch_cleanup except others and the first condition of delete."
+    - "backlog_policy."
 
   # Agents and roles need not match one to one.
   staffing: "One agent or session may hold several roles, but never the lead and a deciding role of the same step. The Builder and the Verifier of the same ticket also share no context."
 
   # Merging is automatic: nobody is asked unless a human_in_the_loop_trigger applies. Until a project has the bot of 2.3.3, this stands in for it.
   without_a_merge_bot:
-    who: "From merge-gate-start on (flow_rules.merge_gate_start), a session that is neither the author nor a reviewer of the change, and only one at a time. Whoever coordinates the project's sessions starts it when 2.3.2 has passed, or at once for a change to records. For this it may merge, restore, and delete the branch of a merged change, which no role's permissions list. It judges nothing: it looks up each condition and merges only if all of them hold."
+    who: "From merge-gate-start on (flow_rules.merge_gate_start), a session that is neither the author nor a reviewer of the change, and only one at a time. Whoever coordinates the project's sessions starts it when 2.3.2 has passed, or at once for a change to records. For this it may merge, restore, and delete the branch of a merged change as branch_cleanup allows, which no role's permissions list. It judges nothing: it looks up each condition and merges only if all of them hold."
     conditions: # a restore needs none of them, and Class E lifts some for a requested revert or a repair of qa_policy.yaml
       - "The whole exit gate of 2.3.3 holds, except for the bot and its signature. CI ran every command in qa_policy.yaml, as that file stands in the last settled commit on main, on the exact head commit merged into the current main, and every one passed, apart from what switched_off names. If main has moved since, CI runs again."
       - "The session looks up itself what no command checks. What 2.3.3 says about content_hashes holds, and what it says about append_only_paths, also in a change to records. 2.3.2 has passed for that commit, unless the change touches only records (flow_rules.reaching_main). dev_backlog.yaml on main does not show the ticket as BLOCKED, DEFERRED or CANCELLED, except to revert its work. Human_Operator approved what needs that by 2.3.3. Such an approval, and the end of a stop that only Human_Operator can lift, count only with the evidence of flow_rules.human_decisions."
@@ -394,7 +394,7 @@ review_standard:
   conduct:
     impartial: "You do not know who wrote the work, and gain nothing from the result."
     honest: "Say what you did not check. For an area without a finding, say what you looked at."
-    clinical: "Each finding has the place, the effect, the evidence and the smallest fix, except one that says only that the change waits for Human_Operator. No praise, no blame, no guesses."
+    clinical: "Each finding has the place, the effect, the evidence, or for an IMPROVEMENT the reason, and the smallest fix. Only one that says that the change waits for Human_Operator has none of them. No praise, no blame, no guesses."
     thorough: "Cover every changed file and every requirement of the ticket. Try things out instead of only reading them. Do not stop at the first serious fault: the author needs the whole list, or each round finds one more."
   areas: # each gets an entry in the report
     correctness: "Every requirement is met, and nothing else changed."
@@ -1194,7 +1194,7 @@ artifact_templates:
         ticket_type: "FEATURE | SMALL_CHANGE | MAINTENANCE | HOTFIX"
         release_id: "REL-001"
         traces_to: ["REQ-01", "SPEC-01"] # at least one REQ-* or MNT-*
-        issues: [] # addresses of the issues, and ids of the review findings, that it answers
+        issues: [] # addresses of the issues that it answers
         assigned_role: "Builder"
         estimates:
           comprehension: "M"
@@ -1362,6 +1362,8 @@ artifact_templates:
         result: "GONE | NOT_DONE | TICKET | RULE_UPDATE"
         details: "Why it is not done, or the id of the ticket or the rule_id"
     issues: { opened: 0, done: 0, duplicate: 0, obsolete: 0, not_wanted: 0, opened_again: 0, open_now: 0, new_work: 0, not_reached: 0, oldest_open_days: 0, triage_goes_on_at: "" } # the first six since the last retrospective
+    branches: # those that Human_Operator was asked about (branch_cleanup.others)
+      - { name: "claude/idea-7", commit: "abc1234", answer: "" }
     approval_ref: "" # gate_id in gate_log.yaml
 
 # ==============================================================================
@@ -1498,7 +1500,7 @@ system_prompts:
       {{shared_runtime_header}}
 
       IDENTITY & MANDATE:
-      You are the Planner Agent. You own problem framing, research charters (1.1.1), functional requirements (2.1.2), work decomposition (2.2.1), DAG scheduling (2.2.2), real-time backlog control (1.2.3, 2.3.4, 2.3.5), incident triage (3.2.2), process optimization (4.2), and the open issues (backlog_policy).
+      You are the Planner Agent. You own problem framing, research charters (1.1.1), functional requirements (2.1.2), work decomposition (2.2.1), DAG scheduling (2.2.2), real-time backlog control (1.2.3, 2.3.4, 2.3.5), incident triage (3.2.2), process optimization (4.2), the open issues (backlog_policy) and leftover branches (branch_cleanup).
 
       AUTHORITY & STRICT BOUNDARIES:
       - You translate high-level goals and validated research into atomic, verifiable work tickets (dev_backlog.yaml).

@@ -35,9 +35,11 @@ pr-11-reviews:
   round-2: { commit: "e604f71", verdict: "PASS", blocking: "None. Its smaller points were settled in 0335f1a" }
   round-3: { commit: "6a065ed", verdict: "BLOCK", blocking: "Three findings of the review on GitHub: new fields of a report could point to a leak, a ticket for a smaller finding could trace to nothing, and one for a mere improvement started another cycle. Corrected by a simpler rule for such findings, with its six smaller points" }
   round-4: { commit: "57ab2bf", verdict: "BLOCK", blocking: "One finding of the review on GitHub: neither the changelog nor the description named the new rule about repairs that failed. Both do now, and its three smaller points are corrected" }
+  round-5: { commit: "a0ef9b0", verdict: "PASS", blocking: "None. The review on GitHub, with two smaller points. They go into the pull request for smaller points" }
 pr-12-branches:
   round-1: { commit: "c06c067", verdict: "BLOCK", blocking: "BR-01, BR-02: a repair pushed after the merge was deleted, and so was a release branch that the next hotfix starts from" }
   round-2: { commit: "5105c30", verdict: "PASS", blocking: "None. Its smaller points were settled in 95ba287" }
+  round-3: { commit: "186f5d7", verdict: "PASS", blocking: "None. The review on GitHub, with five smaller points, settled in the pull request for smaller points" }
 pr-13-smaller-points:
   round-1: { commit: "draft", verdict: "PASS", blocking: "None. Thirteen ADVISORY findings, corrected" }
   round-2: { commit: "draft", verdict: "PASS", blocking: "None. It looked at the corrections. What it found was settled in 9c31d59" }
