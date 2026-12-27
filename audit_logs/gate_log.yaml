@@ -531,3 +531,14 @@ entries:
     reason: "2 BLOCKING findings in the review on GitHub. Attempts 1 and 2 were reviews before the change was marked ready: the first failed, the second passed"
     evidence: ["verification/reviews/4.0.0.yaml#pr-9-names", "https://github.com/Level5Factory/agentic-lifecycle/pull/9"]
     decided_at: "2026-12-27T11:44:20Z"
+  - gate_id: "GATE-049"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 9"
+    commit: "4408505ea7a884a44b87395eeea21b0c17c681d7"
+    attempt: 4
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as 538bfb3"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-9-names", "https://github.com/Level5Factory/agentic-lifecycle/pull/9"]
+    decided_at: "2026-12-27T11:48:57Z"
