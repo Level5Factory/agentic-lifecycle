@@ -46,7 +46,8 @@ DOTTED_NAME = re.compile(r"(?<![\w./{])[A-Za-z]\w*(?:\.[a-z]\w*)+(?![\w/])")
 FILE_TYPES = {"yaml", "yml", "md", "json"}
 PLAIN_NAME = re.compile(r"\.?[\w@+](?:[\w@+.-]*[\w@+-])?")
 BROKEN_MAIN_RULES = {"triggers", "settled", "order", "confirm", "restore", "request_to_restore", "leaked_secret", "rework", "commit_without_merge_receipt", "requested_revert", "circuit_breaker"}
-PROTECTED = {"/governance/*", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/", ".agent/", ".mcp.json"}
+AGENT_FILES = {"AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/", ".agent/", ".claude/", ".codex/", ".gemini/", ".opencode/", "opencode.json", ".cursor/", ".mcp.json"}  # of several labs
+PROTECTED = {"/governance/*", ".github/", *AGENT_FILES}
 UNPROTECTED = {"!/governance/control_actions.yaml", "!/governance/alignment_audit_report.md"}
 QA_KEYS = {
     "checks": {"build_and_types", "tests", "lint_and_format", "secrets", "security", "diff_coverage", "test_audit"},

@@ -438,7 +438,7 @@ def test_only_a_part_of_the_test_audit_can_be_switched_off_and_the_result_says_s
     reviewer = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
     assert "a copy of the code outside the repository, the one place beside WRITE_PATHS where you may write" in reviewer
     assert "Never write outside WRITE_PATHS (Independent_Review has one exception)" in LIFECYCLE["system_prompts"]["shared_runtime_header"]
-    assert "Say under tests which faults you tried. One that no test caught is a finding" in reviewer
+    assert "Say under tests which faults you tried and whether a test caught each. One that none caught is a finding" in reviewer
 
 
 @pytest.mark.parametrize("path", sorted(v.PROTECTED))

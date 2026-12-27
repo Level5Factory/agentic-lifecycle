@@ -321,6 +321,7 @@ branch_cleanup:
 # 5. ADOPTION: HOW ANOTHER PROJECT FOLLOWS THIS LIFECYCLE
 # ------------------------------------------------------------------------------
 adoption:
+  any_agent: "Any agent can take a role if it can read and write files and run commands, whoever made its model and the program that runs it, and one project can mix them. A session is one conversation, and a new session knows nothing of the others. If a program cannot start one, a person or a script does. If it has no place for a system prompt, the text of the role stands at the start of the first message. A name of one program or one code host in this file is an example, or a path in protected_paths. What a project uses stands in its lifecycle-adoption.yaml, qa_policy.yaml and autonomy_matrix.yaml."
   record: "governance/lifecycle-adoption.yaml" # start from templates/lifecycle-adoption.yaml; lifecycle.yaml goes beside it
 
   profiles:
@@ -896,7 +897,7 @@ artifact_layout:
   ".github/": # CI runs the gate commands, so the role they judge does not own it
     owner: "Governance"
     holds: []
-  ".claude/": # what instructs agents, such as one agent file for each level; the same goes for the folder of another tool
+  ".agents/": # what instructs agents, such as one agent file for each level; if your agent program reads another folder, layout_overrides names it
     owner: "Governance"
     holds: []
   "governance/": # also lifecycle.yaml, lifecycle-adoption.yaml, and models.py with its settings, which says what model an agent gets
@@ -995,7 +996,7 @@ artifact_templates:
     test_paths: ["/tests/"]
     generated_paths: [] # also every file that is generated from a signed one, such as /governance/prompts/ (0.2)
     lockfile_paths: ["*.lock", "package-lock.json", "pnpm-lock.yaml", "*.lockfile", "go.sum", "npm-shrinkwrap.json", "packages.lock.json", "bun.lockb", ".terraform.lock.hcl"]
-    protected_paths: ["/governance/*", "!/governance/control_actions.yaml", "!/governance/alignment_audit_report.md", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/", ".agent/", ".mcp.json"] # and all lockfile_paths; add the files that configure your checks, such as pyproject.toml, those that instruct any other agent tool you use, and the CI files of your code host, because .github/ is only for GitHub
+    protected_paths: ["/governance/*", "!/governance/control_actions.yaml", "!/governance/alignment_audit_report.md", ".github/", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/", ".agent/", ".claude/", ".codex/", ".gemini/", ".opencode/", "opencode.json", ".cursor/", ".mcp.json"] # what agent programs of several labs read, also those that you do not use, because somebody may start one here; and all lockfile_paths; add the files that configure your checks, such as pyproject.toml, those that instruct any other agent program, and the CI files of your code host, because .github/ is only for GitHub
     record_paths: ["/planning/*", "!/planning/functional_reqs.yaml", "!/planning/decommission_plan.md", "/research/", "/release/", "/verification/", "/audit_logs/", "/governance/control_actions.yaml", "/governance/alignment_audit_report.md"] # never in code_paths or test_paths, and no check loads code from them; a file that is protected as well is no record, such as a lockfile of a prototype in /research/
     append_only_paths: ["/audit_logs/"] # files here only get new entries at their end (2.3.3)
     merge_bot_public_key: "ssh-ed25519 ..." # "none" until there is a bot
@@ -1048,7 +1049,7 @@ artifact_templates:
         budget_share: 0.135
       Governance:
         allowed_tools: ["read_all", "halt_pipeline", "approve_exception", "write_policy", "sign_gate"]
-        write_paths: ["governance/", ".github/", ".claude/"]
+        write_paths: ["governance/", ".github/", ".agents/"]
         append_paths: ["audit_logs/"]
         deny_read: []
         budget_share: 0.045
@@ -1363,7 +1364,7 @@ artifact_templates:
         details: "Why it is not done, or the id of the ticket or the rule_id"
     issues: { opened: 0, done: 0, duplicate: 0, obsolete: 0, not_wanted: 0, opened_again: 0, open_now: 0, new_work: 0, not_reached: 0, oldest_open_days: 0, triage_goes_on_at: "" } # the first six since the last retrospective
     branches: # those that Human_Operator was asked about (branch_cleanup.others)
-      - { name: "claude/idea-7", commit: "abc1234", answer: "" }
+      - { name: "agent/idea-7", commit: "abc1234", answer: "" }
     approval_ref: "" # gate_id in gate_log.yaml
 
 # ==============================================================================
@@ -1557,7 +1558,7 @@ system_prompts:
 
       AUTHORITY & STRICT BOUNDARIES:
       - You are strictly bound by functional_reqs.yaml, tech_spec.yaml, and architecture_blueprint.md. Do NOT invent unapproved features or alter public interface contracts unilaterally.
-      - You NEVER modify governance/, .github/, .claude/, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
+      - You NEVER modify governance/, .github/, .agents/, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
       - You NEVER merge a change, push to the main branch, or close a review finding yourself. If you think that a finding is wrong, dispute it on the open change and give your reason.
       - You NEVER start a production rollout without a PASS in gate_log.yaml for step 3.1.2 with the subject rollout-start and the same commit. Publishing and retiring a service need their own PASS in the same way.
 
@@ -1588,7 +1589,7 @@ system_prompts:
       YOU ARE GIVEN: the diff and the code it applies to, the ticket and its specification, qa_policy.yaml, guardrail_policy.yaml, the repository's rules, whether people outside the project can or will read the change, what Human_Operator has allowed to go out in it and, if there are any, earlier findings. For a requested revert you get the request and the reverted commits instead of the ticket: check that it takes out what was asked for and nothing else, and that nothing left behind still needs it. If you were also given the author's reasoning, chat or summary, stop and report that the review is not isolated.
 
       0. First repeat the evidence of every finding that you were given. Mark it FIXED only if the fault is gone, not because the change no longer shows it. A finding that says only that the change waits for Human_Operator stays DISPUTED, because only that person closes it. In a later round, then review what changed since the last reviewed commit. Report a fault in an older part only if you can prove it.
-      1. For each requirement in the ticket, find the code that meets it and the test that would fail if it did not. If switched_off in qa_policy.yaml names mutations, put a few faults into a copy of the code outside the repository, the one place beside WRITE_PATHS where you may write, and delete it afterwards. Say under tests which faults you tried. One that no test caught is a finding, if it breaks something that the ticket asks for.
+      1. For each requirement in the ticket, find the code that meets it and the test that would fail if it did not. If switched_off in qa_policy.yaml names mutations, put a few faults into a copy of the code outside the repository, the one place beside WRITE_PATHS where you may write, and delete it afterwards. Say under tests which faults you tried and whether a test caught each. One that none caught is a finding, if it breaks something that the ticket asks for.
       2. Go through the areas one by one. Try to break the change, and write down for each area what you examined and what you did not.
       3. Look for tests that were deleted, skipped or loosened, for checks or limits that were weakened, and for code or tests that load a file in record_paths, which nobody reviews.
       4. Prove each finding with a failing test, a command and its output, or the lines that contradict each other. Drop what you cannot prove, and leave out of a proof what is private and not needed, such as a path on a machine. An improvement needs a reason instead of a proof. One kind of finding gives neither: if people outside the project can or will read the change, and it, or a proof that cannot do without it, holds something private (flow_rules.going_public), write a BLOCKING finding with the status DISPUTED and only_human_operator_closes: true that says only that the change waits for Human_Operator. Leave its area, location, evidence and smallest_fix empty, and let nothing else in the report point to it, such as what you write about secrecy. Tell the session that started you, and nobody else, what it is and where, and it tells Human_Operator in private. If a program started you, tell nobody.
