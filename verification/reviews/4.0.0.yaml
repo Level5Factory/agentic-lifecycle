@@ -47,6 +47,8 @@ pr-13-smaller-points:
   round-4: { commit: "e151dd5", verdict: "BLOCK", blocking: "Two findings of the review on GitHub: a commit already on main was compared with itself in the security scan, and a sentence kept the open findings from a later review round. Corrected, with its three smaller points" }
   round-5: { commit: "2308691", verdict: "PASS", blocking: "All five findings of the last review are fixed. Nine advisory points and one improvement, all settled after it, with a test for the corrections" }
   round-6: { commit: "782cbdc", verdict: "BLOCK", blocking: "One finding of the review by a separate session: the gate of 3.2.1 asked for an alert for each reported security problem, also while it has to stay quiet. Corrected, with its 16 smaller points. The gate specification gets its share in a change of its own" }
+  round-7: { commit: "75ff44f", verdict: "BLOCK", blocking: "One finding: one of the two roles that decide a step was enough to bring an old specification back. The rule is simpler now. Its eight smaller points are settled too" }
+  round-8: { commit: "efad499", verdict: "PASS", blocking: "None. Seven smaller points, settled with the policy settings" }
 guide:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-04: rules missing at steps that need them, two texts in no part, what a project changed did not reach the agent, and a command in README.md that failed" }
   round-2: { commit: "draft", verdict: "BLOCK", blocking: "R-01: an agent was no longer told to look for a pause before it starts. Corrected with literal expectations in the tests" }
