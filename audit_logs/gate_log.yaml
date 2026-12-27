@@ -551,6 +551,17 @@ entries:
     attempt: 4
     result: "PASS"
     decided_by: "Governance"
-    reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as e650248"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as e650248. Attempts 1 to 3 were reviews before the change was marked ready"
     evidence: ["verification/reviews/4.0.0.yaml#pr-10-models", "https://github.com/Level5Factory/agentic-lifecycle/pull/10"]
     decided_at: "2026-12-27T12:13:23Z"
+  - gate_id: "GATE-051"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 11"
+    commit: "6a065ed575d6a46b26d63a352fc11ecfc0cabe30"
+    attempt: 3
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "3 BLOCKING findings in the review on GitHub. Attempts 1 and 2 were reviews before the change was marked ready: the first failed, the second passed"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-11-reviews", "https://github.com/Level5Factory/agentic-lifecycle/pull/11"]
+    decided_at: "2026-12-27T12:19:30Z"

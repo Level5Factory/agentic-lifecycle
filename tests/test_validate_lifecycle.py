@@ -227,7 +227,7 @@ def test_a_reviewer_points_nobody_in_public_to_a_leak():
     prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
     readers = "whether people outside the project can or will read the change"
     assert readers in prompt and readers in str(step(LIFECYCLE, "2.3.2")["isolation"]["sees"])
-    for words in ("says only that the change waits for Human_Operator stays DISPUTED", "with the status DISPUTED and only_human_operator_closes: true that says only", "Tell the session that started you, and nobody else", "If a program started you, tell nobody"):
+    for words in ("says only that the change waits for Human_Operator stays DISPUTED", "with the status DISPUTED and only_human_operator_closes: true that says only", "Leave its area, location, evidence and smallest_fix empty, and let nothing else in the report point to it", "Tell the session that started you, and nobody else", "If a program started you, tell nobody"):
         assert words in prompt
     broken_main = failures(LIFECYCLE, "Class_E_Broken_Main")
     assert "counts only once Human_Operator says so" in broken_main["confirm"]
@@ -260,7 +260,7 @@ def test_the_reviewer_is_given_the_standard(doc, name):
     assert f"system_prompts.Independent_Review is not given review_standard.{name}" in v.check_lifecycle(doc)
 
 
-@pytest.mark.parametrize("step_id, rule", [("2.3.2", "every area of review_standard"), ("2.3.4", "follow_up"), ("4.1", "evaluation"), ("4.2", "changes")])
+@pytest.mark.parametrize("step_id, rule", [("2.3.2", "every area of review_standard"), ("4.1", "evaluation"), ("4.2", "follow_up"), ("4.2", "changes")])
 def test_the_gates_ask_for_the_review_standard(doc, step_id, rule):
     step(doc, step_id)["exit_gate"] = step(doc, step_id)["exit_gate"].replace(rule, "something")
     assert any(f"{step_id}: the gate does not ask for" in problem and rule in problem for problem in v.check_lifecycle(doc))
