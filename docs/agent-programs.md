@@ -4,24 +4,29 @@ The lifecycle works with any agent program and with the models of any lab, also 
 
 | | [Claude Code](https://code.claude.com/docs/en/overview) | [Codex](https://developers.openai.com/codex) | [Gemini CLI](https://geminicli.com/docs) | [OpenCode](https://opencode.ai/docs) |
 | --- | --- | --- | --- | --- |
-| Reads at the start (step 4) | [`AGENTS.md`, if there is no `CLAUDE.md`](https://code.claude.com/docs/en/memory) | `AGENTS.md` | `GEMINI.md`, or [what `context.fileName` names](https://geminicli.com/docs/cli/gemini-md/) in `.gemini/settings.json` | [`AGENTS.md`](https://opencode.ai/docs/rules/) |
+| Reads at the start (step 4) | [`AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md) | [`AGENTS.md`](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | `GEMINI.md`, or [what `context.fileName` names](https://geminicli.com/docs/cli/gemini-md/) in `.gemini/settings.json` | [`AGENTS.md`](https://opencode.ai/docs/rules/) |
+| Prefers, if it is there | `CLAUDE.md`, `CLAUDE.local.md` | `AGENTS.override.md` | | |
 | Starts a new session from a script | `claude -p "..."` | `codex exec "..."` | [`gemini -p "..."`](https://geminicli.com/docs/cli/headless/) | `opencode run "..."` |
 | Files for agents | [`.claude/agents/*.md`](https://code.claude.com/docs/en/sub-agents) | [`.codex/agents/*.toml`](https://developers.openai.com/codex/subagents) | [`.gemini/agents/*.md`](https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md) | [`.opencode/agents/*.md`](https://opencode.ai/docs/agents/) |
 | Model and effort in them | `model`, `effort` | `model`, `model_reasoning_effort` | `model` | `model`, as `vendor/model` or `vendor/model#effort` |
-| Default for new sessions | `.claude/settings.json` | `.codex/config.toml` | `.gemini/settings.json` | `opencode.json` |
+| Default for new sessions | `.claude/settings.json` | `.codex/config.toml` | `.gemini/settings.json` | [`opencode.json` or `opencode.jsonc`](https://opencode.ai/docs/config/) |
+
+**A file that the program prefers** hides `AGENTS.md`, and nothing reports that. If the project has a `CLAUDE.md`, write the line `@AGENTS.md` into it. Do without `CLAUDE.local.md` and `AGENTS.override.md`, or put the text of step 4 there as well.
 
 **Another program** needs three things: a file or a first message with the text of step 4, a way to start a session that knows nothing of the others, and a way to choose the model of a session. If it has only the first, a person does the other two by hand.
 
-**What is protected.** All these names are in `protected_paths` of `qa_policy.yaml` from the start, also those of programs that you do not use, because somebody may open the project with one of them. Add those of any other program. `artifact_layout` in `lifecycle.yaml` has one folder for what instructs agents, `.agents/`. If your program reads another one, name it under `layout_overrides`, such as `".agents/": ".codex/"`, and in `write_paths` of Governance in `autonomy_matrix.yaml`.
+**What is protected.** All these names are in `protected_paths` of `qa_policy.yaml` from the start, also those of programs that you do not use, because somebody may open the project with one of them. Add those of any other program.
+
+**Who may write there.** Only Governance. The template of `autonomy_matrix.yaml` names `.agents/` for that. Add the folder of each program that the project uses, such as `.codex/`, to the `write_paths` of Governance. There can be several, and `layout_overrides` needs no entry.
 
 ## A file for each level
 
-`governance/agent.md` is a template for programs that read Markdown with a header. `models.py --agents` fills it in for each level (README, "Which model does what"). Set `files` in `governance/models.toml` to the folder of your program, and change the header of the template to its keys:
+`governance/agent.md` is a template for programs that read Markdown with a header. `models.py --agents` fills it in for each level (README, "Which model does what"). Set `files` in `governance/models.toml` for your program, add its folder to the `write_paths` of Governance, and change the header of the template to its keys:
 
-- **Claude Code:** leave the header as it is.
-- **Gemini CLI:** take out the line with `effort`.
-- **OpenCode:** take out the line with `effort`, and write the model under `model_map` as `opencode models` prints it, `vendor/model`, with `#effort` after it if it has that setting. Add `mode: subagent` if only other agents should start it.
-- **Codex** reads TOML. Set `template = "governance/agent.toml"`, and let that file say:
+- **Claude Code:** `files = ".claude/agents/level-{level}.md"`. Leave the header as it is.
+- **Gemini CLI:** `files = ".gemini/agents/level-{level}.md"`. Take out the line with `effort`.
+- **OpenCode:** `files = ".opencode/agents/level-{level}.md"`. Take out the line with `effort`, and write the model under `model_map` as `opencode models` prints it, `vendor/model`, with `#effort` after it if it has that setting. Add `mode: subagent` if only other agents should start it.
+- **Codex** reads TOML: `files = ".codex/agents/level-{level}.toml"` and `template = "governance/agent.toml"`. Let that template say:
 
   ```toml
   # {mark}

@@ -897,7 +897,7 @@ artifact_layout:
   ".github/": # CI runs the gate commands, so the role they judge does not own it
     owner: "Governance"
     holds: []
-  ".agents/": # what instructs agents, such as one agent file for each level; if your agent program reads another folder, layout_overrides names it
+  ".agents/": # what instructs agents, such as one agent file for each level; the folder that each agent program of the project reads belongs to Governance in the same way, and stands in its write_paths, not in layout_overrides
     owner: "Governance"
     holds: []
   "governance/": # also lifecycle.yaml, lifecycle-adoption.yaml, and models.py with its settings, which says what model an agent gets
@@ -996,7 +996,7 @@ artifact_templates:
     test_paths: ["/tests/"]
     generated_paths: [] # also every file that is generated from a signed one, such as /governance/prompts/ (0.2)
     lockfile_paths: ["*.lock", "package-lock.json", "pnpm-lock.yaml", "*.lockfile", "go.sum", "npm-shrinkwrap.json", "packages.lock.json", "bun.lockb", ".terraform.lock.hcl"]
-    protected_paths: ["/governance/*", "!/governance/control_actions.yaml", "!/governance/alignment_audit_report.md", ".github/", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/", ".agent/", ".claude/", ".codex/", ".gemini/", ".opencode/", "opencode.json", ".cursor/", ".mcp.json"] # what agent programs of several labs read, also those that you do not use, because somebody may start one here; and all lockfile_paths; add the files that configure your checks, such as pyproject.toml, those that instruct any other agent program, and the CI files of your code host, because .github/ is only for GitHub
+    protected_paths: ["/governance/*", "!/governance/control_actions.yaml", "!/governance/alignment_audit_report.md", ".github/", "AGENTS.md", "AGENTS.override.md", "CLAUDE.md", "CLAUDE.local.md", "GEMINI.md", ".agents/", ".agent/", ".claude/", ".codex/", ".gemini/", ".opencode/", "opencode.json", "opencode.jsonc", ".cursor/", ".mcp.json"] # what agent programs of several labs read, also those that you do not use, because somebody may start one here; and all lockfile_paths; add the files that configure your checks, such as pyproject.toml, those that instruct any other agent program, and the CI files of your code host, because .github/ is only for GitHub
     record_paths: ["/planning/*", "!/planning/functional_reqs.yaml", "!/planning/decommission_plan.md", "/research/", "/release/", "/verification/", "/audit_logs/", "/governance/control_actions.yaml", "/governance/alignment_audit_report.md"] # never in code_paths or test_paths, and no check loads code from them; a file that is protected as well is no record, such as a lockfile of a prototype in /research/
     append_only_paths: ["/audit_logs/"] # files here only get new entries at their end (2.3.3)
     merge_bot_public_key: "ssh-ed25519 ..." # "none" until there is a bot
@@ -1049,7 +1049,7 @@ artifact_templates:
         budget_share: 0.135
       Governance:
         allowed_tools: ["read_all", "halt_pipeline", "approve_exception", "write_policy", "sign_gate"]
-        write_paths: ["governance/", ".github/", ".agents/"]
+        write_paths: ["governance/", ".github/", ".agents/"] # and the folder of each agent program that the project uses, if it is another
         append_paths: ["audit_logs/"]
         deny_read: []
         budget_share: 0.045
@@ -1558,7 +1558,7 @@ system_prompts:
 
       AUTHORITY & STRICT BOUNDARIES:
       - You are strictly bound by functional_reqs.yaml, tech_spec.yaml, and architecture_blueprint.md. Do NOT invent unapproved features or alter public interface contracts unilaterally.
-      - You NEVER modify governance/, .github/, .agents/, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
+      - You NEVER modify governance/, .github/, .agents/ or any other folder that instructs agents, audit_logs/, verification/ or tests/acceptance/, and you NEVER approve your own exit gates.
       - You NEVER merge a change, push to the main branch, or close a review finding yourself. If you think that a finding is wrong, dispute it on the open change and give your reason.
       - You NEVER start a production rollout without a PASS in gate_log.yaml for step 3.1.2 with the subject rollout-start and the same commit. Publishing and retiring a service need their own PASS in the same way.
 
