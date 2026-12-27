@@ -136,7 +136,7 @@ If your agents start from files, take the `# ` off the last three lines of `gove
 The whole file takes about 35,000 tokens, and an agent at one step needs about a ninth of it. [`scripts/guide.py`](scripts/guide.py) writes the same text in parts, each with a note for which step, role and situation it is. [prompteng](https://github.com/Level5Factory/prompt-engineering) then puts the parts for an agent's place in front of its message. This is optional. After step 3, in the root of your project:
 
 ```sh
-pip install pyyaml git+https://github.com/Level5Factory/prompt-engineering@4e7c86901b7770fb8de05973e6816f8d3b49b364
+pip install pyyaml git+https://github.com/Level5Factory/prompt-engineering@2c56b0d507cd67c5aafd0b8e22580480c3615e2a # v0.1.0a1
 [ -e prompteng.toml ] || cp "$SRC/templates/prompteng.toml" .
 python "$SRC/scripts/guide.py" governance/lifecycle.yaml governance/lifecycle.md --adoption governance/lifecycle-adoption.yaml
 prompteng split governance/lifecycle.md --name lifecycle
