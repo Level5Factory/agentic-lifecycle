@@ -448,7 +448,7 @@ def test_a_name_that_leads_somewhere_is_accepted(doc, name):
     assert v.check_lifecycle(doc) == []
 
 
-@pytest.mark.parametrize("path", ["README.md", "specs/issue-list.md", "templates/lifecycle-adoption.yaml"])  # the changelog also names what is gone
+@pytest.mark.parametrize("path", ["README.md", "specs/issue-list.md", "specs/merge-gate.md", "templates/lifecycle-adoption.yaml"])  # the changelog also names what is gone
 def test_the_documents_name_only_rules_that_exist(path):
     assert list(v.missing_names(v.named_sections(LIFECYCLE), (ROOT / path).read_text(encoding="utf-8"))) == []
 
@@ -635,12 +635,19 @@ def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
     (("backlog_policy", "urgent"), "security scans, none older than a day, of the last settled commit on main and of what is released"),
     (("routing_rubric", "model_selection", "handing_over"), "gets only what isolation there lists for its round"),
     (("flow_rules", "gate_decided_by"), "nobody can pass it that way"),
+    (("flow_rules", "living_documents"), "Each decision of these steps, also a FAIL, goes into gate_log.yaml with content_hashes"),
+    (("backlog_policy", "urgent"), "That goes for alerts and tickets too."),
 ])
 def test_corrections_from_reviews_stay(where, words):
     text = LIFECYCLE
     for key in where:
         text = text[key]
     assert words in text
+
+
+def test_corrections_from_reviews_stay_in_the_gates():
+    assert "after the last PASS of the content that it replaces, and has not failed it since" in step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "where outsiders can read the alert only once Human_Operator allows it" in step(LIFECYCLE, "3.2.1")["exit_gate"]
 
 
 def test_command_passes_on_the_real_file_and_a_filled_record(tmp_path, capsys, record):
