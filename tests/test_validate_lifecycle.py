@@ -68,6 +68,7 @@ LIFECYCLE_FAULTS = {
     "2.2.2: has no exit gate": lambda d: step(d, "2.2.2").pop("exit_gate"),
     "2.2.2: nobody decides the gate": lambda d: step(d, "2.2.2").pop("gate_decided_by"),
     "deciders_at_least names the level HIGH": lambda d: put(d["routing_rubric"]["model_selection"], "deciders_at_least", "HIGH"),
+    "leak_check.action names the level None": lambda d: d["routing_rubric"]["model_selection"]["leak_check"].pop("action"),
     "measuring mentions step 2.9.4": lambda d: put(d["routing_rubric"]["model_selection"], "measuring", "At 2.9.4"),
     "raised_by_task needs steps under": lambda d: d["routing_rubric"]["model_selection"]["raised_by_task"].pop("by_either_level"),
     "raised_by_task names unknown step 2.5": lambda d: d["routing_rubric"]["model_selection"]["raised_by_task"]["by_either_level"].append("2.5"),
@@ -116,6 +117,9 @@ LIFECYCLE_FAULTS = {
     ),
     "name different severities": lambda d: d["review_standard"]["severity"].update(MINOR="A small one."),
     "review_report and review_standard.severity name": lambda d: d["review_standard"]["severity"].pop("IMPROVEMENT"),
+    "must look up permissions by role.role_id": lambda d: put(
+        d["system_prompts"], "shared_runtime_header", d["system_prompts"]["shared_runtime_header"].replace("role.role_id", "role.name", 1)
+    ),
     "contexts.task does not say which values": lambda d: d["contexts"]["task"].pop("values"),
     "contexts.below mentions step 2.9.8, which does not exist": lambda d: put(d["contexts"], "below", "As in 2.9.8."),
     "2.3.2: only deterministic checks may allow a merge": lambda d: put(step(d, "2.3.2"), "gate_decided_by", ["Planner"]),
@@ -151,7 +155,7 @@ LIFECYCLE_FAULTS = {
     "backlog_policy has no keep_open": lambda d: d["backlog_policy"].pop("keep_open"),
     "backlog_policy has no reopen": lambda d: put(d["backlog_policy"], "reopen", ""),
     "backlog_policy.close.done is empty": lambda d: put(d["backlog_policy"]["close"], "done", ""),
-    "4.2: triage needs open_issues": lambda d: step(d, "4.2")["optional_inputs"].remove("open_issues"),
+    "4.2: backlog_policy needs open_issues here": lambda d: step(d, "4.2")["optional_inputs"].remove("open_issues"),
     "4.2: the gate does not ask for": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
     "only the Planner closes and opens issues": lambda d: permissions(d, "Builder")["allowed_tools"].append("update_issues"),
     "open_issues must not be trusted": lambda d: put(d["external_inputs"]["open_issues"], "trusted", True),
@@ -291,7 +295,7 @@ def test_every_part_of_contexts_is_needed(doc, name):
 
 
 @pytest.mark.parametrize("role", sorted(LIFECYCLE["roles"].keys() - {"Human_Operator"}))
-@pytest.mark.parametrize("line", ["Keep it sharp.", "Keep it sharp (2.3.1)", "In (0.1 to 0.3): Go.", "In (2.3.1, 2.3.9): Go.", "In (2.3): Go."])
+@pytest.mark.parametrize("line", ["Keep it sharp.", "Keep it sharp (2.3.1)", "In (0.1 to 0.3): Go.", "In (2.3.1, 2.3.9): Go.", "In (2.3): Go.", "Go: Now.\n\n10. Keep it sharp."])
 def test_a_protocol_line_that_a_tool_could_misread(doc, role, line):
     prompt = doc["system_prompts"][role]
     prompt["template"] = prompt["template"].replace("\n\nREQUIRED OUTPUTS", f"\n9. {line}\n\nREQUIRED OUTPUTS")
@@ -311,10 +315,10 @@ def test_every_part_of_the_backlog_rule_is_needed(doc, name):
     assert any("backlog_policy" in problem for problem in v.check_lifecycle(doc))
 
 
-@pytest.mark.parametrize("step_id", ["1.1.1", "2.1.1", "4.2"])
-def test_the_planner_is_given_the_open_issues(doc, step_id):
+@pytest.mark.parametrize("step_id", ["1.1.1", "2.1.1", "2.4.2", "3.2.1", "3.2.2", "4.2"])
+def test_who_works_with_issues_is_given_them(doc, step_id):
     step(doc, step_id)["optional_inputs"].remove("open_issues")
-    assert f"{step_id}: triage needs open_issues" in v.check_lifecycle(doc)
+    assert f"{step_id}: backlog_policy needs open_issues here" in v.check_lifecycle(doc)
 
 
 @pytest.mark.parametrize(
@@ -332,6 +336,27 @@ def test_the_planner_is_given_the_open_issues(doc, step_id):
 )
 def test_the_backlog_rule_keeps_what_the_person_decided(part, words):
     assert words in LIFECYCLE["backlog_policy"][part]
+
+
+@pytest.mark.parametrize(
+    "step_id, words, to",
+    [
+        ("0.3", "issues that are new work", "3.2.1"),
+        ("0.3", "issues that are new work", "END"),
+        ("1.1.1", "nothing is left to research, and the profile has no Phase 2", "4.1"),
+        ("2.1.1", "a HOTFIX that backlog_policy.urgent names", "2.3.1"),
+        ("2.1.1", "nothing is left to build on this path", "3.2.1"),
+        ("2.1.1", "nothing is left to build on this path", "4.1"),
+        ("3.2.1", "a problem that backlog_policy.urgent names", "3.2.2"),
+        ("4.2", "issues that are new work included", "0.1"),
+    ],
+)
+def test_the_ways_that_the_backlog_rule_needs_exist(step_id, words, to):
+    assert any(words in move["when"] and move["to"] == to for move in step(LIFECYCLE, step_id)["transitions"])
+
+
+def test_a_missing_step_does_not_stop_the_check_of_the_backlog_rule(doc):
+    assert list(v.check_backlog(doc, {})) == ["4.2: the gate does not ask for backlog_policy.triage"]
 
 
 def test_nobody_runs_commands_from_an_issue_and_a_release_waits_for_its_issues():
@@ -547,6 +572,10 @@ RECORD_FAULTS = {
     "model_map has 'XL', which is not one of": lambda r: put(r["model_map"], "XL", {"model": "m", "above": "nonsense", "use_for": "Proofs"}),
     "model_map has 'XS', which is not one of": lambda r: put(r["model_map"], "XS", {"model": "m", "use_for": "Proofs"}),
     "model_map has no model for level XT": lambda r: put(r["model_map"], "XT", "some-model"),
+    "model_map has a level '5' that is not one word of A-Z": lambda r: put(r["model_map"], 5, {"model": "m", "above": "H", "use_for": "Proofs"}),
+    "model_map has a level 'False' that is not one word of A-Z": lambda r: put(r["model_map"], False, {"model": "m", "above": "H", "use_for": "Proofs"}),
+    "model_map has a level 'h' that is not one word of A-Z, a-z, 0-9, _ and - in quotes, or that differs": lambda r: put(r["model_map"], "h", {"model": "m", "above": "H", "use_for": "Proofs"}),
+    "model_map has a level 'm' that is not one word": lambda r: r["model_map"].update(m=r["model_map"].pop("M")),
     "model_map has a vendor without a name in level M": lambda r: put(r["model_map"], "M", {"model": "m", "effort": "low", "vendor": ["a"]}),
     "model_map has an unknown key efort in level MAX": lambda r: put(r["model_map"], "MAX", {"model": "m", "efort": "high"}),
     "model_map has two levels of its own above": lambda r: r["model_map"].update(
@@ -588,6 +617,11 @@ def run(tmp_path, capsys, text, *more):
     path.write_text(text)
     code = v.main([str(path) if part == "FILE" else str(part) for part in (more or ["FILE"])])
     return code, capsys.readouterr().out
+
+
+def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
+    record["model_map"].update({name: {"model": "m", "use_for": "Proofs"} for name in ("XH", "XXH")})
+    assert not any("above the same one" in problem for problem in v.check_adoption(doc, record))
 
 
 def test_command_passes_on_the_real_file_and_a_filled_record(tmp_path, capsys, record):
