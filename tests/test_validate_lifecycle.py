@@ -304,7 +304,7 @@ def test_every_part_of_the_rules_for_documents_is_needed(doc, name):
     assert f"document_lifecycle has no {name}" in v.check_lifecycle(doc)
 
 
-@pytest.mark.parametrize("key", ["reader_test", "ticket", "rests_on", "checked_at", "look_again_at"])
+@pytest.mark.parametrize("key", ["reader_test", "tickets", "rests_on", "checked_at", "look_again_at"])
 def test_the_plan_of_documents_has_what_its_rules_need(doc, key):
     doc["artifact_templates"]["document_plan"]["documents"][0].pop(key)
     assert f"document_plan and document_lifecycle do not both have {key}" in v.check_lifecycle(doc)
@@ -321,21 +321,22 @@ def test_the_gates_ask_about_documents_only_where_a_plan_exists():
     asked = [step_id for step_id, step in steps.items() if "document_plan.yaml" in step["inputs"] + step["outputs"]]
     gates = {step_id: re.findall(r"document_lifecycle\.\w+", step["exit_gate"]) for step_id, step in steps.items() if "document_lifecycle" in step["exit_gate"]}
     assert not asked and gates == {"2.3.2": ["document_lifecycle.check", "document_lifecycle.keep_true"], "4.1": ["document_lifecycle.measures"], "4.2": ["document_lifecycle.keep_true"]}
-    conditions = {"2.3.2": "for every document in document_plan.yaml", "4.1": "if the project has document_plan.yaml", "4.2": "documents in document_plan.yaml"}
+    conditions = {"2.3.2": "for every document in document_plan.yaml that is no record whether what the ticket was to add is there, if it names the ticket", "4.1": "if the project has document_plan.yaml", "4.2": "documents in document_plan.yaml"}
     assert all(words in steps[step_id]["exit_gate"] for step_id, words in conditions.items())
     prompts = LIFECYCLE["system_prompts"]
-    assert "with the documents in document_plan.yaml that name it" in prompts["Builder"]["template"] and "for each document in document_plan.yaml" in prompts["Independent_Review"]["template"]
-    assert "the others in document_plan.yaml that it makes wrong" in LIFECYCLE["document_lifecycle"]["keep_true"]
+    assert "with the documents in document_plan.yaml that name it" in prompts["Builder"]["template"] and "for each document in document_plan.yaml that is no record whether what the ticket was to add is there, if it names the ticket" in prompts["Independent_Review"]["template"]
+    assert "in document_plan.yaml that it makes wrong" in LIFECYCLE["document_lifecycle"]["keep_true"]
+    assert LIFECYCLE["document_lifecycle"]["starts"].startswith("Nothing here applies before project.writing_standard")
     assert "acceptance_criteria (none about a document in document_plan.yaml)" in prompts["Planner"]["template"]
     assert "acceptance_criteria: # none about a document in document_plan.yaml, which has its reader_test" in (ROOT / "lifecycle.yaml").read_text(encoding="utf-8")
 
 
 def test_whoever_checks_a_document_gets_the_plan_and_the_sources():
     steps = v.all_steps(LIFECYCLE)
-    assert {step_id for step_id, step in steps.items() if "document_plan.yaml" in step.get("optional_inputs", [])} == {"1.1.1", "2.1.1", "2.2.1", "1.3.1", "1.3.2", "2.3.1", "2.3.2", "2.3.4", "2.4.2", "3.2.2", "4.1", "4.2"}
+    assert {step_id for step_id, step in steps.items() if "document_plan.yaml" in step.get("optional_inputs", [])} == {"1.1.1", "2.1.1", "2.2.1", "1.3.1", "1.3.2", "2.3.1", "2.3.2", "2.4.2", "3.2.2", "4.1", "4.2"}
     prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
     assert "what the documents rest on that the gate asks about, also if it is a record" in str(steps["2.3.2"]["isolation"]["sees"])
-    assert "what the documents rest on that the change touches or makes due" in prompt and "whether the change leaves it true (document_lifecycle.check)" in prompt
+    assert "what the documents rest on that the gate asks about" in prompt and "whether the change leaves it true, if it is touched or becomes due (document_lifecycle.check)" in prompt
 
 
 def test_every_status_of_a_document_is_explained():

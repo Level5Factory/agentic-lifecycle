@@ -950,3 +950,14 @@ entries:
     reason: "One BLOCKING finding: the rule on criteria about documents also held for projects without a plan"
     evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
     decided_at: "2026-12-27T18:10:55Z"
+  - gate_id: "GATE-087"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "22bef088dd9716148de9a9bfe0150f832c6e4b19"
+    attempt: 5
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: no rule noticed text that a ticket was to add to a document and that is not there"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T18:20:03Z"

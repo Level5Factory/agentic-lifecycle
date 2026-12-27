@@ -9,7 +9,7 @@ links:
     to: concepts-lifecycle-file
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T17:40:02.361Z
+    at: 2026-12-27T18:30:15.742Z
 sources:
   - id: openwiki-source-cfac8d9a1ab0ff13d5f9057b
     resource: repo://lifecycle.yaml

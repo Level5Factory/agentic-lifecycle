@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d81e55fcfb1cfe7cc1cb4e0816d6019e65586b8536daaeac51c5273f70f6d365",
+  "pageVersion": "sha256:0af3177905461aba4b812b60b9b86b60864cbd09afcb6af07dc2817b3667e490",
   "claims": [
     {
       "id": "claim_991f2165b1be4ba5bc1786ca013a8717",
@@ -47,7 +47,7 @@
       "statement": "There are five profiles, and each has the phases 0 and 4.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L339-L354",
+          "resource": "repo://lifecycle.yaml#L340-L355",
           "version": "repo-lines-v1:sha256:bd284572b87bb05afd165596edfefbf60d1e266f8bcb7dc871ab83fd0622f3d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MTdmOWNkYzhkNTU2ZWI2ZDk1MjlhNjU2NTViOGJmOGY1MDI5ZTEzN2MyZmUzMDAyM2JlZmZiZDc0MzM2MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Nzk2OTg4MzNkYWExOGY4MTFiZGM0MTBiYzkzNjJkZTY3ODc4NjczZTAwZmVkMDc4MDU1OGZmMGM3YjRmNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1OTVhMzhkNDY5ZWM2NzAwMDRjNGFiOGIwMjFmNzc5ZmIwOGQ2Njc1NzE1ZmViYzdmNjFiOTVlNjVkMTE4OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjNlMjAwMzIyNjU4YjM0YWQ4ODIzMTEwMmM3ODg5OGZhYzlhNmNmMGVlYzgxNTQ3Nzk5MThjZWVlMDdjZmIifQ"
         }
       ]
@@ -57,7 +57,7 @@
       "statement": "There are twelve core rules that no project drops.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L356-L369",
+          "resource": "repo://lifecycle.yaml#L357-L370",
           "version": "repo-lines-v1:sha256:3cb38179d83b721f2edc6fa6090822d8659585e45b30b97dff67e0e3777b495b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2ExODAwYjY5ZGViMGQwNmMxOWI4ZWFhMDRlODM2OWFlOTZhMWRhODA5NGQ1ZWMzOWM4MjQ2NDFhMGEyOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZmIyNTg3NjFkYzk4NWNjOGYzM2YyNzBlYzIzNTdhNTUzZjRkZmUwZTZhOTFiYzhjNGViYWZmMWJiNjNlMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNmNiYjE5NGVmZjk4NDg3YTM4NzJmODUzZGVlM2M3ZWVkYzI3Y2YwNGYwOTc5NWU3ZGNmZmE1YzgyZTlkNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzOGJjZTM5YWQ5ODk5ZTNlMjBhYzk1NmQzYWVjYjAzYzc3ODg2NWY3ZGNiZTFiNTk2YjcyMTAwN2IwNjQ5NzMifQ"
         }
       ]
@@ -121,7 +121,7 @@
           "version": "repo-lines-v1:sha256:60f3bb7efb61867b79c56a3c779491bfe544c55cdd56ac63b7b84d794917d66a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmM2JiN2VmYjYxODY3Yjc5YzU2YTNjNzc5NDkxYmZlNTQ0YzU1Y2RkNTZhYzYzYjdiODRkNzk0OTE3ZDY2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmM2JiN2VmYjYxODY3Yjc5YzU2YTNjNzc5NDkxYmZlNTQ0YzU1Y2RkNTZhYzYzYjdiODRkNzk0OTE3ZDY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDNhM2I2YTU3M2NjYzA4NTkzYjgwOWU1ZDA4YWUwNjU4OTlhMWZhNjE5ZGQ1MDQ2NTY2N2U1MDE0ZDQ0ZDNlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWFiZTkwZWUzY2ZmOWYyYzM3N2M0ZTcwNGZlYTY5MjdlOWNmZDM2Mjc3NjBkYThiN2MzYWRlMTk2MWEzZDA0ZSJ9"
         },
         {
-          "resource": "repo://lifecycle.yaml#L368-L368",
+          "resource": "repo://lifecycle.yaml#L369-L369",
           "version": "repo-lines-v1:sha256:d1b13d4ac04d89b5059d97a03c2e28dbc98d7218079818e0edef23c44ea7ff75:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFiMTNkNGFjMDRkODliNTA1OWQ5N2EwM2MyZTI4ZGJjOThkNzIxODA3OTgxOGUwZWRlZjIzYzQ0ZWE3ZmY3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFiMTNkNGFjMDRkODliNTA1OWQ5N2EwM2MyZTI4ZGJjOThkNzIxODA3OTgxOGUwZWRlZjIzYzQ0ZWE3ZmY3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJjZGY3ZThjMmQ4ZDdhMTViNjdlM2ZlZTJkYzljNmVjMzI5MmUwNzc4ZWZhNzRkMjgwMzJjYjliNDg3Yzk4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkzZWZhOTdlOWEwYzc0Y2JkNzVmNTIyMDJiM2QyNDdmMjgzNWRkOTEwNDJlNjUzMDU5NjFhYmIxN2Q5NWM3ZiJ9"
         }
       ]
@@ -141,7 +141,7 @@
       "statement": "Any agent that can read and write files and run commands can take a role.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L330-L330",
+          "resource": "repo://lifecycle.yaml#L331-L331",
           "version": "repo-lines-v1:sha256:3ebe99840bdf7be40a3b71389856a33c85697ce050b2630eeee02563a7bf9212:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQyMzg1MmVjODNkYTE2NmRiYjgyOTQ5YTdlZjg3YmM0YjNhNThkYTUxOTRhODgyM2VkYWQ5YTZmYzViNTVjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGY5YTljZTg0ZDI2ZDFhODg2YzgyZTQ1NmYyMjY3YmUxNzc2MDUzYjcyMmQxNmM5YjM3MGFjNDEwZTEyODdjYiJ9"
         }
       ]
@@ -158,17 +158,17 @@
     },
     {
       "id": "claim_9738289aa9f34693a6040bd108e8d393",
-      "statement": "The rules on documents start with the first entry in document_plan.yaml.",
+      "statement": "The rules on documents apply once project.writing_standard in the adoption record names a file.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L480-L481",
-          "version": "repo-lines-v1:sha256:195a1942622bac4e82581c5e50adddc859066418adce6024f064dd8416406e96:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNmNmYxOTZkMTM4MjdjMDM5ZDMyMzNjNmMyZGNiZWFlYzVkYTQwMWZlZWZlM2Y5ZWNlZjFlOTQ0MDA4YjkxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIxMzExNDBiODg4ZTQ3ZWQzNDNhYTdkMGEyMGUxNjEwNmY3Nzc5NWFmY2UwZGM2M2U5MDUyY2M1YmJhMjlmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY5MDg1ZDEwNWExYWJkZDQzYmQ3MDYyMGUwNTI4MTVlZjcyYmRjYTQ0MGNkMWNkZmZhOTkwMzJmMTc4YjkyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY1NjY2ZGNlZmEwZDk2MDRmYjFmNmZhZGVkNDM2ZDc5YjkxNzRiNTQ3NjQ5NTcwM2FhNjU2YmU0ZTVmMDExMCJ9"
+          "resource": "repo://lifecycle.yaml#L481-L482",
+          "version": "repo-lines-v1:sha256:332dee272d88a40cd2e9f36a00401dc13bbc8b27e80fee32738a8e5b19e3ca64:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNmNmYxOTZkMTM4MjdjMDM5ZDMyMzNjNmMyZGNiZWFlYzVkYTQwMWZlZWZlM2Y5ZWNlZjFlOTQ0MDA4YjkxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAwMjI5YTEwYzE4M2IyMzEyMjM1Zjk0NWFmZTE1MmQwM2U1ZGZiMzI5YThkZDJkNTJmYmMzNGM2ZjY1MDM1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY5MDg1ZDEwNWExYWJkZDQzYmQ3MDYyMGUwNTI4MTVlZjcyYmRjYTQ0MGNkMWNkZmZhOTkwMzJmMTc4YjkyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY1NjY2ZGNlZmEwZDk2MDRmYjFmNmZhZGVkNDM2ZDc5YjkxNzRiNTQ3NjQ5NTcwM2FhNjU2YmU0ZTVmMDExMCJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T18:03:12.398Z"
+    "at": "2026-12-27T18:30:04.710Z"
   }
 }

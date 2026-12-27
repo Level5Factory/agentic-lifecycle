@@ -6,7 +6,7 @@ description: How lifecycle.yaml is built, and how its steps, roles, gates, profi
 tags: [lifecycle, steps, roles, gates]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T18:03:12.398Z
+    at: 2026-12-27T18:30:04.710Z
 sources:
   - id: openwiki-source-cfac8d9a1ab0ff13d5f9057b
     resource: repo://lifecycle.yaml
@@ -28,7 +28,7 @@ The headings in the file number them from 1 to 11:
 | `escalation_and_retry_policy` | What to do when something fails |
 | `flow_rules`, `external_inputs`, `backlog_policy`, `branch_cleanup` | How to read the steps, what comes from outside, and what is worked on next |
 | `adoption`, `review_standard`, `improvement` | What a project chooses and what it has to keep, how a review is done, and how decisions rest on evidence and the work gets better |
-| `document_lifecycle` | How documents and reports are planned, checked, kept true and withdrawn. It starts with the first entry in `document_plan.yaml` |
+| `document_lifecycle` | How documents and reports are planned, checked, kept true and withdrawn. It applies once the adoption record names a file under `project.writing_standard` |
 | `lifecycle` | The steps themselves |
 | `artifact_layout` | Which folder belongs to which role |
 | `artifact_templates`, `document_templates`, `folder_templates` | The form of each file that a step writes |

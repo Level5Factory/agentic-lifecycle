@@ -566,7 +566,7 @@ def check_documents(doc, steps):
         yield f"document_lifecycle has no {name}"
     if set(entry["kind"].split(" | ")) != set(rules.get("kinds") or {}):
         yield "document_plan and document_lifecycle.kinds name different kinds"
-    for key in ("reader_test", "ticket", "rests_on", "checked_at", "look_again_at"):
+    for key in ("reader_test", "tickets", "rests_on", "checked_at", "look_again_at"):
         if key not in entry or not any(key in text for _, text in strings_in(rules)):
             yield f"document_plan and document_lifecycle do not both have {key}"
 

@@ -15,8 +15,8 @@ The larger part of the cost is what an agent reads. A token is roughly four char
 | Text | Characters |
 | --- | --- |
 | `README.md`, once to set a project up | 25,000 |
-| `lifecycle.yaml`, whole | 170,000 |
-| The parts for one step and one role, from `guide.py` | 13,200 to 39,100, half of them at most 21,700 |
+| `lifecycle.yaml`, whole | 171,000 |
+| The parts for one step and one role, from `guide.py` | 13,200 to 39,200, half of them at most 21,500 |
 
 ## What was reduced
 

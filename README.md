@@ -119,19 +119,19 @@ The rule for issues is `backlog_policy`. [`specs/issue-list.md`](specs/issue-lis
 
 ### How documents and reports stay true
 
-`document_lifecycle` in `lifecycle.yaml` has the rules, from the idea for a document to its withdrawal. There is no new phase, step or role for it. It starts when the Planner enters the first document in `document_plan.yaml`, because somebody who took no part in the work needs it. Until then nobody else has a new file to keep.
+`document_lifecycle` in `lifecycle.yaml` has the rules, from the idea for a document to its withdrawal. There is no new phase, step or role for it. It applies once your adoption record names a file that says how documents are written (`project.writing_standard`). From then on the Planner enters in `document_plan.yaml` each document that somebody who took no part in the work needs. Until then none of this applies to you.
 
 | Stage | Who, and at which step | It ends when |
 | --- | --- | --- |
-| Plan | The Planner, with the scope of research (1.1.1), a small change (2.1.1), the tickets (2.2.1) or an incident (3.2.2) | Each document has a reader, what that reader can do with it, tasks that show this, the files that it rests on, and the ticket in which it is written, if there is one |
+| Plan | The Planner, with the scope of research (1.1.1), a small change (2.1.1), the tickets (2.2.1) or an incident (3.2.2) | Each document has a reader, what that reader can do with it, tasks that show this, the files that it rests on, and the tickets that write or change it |
 | Write | The Builder in the ticket for what it describes (2.3.1), or whoever leads the step of a report (1.3.1, 2.4.2, 3.2.2). A paper is written at 1.3.1 or in a ticket | The author has tried the links and the examples, and compared each statement with its source |
-| Check | A session that did not write it (2.3.2, or for a document among the records whoever decides the gate of its step) | Whatever is new or changed, and a reader would act on, is true, and the reader's tasks can be done with the document alone |
-| Publish | The merge. Whatever appears at a place that is not the project's own, such as a paper or an article, waits for you, and you send it off or say who does | It is out, and the Planner has entered that (1.3.2, 2.3.4 or 4.2) |
-| Keep true | The Builder in each ticket (2.3.1), and the Planner at each retrospective (4.2) | Each document that was due is right again, or has a ticket |
+| Check | A session that did not write it (2.3.2, or for a document among the records whoever decides the gate of its step, or of 4.2) | Whatever is new or changed, and a reader would act on, is true, what the ticket was to add is there, and the reader's tasks for it can be done with the document alone |
+| Publish | The merge. Whatever appears at a place that is not the project's own, such as a paper or an article, waits for you, and you send it off or say who does | It is out, and the Planner has entered that (1.3.2, 2.4.2 or 4.2) |
+| Keep true | The Builder in each ticket (2.3.1), and the Planner at each retrospective (4.2) | Each document that was due is right again, has a ticket, or is no longer needed |
 | Correct or withdraw | The Builder in a ticket, or for a report or a paper whoever leads the step that wrote it. The Planner looks for what rests on it, and you ask the publisher of a paper or an article | The text is right again. A report or a paper also says at the top what was wrong, or since when it no longer holds |
 | Measure | Governance (4.1) | The report has the wrong statements in a sample, questions that no document answered, documents that are due, and reports that nobody used |
 
-In the words of a publisher, the Planner commissions, the Builder or the Researcher writes and edits, and the reviewer checks the facts and compares the text with your standard for writing. That standard is not part of the lifecycle: keep a file with your own, or a copy of one, and name it under `project.writing_standard` in the adoption record. No program that reads `document_plan.yaml` exists yet, so whoever looks compares `rests_on` with what changed.
+In the words of a publisher, the Planner commissions, the Builder or the Researcher writes and edits, and the reviewer checks the facts and compares the text with your standard for writing. That standard is not part of the lifecycle: keep a file with your own, or a copy of one, in the project. No program that reads `document_plan.yaml` exists yet, so whoever looks compares `rests_on` with what changed.
 
 ### Which model does what
 
