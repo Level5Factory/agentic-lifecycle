@@ -79,7 +79,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    shows its two levels.
    ```
 
-5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`).
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`). If you already have requirements, a specification or a design, take them through steps 2.1.2, 2.1.3 and 2.2.3 before your first release.
 
 The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
 
@@ -93,7 +93,7 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
 
-The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
+What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). Where that differs from `lifecycle.yaml`, `lifecycle.yaml` applies. The bot does not exist yet, so nothing enforces this. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
 ### How the backlog is cleared
 
@@ -101,7 +101,7 @@ A free agent finishes what is furthest along and takes the next piece, without a
 
 The Planner closes an issue at once when it is done, a duplicate, obsolete or not wanted, and says why. At every retrospective they go through the issues that have no ticket and wait for nothing, as far as the budget goes. A fault that is still there is never closed to make the list shorter. Only you can decide against such a fault, or against something that you or a member of the project asked for. You are asked as one list in each retrospective, and only about those that the Planner would close, that nobody can repeat, or whose ticket you cancelled. Of anything that may be a security problem or a leak you hear at once and in private.
 
-Branches are cleared too (`branch_cleanup`). One goes when its change is merged and nothing uses it any more. All others stay, and you are asked once about those that nobody works on.
+Branches are cleared too (`branch_cleanup`). One goes when its change is merged, nothing was added since and nothing uses it any more. This starts once you have listed the branches to keep (`project.keep_branches`). All others stay, and you are asked once about those that nobody works on.
 
 The rule for issues is `backlog_policy`. [`specs/issue-list.md`](specs/issue-list.md) describes a tool that finds the issues to look at. It does not exist yet.
 
@@ -118,7 +118,7 @@ A level says how hard the work is, not which model does it. Your adoption record
 | `H` | third | largest | large | high effort | `opus`, effort `high` |
 | `MAX` | largest | largest, more effort | large, more effort | highest effort that still helps | `opus`, effort `xhigh` |
 
-If two levels would get the same, leave out the lower one. If you want more than four, add your own. More models do not always cost less, though. Claude has four lines of them, and the example uses two. In [Anthropic's own measurements](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence) of the versions before, `opus` at `medium` solved about 5 in 100 more coding tasks than `sonnet` at `high`, for about twice the cost. So `sonnet` at `high` is the first thing to try for `M`. At `low`, `opus` found far fewer of the faults hidden in a code base than at `medium`.
+If two levels would get the same, leave out the lower one. If you want more than four, add your own. More models do not always cost less, though. Claude has four lines of them, and the example uses two. In [Anthropic's own measurements](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence) of the versions before, `opus` at `medium` solved about 5 in 100 more coding tasks than `sonnet` at `high`, for about twice the cost. The table takes the stronger one. To spend less, try `sonnet` at `high` for `M` first. At `low`, `opus` found far fewer of the faults hidden in a code base than at `medium`.
 
 Nobody has shown yet what this saves in a real project, so measure it: `run_with` in the backlog records what did the work, and the retrospective compares what an accepted ticket cost.
 
@@ -154,7 +154,7 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
 4. Has the change reviewed as `review_standard` says, in separate sessions that see only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
-5. Marks the pull request ready. The [workflow](.github/workflows/review-and-merge.yml) then has it reviewed once more, and merges exactly the commit for which that review and every check have passed. Where it cannot, a session uses the command of [the shared set-up](https://github.com/Level5Factory/agent-infrastructure-operations#review-and-merge), which merges nothing else either. The maintainer asked for this on 2026-12-22, and on 2026-12-27 for every change, also to CI, lockfiles and rules for agents, and of any size. They can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3.
+5. Marks the pull request ready. The [workflow](.github/workflows/review-and-merge.yml) then has it reviewed once more, and merges exactly the commit for which that review and every check have passed. Where it leaves such a change open, for example because GitHub had a fault, a session that neither wrote nor reviewed the change uses the command of [the shared set-up](https://github.com/Level5Factory/agent-infrastructure-operations#review-and-merge), which merges nothing else either. The maintainer asked for this on 2026-12-22, and on 2026-12-27 for every change, also to CI, lockfiles and rules for agents, and of any size. They can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3.
 
 | Version part | Raised when |
 | --- | --- |

@@ -83,7 +83,7 @@ LIFECYCLE_FAULTS = {
     "2.2.2: a transition's gate can only be 'failed'": lambda d: put(step(d, "2.2.2")["transitions"][0], "gate", "maybe"),
     "profile full: unknown phases ['7']": lambda d: d["adoption"]["profiles"]["full"]["phases"].append("7"),
     "profile research: must include phases": lambda d: d["adoption"]["profiles"]["research"]["phases"].remove("4"),
-    "profile full: step 2.2.3 can never be reached": lambda d: put(step(d, "2.2.2")["transitions"][0], "to", "2.3.1"),
+    "profile full: step 2.2.2 can never be reached": lambda d: put(step(d, "2.2.1")["transitions"][-1], "to", "2.2.3"),
     "profile development: step 2.4.2 can never lead to END": lambda d: step(d, "2.4.2")["transitions"].pop(),
     "profile full: step 2.4.1 can never lead to END": lambda d: step(d, "2.4.1")["transitions"].insert(0, {**GO_ON, "to": "2.3.1"}),
     "profile development: 2.1.2 needs hypothesis_registry.yaml": lambda d: step(d, "2.1.2")["inputs"].append("hypothesis_registry.yaml"),
@@ -102,7 +102,7 @@ LIFECYCLE_FAULTS = {
     "2.3.3 can be reached without passing 2.3.2 (CR-10)": lambda d: put(step(d, "2.3.1")["transitions"][0], "to", "2.3.3"),
     "2.4.1 can be reached without passing 2.3.3 (CR-09)": lambda d: put(step(d, "2.3.2")["transitions"][1], "to", "2.3.4"),
     "no Independent_Review for 2.3.2 (CR-10)": lambda d: d["system_prompts"].pop("Independent_Review"),
-    "qa_policy must protect governance/ and .github/": lambda d: put(d["artifact_templates"]["qa_policy"], "protected_paths", []),
+    "qa_policy must protect governance/, .github/ and the files": lambda d: put(d["artifact_templates"]["qa_policy"], "protected_paths", []),
     "qa_policy must protect governance/": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove(".github/"),
     "qa_policy must protect governance": lambda d: d["artifact_templates"]["qa_policy"]["protected_paths"].remove("/governance/*"),
     "qa_policy must protect": lambda d: d["artifact_templates"].pop("qa_policy"),
@@ -127,8 +127,14 @@ LIFECYCLE_FAULTS = {
     "2.3.2: the review must be isolated": lambda d: step(d, "2.3.2").pop("isolation"),
     "2.3.2: the review must be": lambda d: step(d, "2.3.2")["isolation"].pop("never_sees"),
     "2.3.2: the review must": lambda d: put(step(d, "2.3.2")["isolation"], "sees", []),
-    "how main is restored (CR-11)": lambda d: failures(d, "Class_E_Broken_Main").update(restore=""),
-    "does not say when a commit is settled": lambda d: failures(d, "Class_E_Broken_Main").pop("settled"),
+    "2.4.1: the gate does not compare content_hashes": lambda d: put(step(d, "2.4.1"), "exit_gate", "It works."),
+    "2.3.3: the gate does not compare content_hashes": lambda d: put(step(d, "2.3.3"), "exit_gate", "It works."),
+    "2.3.1: has no way back": lambda d: step(d, "2.3.1")["transitions"].pop(0),
+    "2.3.1: has no way back to a wrong": lambda d: step(d, "2.3.1")["transitions"][0].pop("gate"),
+    "may_be_null names alerts.value": lambda d: put(d["flow_rules"]["may_be_null"], "anomaly_alerts.yaml", ["alerts.value"]),
+    "small_change.effect mentions flow_rules.nothing": lambda d: put(d["adoption"]["small_change"], "effect", "See flow_rules.nothing."),
+    "optional_keys names entries.content_hashs": lambda d: put(d["flow_rules"]["optional_keys"], "gate_log.yaml", ["entries.content_hashs"]),
+    "open_maps names a, which no.yaml": lambda d: put(d["flow_rules"]["open_maps"], "no.yaml", ["a"]),
     "going_public needs three different checks": lambda d: d["flow_rules"]["going_public"]["checks"].pop(),
     "going_public needs three different": lambda d: put(d["flow_rules"]["going_public"], "checks", ["Read it."] * 3),
     "going_public needs three": lambda d: d["flow_rules"].pop("going_public"),
@@ -149,7 +155,7 @@ LIFECYCLE_FAULTS = {
     "backlog_policy has no keep_open": lambda d: d["backlog_policy"].pop("keep_open"),
     "backlog_policy has no reopen": lambda d: put(d["backlog_policy"], "reopen", ""),
     "backlog_policy.close.done is empty": lambda d: put(d["backlog_policy"]["close"], "done", ""),
-    "4.2: triage needs open_issues": lambda d: step(d, "4.2")["optional_inputs"].remove("open_issues"),
+    "4.2: backlog_policy needs open_issues here": lambda d: step(d, "4.2")["optional_inputs"].remove("open_issues"),
     "4.2: the gate does not ask for": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
     "only the Planner closes and opens issues": lambda d: permissions(d, "Builder")["allowed_tools"].append("update_issues"),
     "open_issues must not be trusted": lambda d: put(d["external_inputs"]["open_issues"], "trusted", True),
@@ -289,7 +295,7 @@ def test_every_part_of_contexts_is_needed(doc, name):
 
 
 @pytest.mark.parametrize("role", sorted(LIFECYCLE["roles"].keys() - {"Human_Operator"}))
-@pytest.mark.parametrize("line", ["Keep it sharp.", "Keep it sharp (2.3.1)", "In (0.1 to 0.3): Go.", "In (2.3.1, 2.3.9): Go.", "In (2.3): Go."])
+@pytest.mark.parametrize("line", ["Keep it sharp.", "Keep it sharp (2.3.1)", "In (0.1 to 0.3): Go.", "In (2.3.1, 2.3.9): Go.", "In (2.3): Go.", "Go: Now.\n\n10. Keep it sharp."])
 def test_a_protocol_line_that_a_tool_could_misread(doc, role, line):
     prompt = doc["system_prompts"][role]
     prompt["template"] = prompt["template"].replace("\n\nREQUIRED OUTPUTS", f"\n9. {line}\n\nREQUIRED OUTPUTS")
@@ -309,10 +315,10 @@ def test_every_part_of_the_backlog_rule_is_needed(doc, name):
     assert any("backlog_policy" in problem for problem in v.check_lifecycle(doc))
 
 
-@pytest.mark.parametrize("step_id", ["1.1.1", "2.1.1", "4.2"])
-def test_the_planner_is_given_the_open_issues(doc, step_id):
+@pytest.mark.parametrize("step_id", ["1.1.1", "2.1.1", "2.4.2", "3.2.1", "3.2.2", "4.2"])
+def test_who_works_with_issues_is_given_them(doc, step_id):
     step(doc, step_id)["optional_inputs"].remove("open_issues")
-    assert f"{step_id}: triage needs open_issues" in v.check_lifecycle(doc)
+    assert f"{step_id}: backlog_policy needs open_issues here" in v.check_lifecycle(doc)
 
 
 @pytest.mark.parametrize(
@@ -330,6 +336,27 @@ def test_the_planner_is_given_the_open_issues(doc, step_id):
 )
 def test_the_backlog_rule_keeps_what_the_person_decided(part, words):
     assert words in LIFECYCLE["backlog_policy"][part]
+
+
+@pytest.mark.parametrize(
+    "step_id, words, to",
+    [
+        ("0.3", "issues that are new work", "3.2.1"),
+        ("0.3", "issues that are new work", "END"),
+        ("1.1.1", "nothing is left to research, and the profile has no Phase 2", "4.1"),
+        ("2.1.1", "a HOTFIX that backlog_policy.urgent names", "2.3.1"),
+        ("2.1.1", "nothing is left to build on this path", "3.2.1"),
+        ("2.1.1", "nothing is left to build on this path", "4.1"),
+        ("3.2.1", "a problem that backlog_policy.urgent names", "3.2.2"),
+        ("4.2", "issues that are new work included", "0.1"),
+    ],
+)
+def test_the_ways_that_the_backlog_rule_needs_exist(step_id, words, to):
+    assert any(words in move["when"] and move["to"] == to for move in step(LIFECYCLE, step_id)["transitions"])
+
+
+def test_a_missing_step_does_not_stop_the_check_of_the_backlog_rule(doc):
+    assert list(v.check_backlog(doc, {})) == ["4.2: the gate does not ask for backlog_policy.triage"]
 
 
 def test_nobody_runs_commands_from_an_issue_and_a_release_waits_for_its_issues():
@@ -354,6 +381,76 @@ def test_a_step_may_have_only_unconditional_exits(doc):
     for transition in step(doc, "3.2.1")["transitions"]:
         transition["gate"] = "any"
     assert not any("no transition for a passed gate" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("name", sorted(v.BROKEN_MAIN_RULES))
+@pytest.mark.parametrize("empty", [None, [], ""])
+def test_every_part_of_the_rule_for_a_broken_main_is_needed(doc, name, empty):
+    failures(doc, "Class_E_Broken_Main")[name] = empty
+    assert any(f"Class_E_Broken_Main has no {name} " in problem for problem in v.check_lifecycle(doc))
+
+
+POLICY = LIFECYCLE["artifact_templates"]["qa_policy"]
+
+
+@pytest.mark.parametrize("name", sorted(v.QA_VALUES))
+@pytest.mark.parametrize("empty", [None, [], ""])
+def test_every_value_of_the_policy_is_needed(doc, name, empty):
+    doc["artifact_templates"]["qa_policy"][name] = empty
+    assert any(f"qa_policy.{name} is empty" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("name, key", [(name, key) for name in sorted(v.QA_KEYS) for key in POLICY[name]])
+def test_every_part_of_the_policy_is_needed(doc, name, key):
+    doc["artifact_templates"]["qa_policy"][name][key] = ""
+    assert any(f"qa_policy.{name} must have" in problem for problem in v.check_lifecycle(doc))
+
+
+def test_the_validator_knows_every_key_of_the_policy():
+    others = {"file", "owner", "cycle_id", "protected_paths", "generated_paths"}  # the last may be empty
+    assert set(POLICY) == others | v.QA_VALUES | set(v.QA_KEYS)
+    assert {"checks", "test_audit", "change_size", "circuit_breaker"} == set(v.QA_KEYS)
+
+
+@pytest.mark.parametrize("path", sorted(v.PROTECTED))
+def test_every_protected_path_is_needed(doc, path):
+    doc["artifact_templates"]["qa_policy"]["protected_paths"].remove(path)
+    assert any("qa_policy must protect" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("path", ["!.github/", "!/governance/qa_policy.yaml"])
+def test_no_protected_path_is_opened_again(doc, path):
+    doc["artifact_templates"]["qa_policy"]["protected_paths"].append(path)
+    assert any("qa_policy must protect" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("target", ["2.1.2", "2.1.3", "2.2.3", "2.3.1"])
+def test_every_way_back_from_the_verification_is_needed(doc, target):
+    step(doc, "2.4.1")["transitions"] = [t for t in step(doc, "2.4.1")["transitions"] if t["to"] != target]
+    assert any("2.4.1: needs a way back" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("name", ["gate_log.yaml", "functional_reqs.yaml", "tech_spec.yaml", "architecture_blueprint.md"])
+def test_the_verification_is_given_what_it_measures_against(doc, name):
+    step(doc, "2.4.1")["inputs"].remove(name)
+    assert any("2.4.1: needs gate_log.yaml and" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("name", ["flow_rules.reaching_mian", "flow_ruls.reaching_main", "Class_E_Broken_Mian.confirm", "reviw_standard.follow_up", "adoptoin.small_change", "isolation.see", "Class_B_Gate_Failure.attempt_9", "backlog_policy.close.done.now"])
+def test_a_name_that_leads_nowhere_is_found(doc, name):
+    step(doc, "2.2.2")["exit_gate"] = f"It holds ({name})."
+    assert any(f"exit_gate mentions {name}, which" in problem for problem in v.check_lifecycle(doc))
+
+
+@pytest.mark.parametrize("name", ["flow_rules.reaching_main", "isolation.sees", "Class_B_Gate_Failure.attempt_1", "qa_policy.yaml", "qa_policy.checks.tests", "adoption.", "other.name", "see flow_rules.md", "lifecycle.ref", "qa_policy.json", "window.close", "role.role_id"])
+def test_a_name_that_leads_somewhere_is_accepted(doc, name):
+    step(doc, "2.2.2")["exit_gate"] = f"It holds ({name})."
+    assert v.check_lifecycle(doc) == []
+
+
+@pytest.mark.parametrize("path", ["README.md", "specs/issue-list.md", "specs/merge-gate.md", "templates/lifecycle-adoption.yaml"])  # the changelog also names what is gone
+def test_the_documents_name_only_rules_that_exist(path):
+    assert list(v.missing_names(v.named_sections(LIFECYCLE), (ROOT / path).read_text(encoding="utf-8"))) == []
 
 
 def test_ordinary_numbers_are_not_step_references(doc):
@@ -413,11 +510,11 @@ def test_longest_escalation_route_wins():
     assert v.matching_prefix("3.1.2", {"3.1.20": "", "3.10": ""}) is None
 
 
-def test_only_the_merge_steps_of_a_left_out_phase_need_a_check(doc, record):
+def test_only_the_steps_to_main_of_a_left_out_phase_need_a_check(doc, record):
     commands = record["automated_checks"]
     record["profile"], record["automated_checks"] = "research", {}
-    assert list(v.check_adoption(doc, record)) == [f"automated_checks has no command for step {s}" for s in ("2.3.2", "2.3.3")]
-    record["automated_checks"] = {s: commands[s] for s in ("2.3.2", "2.3.3")}
+    assert list(v.check_adoption(doc, record)) == [f"automated_checks has no command for step {s}" for s in ("2.3.1", "2.3.2", "2.3.3")]
+    record["automated_checks"] = {s: commands[s] for s in ("2.3.1", "2.3.2", "2.3.3")}
     assert list(v.check_adoption(doc, record)) == []
 
 
@@ -432,6 +529,22 @@ def test_model_map_fits_any_number_of_models(doc, record):
 def test_a_model_map_of_another_kind_is_named(doc, record, wrong):
     record["model_map"] = wrong
     assert list(v.check_adoption(doc, record)) == ["model_map needs a model for level MAX"]
+
+
+@pytest.mark.parametrize("path", ["{src,governance}/", "~/x", "$HOME/x", "C:/x", ".git/hooks", ".GIT", "/x", "a//../../x", "a b", "", "src/.git/hooks", "governance./code", ".git./hooks"])
+def test_only_a_plain_directory_name_is_accepted(doc, record, path):
+    problems = list(v.check_adoption(doc, {**record, "layout_overrides": {"src/": path}}))
+    assert any("not a plain directory" in problem for problem in problems), problems
+
+
+@pytest.mark.parametrize("path", ["lib", ".gitlab/", "packages/@acme/core-2", "c++", "quellcode_ä/", "quellcode_a\u0308/", "\u0938\u094d\u0930\u094b\u0924/"])
+def test_plain_directory_names_are_accepted(doc, record, path):
+    assert list(v.check_adoption(doc, {**record, "layout_overrides": {"src/": path}})) == []
+
+
+def test_two_spellings_of_one_name_are_one_directory(doc, record):
+    record["layout_overrides"] = {"src/": "pr\u00fcfung/", "verification/": "pru\u0308fung/"}
+    assert any("inside" in problem for problem in v.check_adoption(doc, record))
 
 
 def test_one_owner_may_merge_its_own_directories(doc, record):
@@ -482,10 +595,11 @@ RECORD_FAULTS = {
     "layout_overrides cannot rename lib/": lambda r: put(r, "layout_overrides", {"lib/": "x/"}),
     "layout_overrides cannot rename ./*": lambda r: put(r, "layout_overrides", {"./*": "x/"}),
     "audit_logs/ inside governance/": lambda r: put(r, "layout_overrides", {"audit_logs/": "governance/audit/"}),
-    "src/ at ., which is not a directory": lambda r: put(r, "layout_overrides", {"src/": "./"}),
-    "src/ at ../x, which is not a directory": lambda r: put(r, "layout_overrides", {"src/": "../x"}),
-    "src/ at *, which is not a directory": lambda r: put(r, "layout_overrides", {"src/": "./*"}),
+    "src/ at ., which is not a plain directory": lambda r: put(r, "layout_overrides", {"src/": "./"}),
+    "src/ at ../x, which is not a plain directory": lambda r: put(r, "layout_overrides", {"src/": "../x"}),
+    "src/ at *, which is not a plain directory": lambda r: put(r, "layout_overrides", {"src/": "./*"}),
     "tests/acceptance/ inside tests/unit/": lambda r: put(r, "layout_overrides", {"tests/unit/": "tests"}),
+    "src/ inside governance/, which": lambda r: put(r, "layout_overrides", {"src/": "Governance/code/"}),
     "src/ inside governance/": lambda r: put(r, "layout_overrides", {"src/": "governance/code/"}),
     "src/ inside verification/": lambda r: put(r, "layout_overrides", {"src/": "verification"}),
     "tailoring entry 1 has no target": lambda r: put(r, "tailoring", [{**CHANGE, "target": ""}]),
@@ -509,6 +623,31 @@ def run(tmp_path, capsys, text, *more):
     path.write_text(text)
     code = v.main([str(path) if part == "FILE" else str(part) for part in (more or ["FILE"])])
     return code, capsys.readouterr().out
+
+
+def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
+    record["model_map"].update({name: {"model": "m", "use_for": "Proofs"} for name in ("XH", "XXH")})
+    assert not any("above the same one" in problem for problem in v.check_adoption(doc, record))
+
+
+@pytest.mark.parametrize("where, words", [
+    (("artifact_templates", "qa_policy", "checks", "security"), "that the last settled commit on main"),
+    (("backlog_policy", "urgent"), "security scans, none older than a day, of the last settled commit on main and of what is released"),
+    (("routing_rubric", "model_selection", "handing_over"), "gets only what isolation there lists for its round"),
+    (("flow_rules", "gate_decided_by"), "nobody can pass it that way"),
+    (("flow_rules", "living_documents"), "Each decision of these steps, also a FAIL, goes into gate_log.yaml with content_hashes"),
+    (("backlog_policy", "urgent"), "That goes for alerts and tickets too."),
+])
+def test_corrections_from_reviews_stay(where, words):
+    text = LIFECYCLE
+    for key in where:
+        text = text[key]
+    assert words in text
+
+
+def test_corrections_from_reviews_stay_in_the_gates():
+    assert "after the last PASS of the content that it replaces, and has not failed it since" in step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "where outsiders can read the alert only once Human_Operator allows it" in step(LIFECYCLE, "3.2.1")["exit_gate"]
 
 
 def test_command_passes_on_the_real_file_and_a_filled_record(tmp_path, capsys, record):

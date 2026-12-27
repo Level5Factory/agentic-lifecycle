@@ -85,5 +85,5 @@ round-25:
 last_round: "The last review looks at the commit that adds the newest entry here. Its result stands on the pull request, because an entry about it would change that commit."
 open:
   R9-01: "Its BLOCKING part, a bad commit that stayed on main because another came after it, was found gone in round 11. What is left is ADVISORY: commits that arrived in one push go out and come back as one change, so a good one waits for the bad one beside it. Pushes are judged as a whole, so this stays"
-  others: "R7-03, R8-04, R8-06, R10-05, R10-09, R11-07, R11-08, R13-03, R13-04, R14-07, R15-08, R16-11, R16-12, R21-13, R21-20, R21-22 to R21-24, T-23, T-30, U-18, P-11, P-14, M-17, M-19 and M-20. All are ADVISORY or IMPROVEMENT, for a later change"
+  others: "R7-03, R8-04, R8-06, R10-05, R10-09, R11-07, R11-08, R13-03, R13-04, R14-07, R15-08, R16-11, R16-12, R21-13, R21-20, R21-22 to R21-24, T-23, T-30, U-18, P-11, P-14, M-17, M-19 and M-20. All are ADVISORY or IMPROVEMENT. Pull request 13 settled them, except for R15-08, R21-22, R21-23, P-11 and P-14, which stay as they are on purpose"
 lesson: "From round 5 on, most blocking findings were in the fixes of the round before, all in the rule for a broken main. Patching it did not help. Making it simpler did, in rounds 10 and 12."
