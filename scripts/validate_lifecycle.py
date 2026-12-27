@@ -46,7 +46,7 @@ DOTTED_NAME = re.compile(r"(?<![\w./{])[A-Za-z]\w*(?:\.[a-z]\w*)+(?![\w/])")
 FILE_TYPES = {"yaml", "yml", "md", "json"}
 PLAIN_NAME = re.compile(r"\.?[\w@+](?:[\w@+.-]*[\w@+-])?")
 BROKEN_MAIN_RULES = {"triggers", "settled", "order", "confirm", "restore", "request_to_restore", "leaked_secret", "rework", "commit_without_merge_receipt", "requested_revert", "circuit_breaker"}
-PROTECTED = {"/governance/*", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/"}
+PROTECTED = {"/governance/*", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/", ".agent/", ".mcp.json"}
 UNPROTECTED = {"!/governance/control_actions.yaml", "!/governance/alignment_audit_report.md"}
 QA_KEYS = {
     "checks": {"build_and_types", "tests", "lint_and_format", "secrets", "security", "diff_coverage", "test_audit"},
@@ -628,7 +628,7 @@ def check_adoption(doc, record):
     if profile is None:
         yield f"profile '{record.get('profile')}' is not one of {sorted(doc['adoption']['profiles'])}"
     for step_id, step in all_steps(doc).items():
-        needed = profile and (phase_of(step_id) in profile["phases"] or step_id in MERGE_STEPS) and AUTOMATED in step["gate_decided_by"]
+        needed = profile and (phase_of(step_id) in profile["phases"] or step_id in MERGE_STEPS | {"2.3.1"}) and AUTOMATED in step["gate_decided_by"]
         command = text_in(record.get("automated_checks"), step_id)
         if needed and (command in NO_CHECK or command.startswith("#")):
             yield f"automated_checks has no command for step {step_id}"
