@@ -884,3 +884,14 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 6684813 by a session that neither wrote nor reviewed it"
     evidence: ["verification/reviews/4.0.0.yaml#improvement", "https://github.com/Level5Factory/agentic-lifecycle/pull/29"]
     decided_at: "2026-12-27T16:49:52Z"
+  - gate_id: "GATE-081"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 30"
+    commit: "4bef425a0d078d68e2c1b9872f2bb197621b1151"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: the new key other_machines asked for what a public project keeps private"
+    evidence: ["verification/reviews/4.0.0.yaml#release", "https://github.com/Level5Factory/agentic-lifecycle/pull/30"]
+    decided_at: "2026-12-27T17:01:53Z"
