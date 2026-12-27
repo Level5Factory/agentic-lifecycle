@@ -277,7 +277,7 @@ external_inputs:
 # Open work gets done and issues get closed without anybody asking for it.
 # "Issue" means one on the project's platform, such as GitHub.
 backlog_policy:
-  new_work: "An open issue is new work unless problem_statement.md or research_charter.md of a cycle under way has it in scope, or it has a ticket that is still to be done (2.2.1), or its newest comment is one by the Planner, `Waits for: `. That says what has to happen first, with its address, or who was asked, and a date at which somebody looks again. It holds until one of the two has come. A wait for Human_Operator ends only with their answer, whatever others write meanwhile. The Planner can close an issue or let it wait again without a cycle."
+  new_work: "An open issue is new work unless problem_statement.md or research_charter.md of a cycle under way has it in scope, or it has a ticket that is still to be done (2.2.1), or its newest comment is one by the Planner, `Waits for: `. That says what has to happen first, with its address, or who was asked, and a date at which somebody looks again. Once one of the two has come, or somebody else has written a newer comment, the issue is new work again. A wait for Human_Operator ends only with their answer, whatever others write meanwhile. The Planner can close an issue or let it wait again without a cycle."
   next_piece: "An agent without other work takes what its role may do at the step that is furthest along: first a broken main or an incident, then what waits for a release, verification, a merge, a review or a repair, then a ticket that may go to 2.3.1, or that is there without a commit for 24 hours and waits for nobody, then new work: as 3.2.1 says while a service runs, and otherwise at 0.1 if no cycle is under way. New scope starts when nothing older can go on, or when Human_Operator asks for it."
   claim: "Whoever takes a ticket opens its draft change first. Only a draft by an account that can write to the repository counts, and the older one if there are two. After 24 hours without a commit, somebody else goes on from it."
   keep_going: "Then comes the next piece, until none can go on, 80% of the budget is used, or work or merging is paused. After that, open changes are only finished."
@@ -426,7 +426,7 @@ lifecycle:
             inputs: ["alignment_manifest.yaml", "autonomy_matrix.yaml", "problem_domain_prompt"]
             optional_inputs: ["knowledge_archive_entry.yaml", "open_issues"]
             outputs: ["research_charter.md", "research_backlog.yaml"]
-            exit_gate: "Research questions are bounded, success/termination criteria exist, budget caps are attached to backlog items, and no thread repeats a falsified path from the knowledge archive without a stated reason. If nothing is left to research, none of this is needed."
+            exit_gate: "Research questions are bounded, success/termination criteria exist, budget caps are attached to backlog items, and no thread repeats a falsified path from the knowledge archive without a stated reason. If nothing is left to research and the profile has no Phase 2, none of this is needed."
             transitions:
               - { when: "nothing is left to research, and the profile has no Phase 2", to: "4.1" }
               - { when: "gate_passed", to: "1.1.2" }
@@ -1264,7 +1264,7 @@ artifact_templates:
     cycle_id: "cycle-001"
     tickets:
       - maint_id: "MNT-001"
-        source_alert_id: "ALT-001"
+        source_alert_id: "ALT-001" # empty if it comes from an issue (backlog_policy.urgent) and root_cause_summary names that
         triage_disposition: "INGEST_TO_DEV_BACKLOG | EMERGENCY_HOTFIX | MITIGATED_CLOSED | DECOMMISSION"
         root_cause_summary: "Concise RCA from distributed telemetry traces"
         post_mortem_ref: ""
