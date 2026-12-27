@@ -54,5 +54,6 @@ guide:
   round-2: { commit: "draft", verdict: "BLOCK", blocking: "R-01: an agent was no longer told to look for a pause before it starts. Corrected with literal expectations in the tests" }
   round-3: { commit: "a1e9c54", verdict: "BLOCK", blocking: "Three findings: a rule came twice for the reviewer, the test could not see that, and nobody was told which inputs are untrusted. Corrected, with ten smaller points, and each fault makes a test fail if it is put back" }
   round-4: { commit: "11b8255", verdict: "BLOCK", blocking: "Two findings: the Builder was told to write in the gate log, and a test asked for that. Corrected, with most of the ten smaller points. The rest is in the pull request for the instructions" }
+  round-5: { commit: "b4ed39a", verdict: "PASS", blocking: "None. Seven smaller points, settled with the instructions for the script" }
 open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, A4 and I2 of round 6 of pull request 7, and ZD-10 to ZD-12. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
 lesson: "A session that is asked for the complete list finds several faults at once, and a second one that looks only at the corrections finds most of the rest. Where serious faults went on, a simpler rule settled them, and another patch did not."

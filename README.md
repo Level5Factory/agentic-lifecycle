@@ -151,7 +151,7 @@ prompteng prepend -c situation=Class_B_Gate_Failure.attempt_1 --session ticket-7
 - **In the file that your agents read** (step 4), replace the lines from "Read `flow_rules`" to "when a gate fails" with: "The parts of the lifecycle for your step stand at the top of your message. Look up in governance/lifecycle.yaml what they name and do not show."
 - **Options of `guide.py`:** once `autonomy_matrix.yaml` is signed, add `--permissions governance/autonomy_matrix.yaml`. In a project that nobody outside can read, add `--private`.
 - **In CI**, run `guide.py` with the same options and `--check`, and then `prompteng split --check`.
-- **`prompteng.toml`** says that the parts stand in `governance/prompts/`, which is protected like all of `governance/`. Add the file itself to `protected_paths` in `qa_policy.yaml`. If you had one before, copy the names under `[context]` into it, and let `budget` be at least 45000.
+- **`prompteng.toml`** says that the parts stand in `governance/prompts/`, which is protected like all of `governance/`. Add the file itself to `protected_paths` in `qa_policy.yaml`. If you had one before, copy the names under `[context]` into it, and let `budget` be at least 50000.
 
 ### Before anything becomes public
 

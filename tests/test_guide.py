@@ -78,13 +78,15 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "measure": "4.2",
         "measuring": "2.3.4 4.2",
         "release_scope": "2.2.1 2.3.1 2.3.2 2.3.3 2.4.1 3.1.2",
-        "human_decisions": "0.3 2.3.2 2.3.3 2.4.1 3.2.2",
-        "living_documents": "2.1.2 2.4.1 3.1.2 3.2.1",
+        "human_decisions": "0.3 2.3.2 2.3.3 2.3.4 2.4.1 3.2.2",
+        "living_documents": "2.1.2 2.1.3 2.2.3 2.4.1 3.1.2 3.2.1",
         "signed_files": "0.1 0.2 0.3 4.2",
         "signed_file_changes": "0.1 0.2 0.3 4.2",
         "before_the_first_sign_off": "0.1 0.2 0.3",
         "several_incidents": "3.2.2",
-        "reaching_main": "0.1 0.2 0.3 2.1.2 2.1.3 2.2.3 2.3.1 2.3.2 2.3.3 2.3.4 2.3.5",
+        "reaching_main": "0.1 0.2 0.3 2.1.2 2.1.3 2.2.3 2.3.1 2.3.2 2.3.3 2.3.4 2.3.5 2.4.1 3.2.2 4.2",
+        "areas": "4.1 4.2",
+        "severity": "4.1 4.2",
         "merge_gate_start": "0.3 2.3.3",
         "without_a_merge_bot": "2.3.3",
         "core_rules": "0.1 0.2 0.3 4.1 4.2",
@@ -136,6 +138,7 @@ def test_whoever_writes_or_decides_gets_the_forms(stage, role):
     besides = {"0.3": "Governance", "2.1.1": "Planner", "2.3.3": "Governance", "3.2.1": "Verifier"}
     writes = role in step["gate_decided_by"] or besides.get(stage) == role
     assert ("gate_log:" in text) == (f"# What {role} writes in gate_log.yaml" in text) == writes
+    assert (f"- {role} enters only STARTED in gate_log.yaml here" in text) == ((stage, role) in {("2.1.1", "Planner"), ("3.2.1", "Verifier")})
     may = DOC["artifact_templates"]["autonomy_matrix"]["role_permissions"][role]
     assert not writes or "audit_logs/" in may["append_paths"]
     if role == "Governance":
@@ -257,7 +260,8 @@ def test_a_new_rule_that_nobody_placed_is_found_by_a_word():
 def test_the_rule_against_leaks_can_wait_for_its_words_in_a_private_project():
     guide = list(parts(g.write(TEXT, private=True)))
     assert "already_out:" not in given("2.3.1", "Builder", guide=guide) and "already_out:" in given("2.3.1", "Builder")
-    assert [settings for settings, _, title, _ in guide if title == "Before anything becomes public"]
+    words = next(re.findall('when="(.*?)"', line) for line in g.write(TEXT, private=True).splitlines() if 'when="publish"' in line)
+    assert words == ["publish", "public", "push", "issue", "leak", "secret"]
     assert "already_out:" in given("4.2", "Planner", guide=guide)  # it writes reports there that leave the project
 
 
@@ -292,7 +296,7 @@ def test_a_comment_stays_with_the_key_below_it():
 
 def test_an_agent_gets_far_less_than_the_whole_file():
     sizes = sorted(len(given(*place)) for place in PLACES)
-    assert sizes[len(sizes) // 2] < len(TEXT) / 7.5 and sizes[-1] < len(TEXT) * 0.22
+    assert sizes[len(sizes) // 2] < len(TEXT) / 7.5 and sizes[-1] < len(TEXT) * 0.23
 
 
 def run(tmp_path, *more):
