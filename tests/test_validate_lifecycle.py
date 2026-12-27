@@ -384,8 +384,9 @@ def test_a_step_may_have_only_unconditional_exits(doc):
 
 
 @pytest.mark.parametrize("name", sorted(v.BROKEN_MAIN_RULES))
-def test_every_part_of_the_rule_for_a_broken_main_is_needed(doc, name):
-    failures(doc, "Class_E_Broken_Main").pop(name)
+@pytest.mark.parametrize("empty", [None, [], ""])
+def test_every_part_of_the_rule_for_a_broken_main_is_needed(doc, name, empty):
+    failures(doc, "Class_E_Broken_Main")[name] = empty
     assert any(f"Class_E_Broken_Main has no {name} " in problem for problem in v.check_lifecycle(doc))
 
 
@@ -434,7 +435,7 @@ def test_only_a_part_of_the_test_audit_can_be_switched_off_and_the_result_says_s
     assert "put a few faults into the code yourself" in LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
 
 
-@pytest.mark.parametrize("path", ["/governance/*", ".github/", "CLAUDE.md", "AGENTS.md", ".claude/"])
+@pytest.mark.parametrize("path", sorted(v.PROTECTED))
 def test_every_protected_path_is_needed(doc, path):
     doc["artifact_templates"]["qa_policy"]["protected_paths"].remove(path)
     assert any("qa_policy must protect" in problem for problem in v.check_lifecycle(doc))
@@ -470,7 +471,7 @@ def test_a_name_that_leads_somewhere_is_accepted(doc, name):
     assert v.check_lifecycle(doc) == []
 
 
-@pytest.mark.parametrize("path", ["README.md", "CHANGELOG.md", "specs/issue-list.md", "templates/lifecycle-adoption.yaml"])
+@pytest.mark.parametrize("path", ["README.md", "specs/issue-list.md", "templates/lifecycle-adoption.yaml"])  # the changelog also names what is gone
 def test_the_documents_name_only_rules_that_exist(path):
     assert list(v.missing_names(v.named_sections(LIFECYCLE), (ROOT / path).read_text(encoding="utf-8"))) == []
 
@@ -532,11 +533,11 @@ def test_longest_escalation_route_wins():
     assert v.matching_prefix("3.1.2", {"3.1.20": "", "3.10": ""}) is None
 
 
-def test_only_the_merge_steps_of_a_left_out_phase_need_a_check(doc, record):
+def test_only_the_steps_to_main_of_a_left_out_phase_need_a_check(doc, record):
     commands = record["automated_checks"]
     record["profile"], record["automated_checks"] = "research", {}
-    assert list(v.check_adoption(doc, record)) == [f"automated_checks has no command for step {s}" for s in ("2.3.2", "2.3.3")]
-    record["automated_checks"] = {s: commands[s] for s in ("2.3.2", "2.3.3")}
+    assert list(v.check_adoption(doc, record)) == [f"automated_checks has no command for step {s}" for s in ("2.3.1", "2.3.2", "2.3.3")]
+    record["automated_checks"] = {s: commands[s] for s in ("2.3.1", "2.3.2", "2.3.3")}
     assert list(v.check_adoption(doc, record)) == []
 
 
@@ -562,6 +563,11 @@ def test_only_a_plain_directory_name_is_accepted(doc, record, path):
 @pytest.mark.parametrize("path", ["lib", ".gitlab/", "packages/@acme/core-2", "c++", "quellcode_ä/", "quellcode_a\u0308/", "\u0938\u094d\u0930\u094b\u0924/"])
 def test_plain_directory_names_are_accepted(doc, record, path):
     assert list(v.check_adoption(doc, {**record, "layout_overrides": {"src/": path}})) == []
+
+
+def test_two_spellings_of_one_name_are_one_directory(doc, record):
+    record["layout_overrides"] = {"src/": "pr\u00fcfung/", "verification/": "pru\u0308fung/"}
+    assert any("inside" in problem for problem in v.check_adoption(doc, record))
 
 
 def test_one_owner_may_merge_its_own_directories(doc, record):
