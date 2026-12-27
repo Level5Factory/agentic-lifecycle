@@ -587,3 +587,14 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as 71a7931"
     evidence: ["verification/reviews/4.0.0.yaml#pr-11-reviews", "https://github.com/Level5Factory/agentic-lifecycle/pull/11"]
     decided_at: "2026-12-27T12:30:10Z"
+  - gate_id: "GATE-054"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 12"
+    commit: "186f5d7742acb3b349e767673aab5385f74958ed"
+    attempt: 3
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as 0d8bd9c. Attempts 1 and 2 were reviews before the change was marked ready: the first failed, the second passed"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-12-branches", "https://github.com/Level5Factory/agentic-lifecycle/pull/12"]
+    decided_at: "2026-12-27T12:34:53Z"
