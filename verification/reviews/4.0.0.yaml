@@ -10,19 +10,31 @@ pr-7-leaks:
   round-6: { commit: "4864a2a", verdict: "PASS", blocking: "None. It looked at the corrections. Of its eleven smaller points, A1 to A3, A5, A7, A9 and I1 were settled afterwards, and A6 for the places that matter most. A8 goes into the next version of specs/merge-gate.md" }
   round-7: { commit: "49f064e", verdict: "BLOCK", blocking: "One finding of the review on GitHub, in a correction after round 6: a finding about a leak was a new kind that starting_work did not know. It is now an ordinary DISPUTED finding" }
   round-8: { commit: "b441241", verdict: "PASS", blocking: "None. It followed a leak through every rule about disputed findings. Its smaller points A1, A3, A5, A6 and I1 were settled afterwards, and A2 and A4 in part" }
+  round-9: { commit: "39b2684", verdict: "PASS", blocking: "None. The review on GitHub, with three smaller points. That a leak without a secret is Class E too was settled in the pull request for smaller points, and that only what was pushed has to be revoked was told to the maintainer. Open: a finding whose proof alone holds something private" }
 pr-8-backlog:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-06: a hotfix waited for every open issue, outsiders could keep a gate shut, no role was allowed to work on issues, most issues had no way to a ticket, the version number, and agents carried out steps that a stranger wrote" }
   round-2: { commit: "1c5be2d", verdict: "BLOCK", blocking: "Z-01: cancelling one ticket closed the issue and with it the other tickets" }
   round-3: { commit: "draft", verdict: "BLOCK", blocking: "ZA-01 to ZA-04: four ways in which a fault that is still there was closed, or never looked at again" }
   round-4: { commit: "draft", verdict: "BLOCK", blocking: "ZB-01: a fault that waited for its reporter was not looked at when somebody else showed how to repeat it" }
   round-5: { commit: "draft", verdict: "BLOCK", blocking: "ZC-01: a path with nothing to build could not leave 2.1.1. Corrected in fcee431, checked by the validator and its tests" }
-  round-6: { commit: "529825c", verdict: "PASS", blocking: "None. It looked at how the rule fits with the one against leaks. Of its smaller points ZD-01 to ZD-10, all but the last were settled afterwards, ZD-02 and ZD-09 in part" }
+  round-6: { commit: "529825c", verdict: "PASS", blocking: "None. It looked at how the rule fits with the one against leaks. Of its smaller points ZD-01 to ZD-12, all but the last three were settled afterwards, ZD-02 and ZD-09 in part" }
+  round-7: { commit: "35d9463", verdict: "PASS", blocking: "None. The review on GitHub, with six smaller points, corrected afterwards: an exit gate that let too much through, when a wait ends, a ticket without an alert, an upgrade note and two records" }
+  round-8: { commit: "e6d42f9", verdict: "PASS", blocking: "None. The review on GitHub, with eight smaller points. They go into the pull request for smaller points" }
 pr-9-names:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "C-01 to C-06: lines of a role's protocol that applied in more places or in fewer than they said, a reviewer without permissions, and one situation where two can apply" }
   round-2: { commit: "aa1abeb", verdict: "PASS", blocking: "None. Its smaller points were settled in 502aad4" }
+  round-3: { commit: "8d9b40f", verdict: "BLOCK", blocking: "Two findings of the review on GitHub: the Planner lost the rule for writing tickets, and the ban on sending a report upstream, at steps where they still hold. Corrected with its five smaller points" }
+  round-4: { commit: "4408505", verdict: "PASS", blocking: "None. The review on GitHub, with one smaller point about the validator. It goes into the pull request for smaller points" }
+pr-10-models:
+  round-1: { commit: "draft", verdict: "BLOCK", blocking: "Several checks before the change was marked ready, settled one after the other up to 1f9699c" }
+  round-2: { commit: "1f9699c", verdict: "BLOCK", blocking: "R1, R10 and use-1: no level for the session that looks for leaks, a retry got a lower level after one conversation had done both parts, and the description claimed too much. Corrected in 06653ad, with 13 smaller points" }
+  round-3: { commit: "06653ad", verdict: "BLOCK", blocking: "It looked at the corrections: an agent file told the session that looks for leaks to stop. Corrected in a350bce, with three smaller points" }
+  round-4: { commit: "a350bce", verdict: "PASS", blocking: "None. The review on GitHub, with five smaller points. They go into the pull request for smaller points" }
 pr-11-reviews:
   round-1: { commit: "51d6b21", verdict: "BLOCK", blocking: "RS-01 to RS-03: only the newest of two reports counted, a planted fault could be merged, and the Planner had no place to write a ticket" }
   round-2: { commit: "e604f71", verdict: "PASS", blocking: "None. Its smaller points were settled in 0335f1a" }
+  round-3: { commit: "6a065ed", verdict: "BLOCK", blocking: "Three findings of the review on GitHub: new fields of a report could point to a leak, a ticket for a smaller finding could trace to nothing, and one for a mere improvement started another cycle. Corrected by a simpler rule for such findings, with its six smaller points" }
+  round-4: { commit: "57ab2bf", verdict: "BLOCK", blocking: "One finding of the review on GitHub: neither the changelog nor the description named the new rule about repairs that failed. Both do now, and its three smaller points are corrected" }
 pr-12-branches:
   round-1: { commit: "c06c067", verdict: "BLOCK", blocking: "BR-01, BR-02: a repair pushed after the merge was deleted, and so was a release branch that the next hotfix starts from" }
   round-2: { commit: "5105c30", verdict: "PASS", blocking: "None. Its smaller points were settled in 95ba287" }
