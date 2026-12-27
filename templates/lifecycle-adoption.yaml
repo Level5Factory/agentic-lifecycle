@@ -5,7 +5,7 @@
 
 lifecycle:
   source: "https://github.com/Level5Factory/agentic-lifecycle"
-  version: "4.0.0-dev"
+  version: "4.0.0"
   ref: "" # the commit you copied lifecycle.yaml from, or its version tag; not a branch
 
 project:
@@ -39,6 +39,10 @@ automated_checks:
   "2.3.3": "" # everything in the exit gate of 2.3.3, on the change merged into the current main
   "2.3.4": "" # interface hashes match, and no ticket of the release is open
   "2.3.5": "" # telemetry matches control_actions.yaml, what concerns this release is resolved, no Class_D event is open, and the newest commit on main is settled and passes every check that runs on main, or was signed for
+
+# Machines besides the agents' sessions and the CI to which a setting may move heavy work (adoption.tools), each with what
+# it may cost and what may be sent there, for example { machine: "a small server", cost: "10 EUR a month", sent: "src/ and tests/" }.
+other_machines: []
 
 # Directories your project names differently, for example { "src/": "lib/" }.
 layout_overrides: {}

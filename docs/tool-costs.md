@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | `validate_lifecycle.py` | PyYAML: under 1 s, 0.8 MB | 0.1 s | 22 MB | 19 characters, or one line for each problem |
 | `guide.py` | the same | 0.1 s | 23 MB | nothing, or one line with `--check` |
-| All tests, on one core | pytest: 1 s | 20 s | 46 MB | about 1,100 characters if all pass |
+| All tests, on one core | pytest: 1 s | 20 s | 46 MB | about 1,200 characters if all pass, 3,200 with one failure |
 
 So nothing here needs another machine, and there is no setting for one.
 
@@ -15,8 +15,8 @@ The larger part of the cost is what an agent reads. A token is roughly four char
 | Text | Characters |
 | --- | --- |
 | `README.md`, once to set a project up | 23,000 |
-| `lifecycle.yaml`, whole | 159,000 |
-| The parts for one step and one role, from `guide.py` | 13,200 to 35,600, half of them at most 20,600 |
+| `lifecycle.yaml`, whole | 160,000 |
+| The parts for one step and one role, from `guide.py` | 13,200 to 35,700, half of them at most 20,700 |
 
 ## What was reduced
 
@@ -28,9 +28,14 @@ The larger part of the cost is what an agent reads. A token is roughly four char
 Do it after a change that makes one of these clearly slower or longer. Take a new environment, so that nothing is there already:
 
 ```sh
-python -m venv new && new/bin/pip install pyyaml pytest
-/usr/bin/time -v new/bin/python scripts/validate_lifecycle.py lifecycle.yaml
-/usr/bin/time -v new/bin/python scripts/guide.py lifecycle.yaml guide.md
-/usr/bin/time -v new/bin/python -m pytest -q
-wc -c README.md lifecycle.yaml guide.md
+T=$(mktemp -d) && python -m venv "$T/new" && P="$T/new/bin/python"
+(cd "$T" && new/bin/pip download -q pyyaml && ls -l *.whl)
+time "$P" -m pip install -q --no-cache-dir pyyaml
+time "$P" -m pip install -q --no-cache-dir pytest
+run() { "$P" -c 'import resource as r, subprocess as s, sys, time as t; b = t.time(); s.run(sys.argv[1:]); print(round(t.time() - b, 1), "s", r.getrusage(r.RUSAGE_CHILDREN).ru_maxrss // 1024, "MB")' "$P" "$@"; }  # on Linux
+run scripts/validate_lifecycle.py lifecycle.yaml
+run scripts/guide.py lifecycle.yaml "$T/guide.md"
+run -m pytest -q
+wc -m README.md lifecycle.yaml
+(cd tests && "$P" -c "import test_guide as t; n = sorted(len(t.given(*place)) for place in t.PLACES); print(n[0], n[len(n) // 2], n[-1])")
 ```

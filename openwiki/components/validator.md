@@ -9,7 +9,7 @@ links:
     to: concepts-lifecycle-file
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:37:22.619Z
+    at: 2026-12-27T16:54:13.230Z
 sources:
   - id: openwiki-source-ed7f7179a13ceb9b0f408e1d
     resource: repo://scripts/validate_lifecycle.py
@@ -54,6 +54,7 @@ The first is for this repository. The second also checks the record of a project
 - A person is named, and not a role.
 - The profile exists, `MAX` has a model, and every automated gate of the profile has a command. An empty one, a comment, `true`, `:` and `exit 0` do not count. Other commands that always succeed are not noticed. 2.3.1 to 2.3.3 need one in every profile.
 - A renamed folder stays inside the project and does not end up in the folder of another role.
+- Each entry under `other_machines` names the machine, what it may cost and what may be sent there.
 - Each entry under `tailoring` has a target, a change and a reason, and none has a core rule as its target.
 
 ## What it cannot tell

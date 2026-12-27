@@ -625,7 +625,7 @@ def text_in(section, key):
 
 
 def check_adoption(doc, record):
-    known = {"lifecycle", "project", "profile", "model_map", "automated_checks", "layout_overrides", "tailoring"}
+    known = {"lifecycle", "project", "profile", "model_map", "automated_checks", "other_machines", "layout_overrides", "tailoring"}
     for key in sorted(set(record) - known):
         yield f"unknown key {key}"
 
@@ -672,6 +672,11 @@ def check_adoption(doc, record):
             yield f"automated_checks has no command for step {step_id}"
 
     yield from check_layout(doc, record.get("layout_overrides") or {})
+
+    for number, machine in enumerate(record.get("other_machines") or [], start=1):
+        for key in ("machine", "cost", "sent"):
+            if not text_in(machine, key):
+                yield f"other_machines entry {number} has no {key}, or one that is not text"
 
     for number, change in enumerate(record.get("tailoring") or [], start=1):
         for key in ("target", "change", "reason"):
