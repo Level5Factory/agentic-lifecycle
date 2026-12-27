@@ -71,9 +71,12 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    `python3 governance/models.py STEP TICKET --role ROLE --settings governance/models.toml`. In place of TICKET, name
    every ticket that the step works on, with spaces between them, and for an issue without a ticket its two levels,
    such as H,M. If its own work failed before, add `--after` and the situation, such as Class_B_Gate_Failure.attempt_2,
-   and `--failed` with the part that was wrong, comprehension or action. If it decides what follows a failure, or merges
-   without a merge bot, add `--decides`. The rules are in `routing_rubric.model_selection`. Never change the model of a
-   conversation that is under way. An issue that you open shows its two levels.
+   and `--failed` with the part that was wrong, comprehension or action. If one conversation did both parts although the
+   answer named two, give the higher level twice, such as H,H, in place of TICKET. If it approves a change to the
+   settings of a check, decides what follows a failure, or merges without a merge bot, add `--decides`. For a session
+   that looks for leaks, STEP is leak_check, without a ticket or a role. The rules are in
+   `routing_rubric.model_selection`. Never change the model of a conversation that is under way. An issue that you open
+   shows its two levels.
    ```
 
 5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`).
@@ -125,9 +128,9 @@ Nobody has shown yet what this saves in a real project, so measure it: `run_with
 python3 governance/models.py 2.3.1 H,M --role Builder --settings governance/models.toml
 ```
 
-It cannot apply what you write under `tailoring`. So if that changes the levels of a step, its roles or who decides its gate, write that into `governance/models.toml` too, and say so in the entry, because the answers for that step show it as `not taken into account`.
+It cannot apply what you write under `tailoring`. So if that changes the levels of a step or of `leak_check`, the roles of a step, who decides its gate, or `deciders_at_least`, write that into `governance/models.toml` too, and say so in the entry, because the answers for that step show it as `not taken into account`.
 
-If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
+If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A level with another `vendor` gets a file too, but it works only if that program can start the model. If it cannot, use the program of that vendor. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
 
 ### Before anything becomes public
 
@@ -149,7 +152,7 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
 4. Has the change reviewed as `review_standard` says, in separate sessions that see only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
-5. Has a session that neither wrote nor reviewed the change merge exactly the commit for which that review and every check have passed. The maintainer asked for this on 2026-12-22 and can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3. A change to a CI workflow, a lockfile or `AGENTS.md`, one over the size cap, and one that removes tests still wait for the maintainer. The [workflow](.github/workflows/review-and-merge.yml) that reviews pull requests also merges by itself, but as set up now only what touches none of these files, nor `lifecycle.yaml`, `README.md`, `templates/`, `scripts/` or `tests/`.
+5. Marks the pull request ready. The [workflow](.github/workflows/review-and-merge.yml) then has it reviewed once more, and merges exactly the commit for which that review and every check have passed. Where it cannot, a session uses the command of [the shared set-up](https://github.com/Level5Factory/agent-infrastructure-operations#review-and-merge), which merges nothing else either. The maintainer asked for this on 2026-12-22, and on 2026-12-27 for every change, also to CI, lockfiles and rules for agents, and of any size. They can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3.
 
 | Version part | Raised when |
 | --- | --- |
