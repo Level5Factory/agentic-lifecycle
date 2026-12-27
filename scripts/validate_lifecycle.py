@@ -29,7 +29,7 @@ ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolle
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
 CLOSE_REASONS = {"done", "duplicate", "obsolete", "not_wanted"}
 BACKLOG_RULES = {"new_work", "next_piece", "claim", "keep_going", "urgent", "scope", "triage", "levels", "closing", "keep_open", "tickets", "reopen", "measure"}
-TRIAGE_STEPS = {"1.1.1", "2.1.1", "4.2"}
+ISSUE_STEPS = {"1.1.1", "2.1.1", "2.4.2", "3.2.1", "3.2.2", "4.2"}
 LEAK_RULES = {"covers", "passed", "private", "programs", "already_out"}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
 # Steps that nothing may go around: the step, what lies behind it, and the core rule.
@@ -480,9 +480,9 @@ def check_backlog(doc, steps):
         yield f"backlog_policy.close.{name} is empty"
     if doc["external_inputs"].get("open_issues", {}).get("trusted") is not False:
         yield "open_issues must not be trusted, because anybody can write one (CR-08)"
-    for step_id in sorted(s for s in TRIAGE_STEPS if "open_issues" not in steps[s].get("optional_inputs", [])):
-        yield f"{step_id}: triage needs open_issues"
-    if "backlog_policy.triage" not in steps["4.2"].get("exit_gate", ""):
+    for step_id in sorted(s for s in ISSUE_STEPS & set(steps) if "open_issues" not in steps[s].get("optional_inputs", [])):
+        yield f"{step_id}: backlog_policy needs open_issues here"
+    if "backlog_policy.triage" not in steps.get("4.2", {}).get("exit_gate", ""):
         yield "4.2: the gate does not ask for backlog_policy.triage"
     permissions = doc["artifact_templates"]["autonomy_matrix"]["role_permissions"]
     if {role for role, may in permissions.items() if "update_issues" in may["allowed_tools"]} != {"Planner"}:

@@ -10,6 +10,7 @@ The tool only reads and reports. It never closes, labels or comments on anything
 - All open issues, and those closed or commented on since that date, with their comments, labels, links and history. A code host such as GitHub returns pull requests in the same list, so the tool takes those out.
 - Open and merged pull requests, and the commits on the default branch and on the other branches that still get releases, which it is given.
 - `dev_backlog.yaml`, `gate_log.yaml`, `problem_statement.md`, `research_charter.md`, `qa_policy.yaml` (for `test_paths`) and the review reports on the default branch, if the project has them. Without them it does the rest.
+- The Planner's private list of the numbers of issues about security problems and leaks (`backlog_policy.urgent`). Without it, the tool shows every issue only by its number, and says why.
 
 ## What it lists
 

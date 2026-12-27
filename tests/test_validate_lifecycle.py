@@ -151,7 +151,7 @@ LIFECYCLE_FAULTS = {
     "backlog_policy has no keep_open": lambda d: d["backlog_policy"].pop("keep_open"),
     "backlog_policy has no reopen": lambda d: put(d["backlog_policy"], "reopen", ""),
     "backlog_policy.close.done is empty": lambda d: put(d["backlog_policy"]["close"], "done", ""),
-    "4.2: triage needs open_issues": lambda d: step(d, "4.2")["optional_inputs"].remove("open_issues"),
+    "4.2: backlog_policy needs open_issues here": lambda d: step(d, "4.2")["optional_inputs"].remove("open_issues"),
     "4.2: the gate does not ask for": lambda d: put(step(d, "4.2"), "exit_gate", "It is done."),
     "only the Planner closes and opens issues": lambda d: permissions(d, "Builder")["allowed_tools"].append("update_issues"),
     "open_issues must not be trusted": lambda d: put(d["external_inputs"]["open_issues"], "trusted", True),
@@ -311,10 +311,10 @@ def test_every_part_of_the_backlog_rule_is_needed(doc, name):
     assert any("backlog_policy" in problem for problem in v.check_lifecycle(doc))
 
 
-@pytest.mark.parametrize("step_id", ["1.1.1", "2.1.1", "4.2"])
-def test_the_planner_is_given_the_open_issues(doc, step_id):
+@pytest.mark.parametrize("step_id", ["1.1.1", "2.1.1", "2.4.2", "3.2.1", "3.2.2", "4.2"])
+def test_who_works_with_issues_is_given_them(doc, step_id):
     step(doc, step_id)["optional_inputs"].remove("open_issues")
-    assert f"{step_id}: triage needs open_issues" in v.check_lifecycle(doc)
+    assert f"{step_id}: backlog_policy needs open_issues here" in v.check_lifecycle(doc)
 
 
 @pytest.mark.parametrize(
@@ -332,6 +332,27 @@ def test_the_planner_is_given_the_open_issues(doc, step_id):
 )
 def test_the_backlog_rule_keeps_what_the_person_decided(part, words):
     assert words in LIFECYCLE["backlog_policy"][part]
+
+
+@pytest.mark.parametrize(
+    "step_id, words, to",
+    [
+        ("0.3", "issues that are new work", "3.2.1"),
+        ("0.3", "issues that are new work", "END"),
+        ("1.1.1", "nothing is left to research, and the profile has no Phase 2", "4.1"),
+        ("2.1.1", "a HOTFIX that backlog_policy.urgent names", "2.3.1"),
+        ("2.1.1", "nothing is left to build on this path", "3.2.1"),
+        ("2.1.1", "nothing is left to build on this path", "4.1"),
+        ("3.2.1", "a problem that backlog_policy.urgent names", "3.2.2"),
+        ("4.2", "issues that are new work included", "0.1"),
+    ],
+)
+def test_the_ways_that_the_backlog_rule_needs_exist(step_id, words, to):
+    assert any(words in move["when"] and move["to"] == to for move in step(LIFECYCLE, step_id)["transitions"])
+
+
+def test_a_missing_step_does_not_stop_the_check_of_the_backlog_rule(doc):
+    assert list(v.check_backlog(doc, {})) == ["4.2: the gate does not ask for backlog_policy.triage"]
 
 
 def test_nobody_runs_commands_from_an_issue_and_a_release_waits_for_its_issues():

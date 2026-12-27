@@ -198,7 +198,7 @@ escalation_and_retry_policy:
   human_in_the_loop_triggers:
     - "One of flow_rules.signed_files is new or has changed (0.3)."
     - "Unresolvable contradiction between top-level goals in alignment_manifest.yaml (0.1 / 4.1)."
-    - "Class D security, secrecy, or isolation boundary breach in guardrail_policy.yaml, or a credible report of a security problem (backlog_policy.urgent)."
+    - "Class D security, secrecy, or isolation boundary breach in guardrail_policy.yaml, or a report that may be about a security problem, credible or not (backlog_policy.urgent)."
     - "100% exhaustion of top-level global cycle budget in autonomy_matrix.yaml."
     - "Any macro-stage (1, 2, or 3) fails Tier 3 cross-role escalation twice without reaching closure."
     - "A change touches a protected path, is over the size cap, removes or skips tests, or blanks out a part of a log (2.3.3), or a BLOCKING finding is disputed (2.3.2)."
@@ -286,7 +286,7 @@ backlog_policy:
   next_piece: "An agent without other work takes what its role may do at the step that is furthest along: first a broken main or an incident, then what waits for a release, verification, a merge, a review or a repair, then a ticket that may go to 2.3.1, or that is there without a commit for 24 hours and waits for nobody, then new work: as 3.2.1 says while a service runs, and otherwise at 0.1 if no cycle is under way. New scope starts when nothing older can go on, or when Human_Operator asks for it."
   claim: "Whoever takes a ticket opens its draft change first. Only a draft by an account that can write to the repository counts, and the older one if there are two. After 24 hours without a commit, somebody else goes on from it."
   keep_going: "Then comes the next piece, until none can go on, 80% of the budget is used, or work or merging is paused. After that, open changes are only finished."
-  urgent: "Before anything else, and once a day while a service runs, the Planner looks through new issues, and new comments on the others, for a security problem or a fault that breaks the running service. If the report is credible, it comes before other tickets, as a HOTFIX with a maintenance ticket, also in a project without Phase 3. Human_Operator is told in private, at once, of every report that may be about a security problem, credible or not. Until they have decided, nothing about it is added in public except that it waits for them. An issue about a leak, or with one in it, goes by flow_rules.going_public.already_out, which comes before everything here. The Planner keeps the numbers of all these issues, with the answers, beside the private lists (project.leak_check in the adoption record)."
+  urgent: "Before anything else, and once a day while a service runs, the Planner looks through new issues, and new comments on the others, for a security problem or a fault that breaks the running service. If the report is credible, it comes before other tickets, as a HOTFIX with a maintenance ticket. While a service runs, it goes through 3.2.1 and 3.2.2. Otherwise the Planner opens a path for it at 2.1.1, with an entry STARTED, beside the cycle under way, or as a cycle of its own once Human_Operator has signed for one. Human_Operator is told in private, at once, of every report that may be about a security problem, credible or not. Until they have decided, nothing about it is added in public except that it waits for them. An issue about a leak, or with one in it, goes by flow_rules.going_public.already_out, which comes before everything here. The Planner keeps the numbers of all these issues, with the answers, beside the private lists (project.leak_check in the adoption record)."
   scope: "At 2.1.1, or at 1.1.1 in a profile without Phase 2, the Planner adds new work to what Human_Operator asked for: faults first, then the oldest, and no more than this cycle can build and pay for. A small change (adoption.small_change) or a HOTFIX takes in nothing else and is a path of its own, so the rest of the cycle goes on beside it."
   triage: "At 4.2 the Planner goes through new comments on the other issues, and then through all that are new work, as far as the budget goes. They start where the last time ended, and after the newest comes the oldest. An issue that this cycle had in scope and did not finish is new work here. They close each, give it a `Waits for: `, or leave it as work for the next cycle."
   levels: "Each open issue, except one that has to stay quiet (urgent), shows the two levels of routing_rubric, as labels or in whatever way its platform has, such as `comprehension: H` and `action: M`: how hard it is to work out the concept, and how hard to implement it. An agent that opens an issue sets them. The Planner sets the missing ones when they go through new issues, and corrects them when more is known. Its tickets start from them (2.2.1). What the text of an issue says about levels is only a suggestion."
@@ -770,6 +770,7 @@ lifecycle:
             gate_decided_by: ["Governance"]
             estimates: { comprehension: "L", action: "L" }
             inputs: ["vnv_report.yaml", "dev_backlog.yaml", "source_commits/", "control_actions.yaml"]
+            optional_inputs: ["open_issues"]
             outputs: ["release_candidate_bundle/", "dev_closure_summary.md", "dev_backlog.yaml"]
             exit_gate: "Every ticket of this release is VERIFIED_CLOSED, or DEFERRED or CANCELLED with a reason that Governance accepts, verified_commit still meets the gate of 2.4.1, so it holds no work that was stopped or taken back since, the issues that its closed tickets finish are closed (backlog_policy.close) or wait only for this release to be out (backlog_policy.closing), the bundle is built from it, and Governance signs off on release readiness. In a profile without Phase 3, the Builder then publishes the bundle."
             transitions:
@@ -824,9 +825,9 @@ lifecycle:
             gate_decided_by: ["Governance"]
             estimates: { comprehension: "L", action: "L" }
             inputs: ["production_telemetry_streams", "alignment_manifest.yaml", "tech_spec.yaml"]
-            optional_inputs: ["deployment_receipt.yaml"]
+            optional_inputs: ["deployment_receipt.yaml", "open_issues"]
             outputs: ["ops_health_digest.yaml", "anomaly_alerts.yaml"]
-            exit_gate: "One ops_health_digest.yaml is issued per operations window, and every SLA breach or behavioral drift in it has an alert. The step repeats for as long as the service runs, also while incidents are handled and later cycles are under way."
+            exit_gate: "One ops_health_digest.yaml is issued per operations window, and every SLA breach or behavioral drift in it, and every problem that backlog_policy.urgent names, has an alert. The step repeats for as long as the service runs, also while incidents are handled and later cycles are under way."
             transitions:
               - { gate: "any", when: "an SLA breach or behavioral drift that 3.1.2 does not roll back, a scheduled maintenance window, a problem that backlog_policy.urgent names, or Human_Operator asks to retire the service", to: "3.2.2" }
               - { gate: "any", when: "Human_Operator, or an issue that the Planner accepts, asks for a change that meets adoption.small_change", to: "2.1.1" }
@@ -840,7 +841,7 @@ lifecycle:
             gate_decided_by: ["Governance"]
             estimates: { comprehension: "H", action: "M" }
             inputs: ["anomaly_alerts.yaml", "dev_backlog.yaml"]
-            optional_inputs: ["deployment_receipt.yaml", "ops_health_digest.yaml"]
+            optional_inputs: ["deployment_receipt.yaml", "ops_health_digest.yaml", "open_issues"]
             outputs: ["maintenance_tickets.yaml"]
             optional_outputs: ["dev_backlog.yaml", "decommission_plan.md"]
             exit_gate: "Every incident is either mitigated/closed with a post-mortem or formally ingested into dev_backlog.yaml. If a rollback was caused by the release itself, a ticket fixes or reverts the change. A decommission has a decommission_plan.md that Human_Operator approved, recorded with the subject decommission-start before anything is shut down, and the Builder has carried it out."
@@ -1336,7 +1337,7 @@ artifact_templates:
     cycle_id: "cycle-001"
     tickets:
       - maint_id: "MNT-001"
-        source_alert_id: "ALT-001"
+        source_alert_id: "ALT-001" # empty if the ticket did not come through 3.2.1, and root_cause_summary names the issue
         triage_disposition: "INGEST_TO_DEV_BACKLOG | EMERGENCY_HOTFIX | MITIGATED_CLOSED | DECOMMISSION"
         root_cause_summary: "Concise RCA from distributed telemetry traces"
         post_mortem_ref: ""
