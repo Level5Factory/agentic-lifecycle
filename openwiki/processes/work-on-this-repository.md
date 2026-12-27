@@ -11,7 +11,7 @@ links:
     to: processes-change-to-main
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T17:25:54.091Z
+    at: 2026-12-27T17:53:32.668Z
 sources:
   - id: openwiki-source-cd9ba4e69e55e460553a85cc
     resource: repo://.github/workflows/checks.yml

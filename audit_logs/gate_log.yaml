@@ -917,3 +917,14 @@ entries:
     reason: "One BLOCKING finding: version 4.1.0 would have made projects change their files"
     evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
     decided_at: "2026-12-27T17:37:16Z"
+  - gate_id: "GATE-084"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "822648370fff6e159edfbbedb98add12672951bc"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "Two BLOCKING findings: a rule about documents for projects without a plan, and a criterion about a document that one rule excused from tests and others did not"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T17:49:59Z"

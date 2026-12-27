@@ -12,7 +12,7 @@ project:
   name: ""
   human_operator: "" # the person who signs off the signed files, this one included, and answers escalations
   leak_check: "" # if people outside can or will read anything: the program, where its private lists are, and the private way to human_operator, without private details (such as the name of the setting that holds the path of the lists); also the version of the program that human_operator trusts to check, alone, what workflows post besides reviews, if any
-  writing_standard: "" # the address of the standard for how documents are written, at a fixed version (document_lifecycle)
+  writing_standard: "" # the file in the project that says how documents are written, such as a copy of a standard in governance/ (document_lifecycle)
   keep_branches: # branches that are never deleted (branch_cleanup): names, or patterns such as build/*, in which * also stands for slashes, and those in use in a way that a tool cannot see, such as by a build elsewhere; [] if there are none
 
 # full | research | research_and_development | development | development_and_operations

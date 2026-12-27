@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7e0ddf44de5161b2cc70fc704af1507e669e45b9b99c2d8b4d7e4319063d8e86",
+  "pageVersion": "sha256:f88e230f50921aa0ab0b608fe3f8438577933e6dd1d33d740da848dd3d13dabe",
   "claims": [
     {
       "id": "claim_be97ef7729a64eb2b9b250414b9aecbd",
@@ -17,7 +17,7 @@
       "statement": "At 2.3.1, at least one new or changed test fails with the code taken away, and the tests catch a share of mutations.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L775-L775",
+          "resource": "repo://lifecycle.yaml#L776-L776",
           "version": "repo-lines-v1:sha256:a09ec186eba831782344daa59c76cdbd66c54ca3d484ecb74178c83b386d6f05:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA5ZWMxODZlYmE4MzE3ODIzNDRkYWE1OWM3NmNkYmQ2NmM1NGNhM2Q0ODRlY2I3NDE3OGM4M2IzODZkNmYwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA5ZWMxODZlYmE4MzE3ODIzNDRkYWE1OWM3NmNkYmQ2NmM1NGNhM2Q0ODRlY2I3NDE3OGM4M2IzODZkNmYwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQyMDk5ZGZjNGZiMzAyOTg2NWQ3MjQ0OGYxMTllMGQ5MTBmYTk1ZWE0NjEyZjc4ZTM0NzRmYjdiYjhmMDllOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2VjZGJlNDBkMWZhMjNjYWM4ZGJlOWM3M2MzNDBiYzkxNGRlOGJhYjBkODdlZjhlYTA4ZGI5NjQ5NTVlZDNmNiJ9"
         }
       ]
@@ -27,7 +27,7 @@
       "statement": "The review at 2.3.2 starts in a new session that never sees the author's reasoning.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L785-L787",
+          "resource": "repo://lifecycle.yaml#L786-L788",
           "version": "repo-lines-v1:sha256:b110b20be447b60a428f9aacfb497694b5e6c361a979ab2731d1c1d0883211de:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjcxNGIxODlmOTJhMDFmNTEwODlmNDNjYjU0MDdlYTdlMGVkZTIyYTlhMTQ5YmZhMzY1ZDRiZmQ1ODNhNTg1MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg3ODczMGVlMTBlZDM3YWM5ZjJhOGMxYWI2ODg5NmE5MGVkMWY0YTdhYjQ4MDQxMjhhMDA5MzEyM2VkMmRlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmM3MTU3ZWVhMjFjYTFjNDc4ZDE3ZDg2NGE1OWJlMTVmYmMxMzE3NGQ4ZmYzNmE2ZjkyYTU4NjEyMWY0Y2RjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjNiZTFjMzZkOGY5MDFiNDRmMzA5MmQ3OGYyM2EwNjliM2ZhNmZmODQwOWQ0NzQ0M2Y2N2RhYzAyZTMyMGJmZSJ9"
         }
       ]
@@ -47,7 +47,7 @@
       "statement": "At 2.3.3 every check of qa_policy.yaml, as that file stands in the last settled commit, passes on the change as it would be on the current main.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L807-L807",
+          "resource": "repo://lifecycle.yaml#L808-L808",
           "version": "repo-lines-v1:sha256:c8dc0f8abaec63385363a6e0a831766d399019ac378b386e84d0bdab03d84eca:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhkYzBmOGFiYWVjNjMzODUzNjNhNmUwYTgzMTc2NmQzOTkwMTlhYzM3OGIzODZlODRkMGJkYWIwM2Q4NGVjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhkYzBmOGFiYWVjNjMzODUzNjNhNmUwYTgzMTc2NmQzOTkwMTlhYzM3OGIzODZlODRkMGJkYWIwM2Q4NGVjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGEwMjc3ZTVjZGEzYWIzZDEyZGY2NDkxMjZmZTVkZjc0YzY2ZDAzZWUzMzM4NjAzMzgwNGE1ZTQxZTcxMzRiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzA2MTYwNDQ0ZDE1MmRlMjZhYzQzMzQxZGJkNGJmYzI1MDFkNDYyNDljYzUxMzkwZjhlZWU3YmQyZjdjYTQwMCJ9"
         }
       ]
@@ -57,7 +57,7 @@
       "statement": "A finding closes when a new review finds it gone on a changed commit or Human_Operator dismisses it, and the Builder cannot close it. One that says only that the change waits for Human_Operator is closed by that person alone.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L793-L793",
+          "resource": "repo://lifecycle.yaml#L794-L794",
           "version": "repo-lines-v1:sha256:cd7193a5b110759dc27e38bd833f80711a7c7ed1fb18a162489c54045f0e80de:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q3MTkzYTViMTEwNzU5ZGMyN2UzOGJkODMzZjgwNzExYTdjN2VkMWZiMThhMTYyNDg5YzU0MDQ1ZjBlODBkZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q3MTkzYTViMTEwNzU5ZGMyN2UzOGJkODMzZjgwNzExYTdjN2VkMWZiMThhMTYyNDg5YzU0MDQ1ZjBlODBkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDgzNTAzYjNlYmIzOWI3ZTVkM2ViYTgyZjE0Y2U5MjUwMWVlOGIzMDM3MzNmZTA2ZTM3YjFkOGM1N2JhODE1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQzYTNlZTQwNDJlYzFjZGU4YjdhM2ZlNzNmMzRhYTI2MzBjNGNmZWU1ZDY2OTRjODBkYTMyZjZhMzJjNzAzMiJ9"
         }
       ]
@@ -173,6 +173,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T17:38:05.418Z"
+    "at": "2026-12-27T17:53:32.668Z"
   }
 }

@@ -100,6 +100,7 @@ LIFECYCLE_FAULTS = {
     "document_plan and document_lifecycle.kinds name different": lambda d: d["document_lifecycle"]["kinds"].pop("WIKI"),
     "human_in_the_loop_triggers does not name document_lifecycle.withdraw": lambda d: put(d["escalation_and_retry_policy"], "human_in_the_loop_triggers", ["(document_lifecycle.publish)"]),
     "human_in_the_loop_triggers does not name document_lifecycle.publish": lambda d: put(d["escalation_and_retry_policy"], "human_in_the_loop_triggers", ["When a paper goes out."]),
+    "human_in_the_loop_triggers does not name adoption.tools.another_machine": lambda d: d["escalation_and_retry_policy"]["human_in_the_loop_triggers"].pop(-3),
     "document_lifecycle.plan mentions step 2.9.6": lambda d: put(d["document_lifecycle"], "plan", "As in 2.9.6."),
     "improvement.progress.then mentions step 2.9.7": lambda d: put(d["improvement"]["progress"], "then", "As in 2.9.7."),
     "2.2.2: has no transition for a passed gate": lambda d: put(step(d, "2.2.2"), "transitions", [{"gate": "failed", "when": "x", "to": "2.2.1"}]),
@@ -316,11 +317,14 @@ def test_the_gates_ask_about_documents_only_where_a_plan_exists():
     assert not asked and gates == {"2.3.2": ["document_lifecycle.check", "document_lifecycle.keep_true"], "4.1": ["document_lifecycle.measures"], "4.2": ["document_lifecycle.keep_true"]}
     conditions = {"2.3.2": "for every document in document_plan.yaml", "4.1": "if the project has document_plan.yaml", "4.2": "documents in document_plan.yaml"}
     assert all(words in steps[step_id]["exit_gate"] for step_id, words in conditions.items())
+    prompts = LIFECYCLE["system_prompts"]
+    assert "with the documents in document_plan.yaml that name it" in prompts["Builder"]["template"] and "for each document in document_plan.yaml" in prompts["Independent_Review"]["template"]
+    assert "the others in document_plan.yaml that it makes wrong" in LIFECYCLE["document_lifecycle"]["keep_true"]
 
 
 def test_whoever_checks_a_document_gets_the_plan_and_the_sources():
     steps = v.all_steps(LIFECYCLE)
-    assert {step_id for step_id, step in steps.items() if "document_plan.yaml" in step.get("optional_inputs", [])} == {"1.1.1", "2.1.1", "2.2.1", "1.3.1", "2.3.1", "2.3.2", "2.3.4", "2.4.2", "3.2.2", "4.1", "4.2"}
+    assert {step_id for step_id, step in steps.items() if "document_plan.yaml" in step.get("optional_inputs", [])} == {"1.1.1", "2.1.1", "2.2.1", "1.3.1", "1.3.2", "2.3.1", "2.3.2", "2.3.4", "2.4.2", "3.2.2", "4.1", "4.2"}
     prompt = LIFECYCLE["system_prompts"]["Independent_Review"]["template"]
     assert "what the documents rest on that the gate asks about, also if it is a record" in str(steps["2.3.2"]["isolation"]["sees"])
     assert "what the documents rest on that the change touches or makes due" in prompt and "whether the change leaves it true (document_lifecycle.check)" in prompt

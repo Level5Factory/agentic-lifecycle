@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d72c8c70d74fd6c32986c87712b6f7a59a95f3b8ad649254d3e9ada6b49e47df",
+  "pageVersion": "sha256:f8669546238960440c4ccde6899f7ed376197de87b33c54d9af89fb3b987a0f1",
   "claims": [
     {
       "id": "claim_76a735f824e749c393936faceabf19ae",
@@ -51,8 +51,8 @@
       "statement": "The validator reports names in texts that lead nowhere.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L487-L490",
-          "version": "repo-lines-v1:sha256:09658e5964fb9d94d807d0c15c30ad186634e1b0b9e50f391b25b7101ece8022:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY4OWM3ZTA0ZmQzY2FmODQwMjE5ZTIxZDVmZDk0YmIzY2I0MjRkNTZiMjE1MDBhOWU4MjkwZmYxOWMxNzk2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdkOThmNjIxOTY2NzkxMDBmMTY4ODY5MDUzYzk1YzMxYmNhYWMzZWYzZjM2MGM2N2E3OTM3ZTBjZGQ5OTA1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Q0ZjZkNTcxOTE2NTZlNTQ0MWJjYTcyNjY1MmNlNzE4YjIxMjg5ODAzYjY1MzYxNWZkMjBhZmI5MjQ3M2I5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFkMmMyZDQyMDMyM2Q3MzA3ZmZhYjdhODU3ZmY2MzU0NjE2MWMyZDgxM2NlNWFjNWIxZTMxNTBiMzhkNWY4OCJ9"
+          "resource": "repo://scripts/validate_lifecycle.py#L488-L491",
+          "version": "repo-lines-v1:sha256:09658e5964fb9d94d807d0c15c30ad186634e1b0b9e50f391b25b7101ece8022:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY4OWM3ZTA0ZmQzY2FmODQwMjE5ZTIxZDVmZDk0YmIzY2I0MjRkNTZiMjE1MDBhOWU4MjkwZmYxOWMxNzk2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdkOThmNjIxOTY2NzkxMDBmMTY4ODY5MDUzYzk1YzMxYmNhYWMzZWYzZjM2MGM2N2E3OTM3ZTBjZGQ5OTA1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Q0ZjZkNTcxOTE2NTZlNTQ0MWJjYTcyNjY1MmNlNzE4YjIxMjg5ODAzYjY1MzYxNWZkMjBhZmI5MjQ3M2I5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmEwY2ZkYWNjNGNhYWIwMWQ0NzhhOWY3ZTAxZjAxNDQwNjRjZDFlNzAxOWFhOWI2MDMwYmFlYzAyN2ZiYzg1MCJ9"
         }
       ]
     },
@@ -171,6 +171,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T17:25:54.091Z"
+    "at": "2026-12-27T17:53:32.668Z"
   }
 }

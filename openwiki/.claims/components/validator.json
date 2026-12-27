@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:64142d5ed9acc9048293f4e5c6bdb726d0896031da6adeddc6000eb77202492f",
+  "pageVersion": "sha256:2cbe0e8cf09b2c0cc61d7414253e794105c0768b1e00a79a47589f9e027b1f0d",
   "claims": [
     {
       "id": "claim_1a1c049939094d01a0ae8dfe8f205d55",
@@ -41,7 +41,7 @@
       "statement": "A lead that decides its own gate is reported.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L180-L181",
+          "resource": "repo://scripts/validate_lifecycle.py#L181-L182",
           "version": "repo-lines-v1:sha256:eee6eb6149692183dbd4d48858eeabcd2a9940e9b4826801385162504449bdde:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWVlZDcyYjczOGVjMTFlODU0ZGUyMmI4Yzg2ODhiMTQ1YjAxOTdmYjM0NTQxOGFiNGY1NGIxYmFjZDgzNGQ3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIyMzBmYTQ3NjdiNTg2ODNmYmU3YjM1ODA5NmI4MDhkNTlhNjc4MDM1ZTA5YmU5ZmVhZjQ1YWIxOGUzYThiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGJkNGI2MjE4NTM3NTA0NWI3ZjQ2ZjgyYThiZWRlMzFkY2MwM2ZmYmFkYjczZjQ1ODRlYTUwMTA1YmRiNWRkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3MmI1YTQzNjNlZjNhZjc5NDhmY2QyYmI2NGEzN2Q5MGZjOThiMmNlZTVhMTVjNzkwMDRmNDQ0YjVkMGYwYiJ9"
         }
       ]
@@ -51,7 +51,7 @@
       "statement": "In every profile, each step can be reached and can lead to the end, and an earlier step produces each input.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L253-L262",
+          "resource": "repo://scripts/validate_lifecycle.py#L254-L263",
           "version": "repo-lines-v1:sha256:595b52fa422e87eb8f83ffc4229732224d364c05b514741b253a5745bc4bd4ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZTkyNmVmODk1MDA2MGNhNTgwOWYwYWUzYThkMGZlZjRkMmE3MWZiZjkzN2RkN2I5NDA5NjJhMTBmYTJhY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZWNhNmM2MTA1ZDQyNzc2M2JkNjE1ZmY1OTRkNzZmMzk1NGZhYWI2MWEwOGMyZGNiOTAwNzJjZjQ0NTYxMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3OTkwMjhlNGU1N2JhN2I4M2NmZDM1NDA3YzNkZWQwMmRjMTBmMDFkNzA1ZDY3YWU5Y2RjYmJlZTVhYjRkMWMifQ"
         }
       ]
@@ -61,7 +61,7 @@
       "statement": "For each barrier, the script removes the step and looks whether what lies behind it can still be reached, in the whole flow and in each profile.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L285-L287",
+          "resource": "repo://scripts/validate_lifecycle.py#L286-L288",
           "version": "repo-lines-v1:sha256:b6bfb62d34700fee292ff1e65caa2064fa57261ab91c780289cfb6e546f0148a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE2Yjg1ZTkyNDMyZDQ0OTg0ODA5NmYxYTYyMmIzOTI5MmEzNzExMGFmMDU0MWYwZGM4MTRjNWFkZDNhZjMyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMzOGY0ZWE3ZTYyNmY5ZTMyODM2YTQ0YjU3NDk4YjVkODYzOTYyZjYxZDRjZGVkNjUzMzhiYzZkYTkwNzZmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDVlZjBjYjA0ZGM4MWYzOWEwZDllMGZhZWMzYWEzYTVhOTg4NmNiZWVlNGI2OTMxMmYwM2UxNTRlMWEzYzcyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGRmZWRkY2Q1YjdmODA5YjE5YTBmN2I1MTAyODkwM2UzODM3OTQ0OTcwMmJiYzUzNGZmZDZkYjg2NDZhZWE3MyJ9"
         },
         {
@@ -75,7 +75,7 @@
       "statement": "Only the owner of a directory may have it in its write paths, and nobody if it is append-only.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L405-L408",
+          "resource": "repo://scripts/validate_lifecycle.py#L406-L409",
           "version": "repo-lines-v1:sha256:0e6368576eac5c607241111c59dc01ea582ee9007aa3ff46b71e5df408d0fc31:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU3YzI1NjgzZjBiZGE2MTM1YWRhMDFkMDNjY2FiZmRmNGRmOGJmZWZmYTliMDBmNDQ5NWYxYWU3NjY4ZTc4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYThlNzI4MGNiZDNiMzQ0NGFkZGQxODE4ZDMyMzdiMDNmNjZmODQ5NjJmNjY2OTFmZGNhY2UwZjQ1MTVmMGIzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmM5Y2M0ZDY2MjcyYzY3NGMwMDMyZTViNGM2Y2Q3N2ZhMzUxODViMjQyNzA1OGM2ZTZkNjQzMGMxOTMzMjJhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFjYTEzNDVjZTg2Yjk0YjM0MzRmNmNmYjJiYjJiODQ0YmE2Mjk0ODU3ZGRmNTI1ZThiNjdkM2JlMDQxMjAzNiJ9"
         }
       ]
@@ -85,7 +85,7 @@
       "statement": "A dotted name that begins like a section and leads nowhere is reported, also when its first part is slightly misspelled.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L459-L475",
+          "resource": "repo://scripts/validate_lifecycle.py#L460-L476",
           "version": "repo-lines-v1:sha256:b4a51103c525dd2144a1a3d63406f9ccfdf57995e72f7a7c04270d7fddbd5f99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NmY0OGQ1ODg4ZjhjMzlkMjZjYzc1MDkwNDA0ZmRjMzI4Njk5NmI5NzA2NGEwY2I5NzFjNGQxZGI0M2I5ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMzQyN2ZlODQ5NjE4NTg5YjE4NTFmZjU2MWMyNmJmYTljNTA1MTE2MTE5N2NlZWE1OWJjZmEyNTlmNzE5MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExOTcwMWNlYzc0NGQ5MWNhNjRiN2M5OGQ4NmM0ZGI3ODM1MjkzY2M0OGFlMDA4YzI3NjU0YmI1Zjk0NzE4NjUifQ"
         }
       ]
@@ -109,7 +109,7 @@
           "version": "repo-lines-v1:sha256:362ece2f96c22589901c4928bd240d5bf2d33f16082c6dc9aa4be88957ca09e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMzZTdhZmE3ODE1ZTUxYjQyMGRhZWY3NTI5MTNiMWY5YTAzOTMyY2U5YmVkYmQ1NTNkYzQ1MTU3NmM4ZjMxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ1ZjUyZWFlNDkyODAzMmYyMmYzYTk3NmE0NzMxOGNkNWIzYjgyYWJjYjg1NjcxNzE4Y2Q3MTk3ZTA1OTA2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTJjZDNlMGE0ZTIxMGYyMDRiODY2M2E3MWFmMTkwZDRkOTA1MzQ3N2M4OWE4Y2EyOWI2NmUyODk2MTEyYmU1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI4OTJiMjEzMDRiMzRhZjAwMjU0MzQzZWQ5NzkwMTE4MDc4YmZiNTVmNGIwZDY2ZmUxOWI0NjUwMmYxMzZhMyJ9"
         },
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L89-L89",
+          "resource": "repo://scripts/validate_lifecycle.py#L90-L90",
           "version": "repo-lines-v1:sha256:9f45a2cef0b5ff5c3f4f070a7bc842b472cb1a49b229aafbdaebb6951c9e79ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY0NWEyY2VmMGI1ZmY1YzNmNGYwNzBhN2JjODQyYjQ3MmNiMWE0OWIyMjlhYWZiZGFlYmI2OTUxYzllNzllZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY0NWEyY2VmMGI1ZmY1YzNmNGYwNzBhN2JjODQyYjQ3MmNiMWE0OWIyMjlhYWZiZGFlYmI2OTUxYzllNzllZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIzZTIwMDM3OGQwYTI5OTc1NmFiODgxNjU4ODFmMjA1NDNlZDE0OTliMzIwNzM4M2I2MTI1M2ZmYmIxMjZiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTYwN2Y5N2YwOTBkMTBlM2M5NmYzNTFjZmZiNmE0YmYzY2Q2ZjhkYzhjMzA5YWFlMTMwMjJjN2E3MjUwMTk1NyJ9"
         }
       ]
@@ -173,7 +173,7 @@
       "statement": "A way back to an earlier step or the same one has to count attempts after a failed gate, or name in ends_by what ends it.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L228-L231",
+          "resource": "repo://scripts/validate_lifecycle.py#L229-L232",
           "version": "repo-lines-v1:sha256:f4d2d649dbfe4918f27e81086d2e972fa2cafc54809aebeed878062b3c3b564b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFhMjZlNTNlY2UxMTNlNzQ2ZDg4YjE4ZjdmOTVjZGZhZDQzOTMyNjZmNGRmZTcxNzI2YjE5MmRjZDZhMTUxNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFlOTIzMjk3NmJiNzk3N2NiYTUyMDFiYWZkMWE5NmU4YmMyMDM0ZDJjZmNlNTRiYzI5NGUwZjQ3YWQwOGE1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGNlMGI3N2YzNjA5OWU2OGZjZGI4ZmE4OGI4NzcxYzcyZTk1ZDFmYzUyZWNjYjBkZWE1NWI3MTFlM2QyZGFiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWE3MjBmNTc4MWZhNDczMTUxNWFhN2NmOTM2MWI4Y2NkMTg4Y2NiNDcxMjc2ODFkZjJjYTI5OTkzOWY0MzYwOSJ9"
         }
       ]
@@ -193,7 +193,7 @@
       "statement": "The gate of a step has to name the rules that GATES lists for it.",
       "evidence": [
         {
-          "resource": "repo://scripts/validate_lifecycle.py#L491-L493",
+          "resource": "repo://scripts/validate_lifecycle.py#L492-L494",
           "version": "repo-lines-v1:sha256:fa0cfdacc4caab01d478a9f7e01f0144064cd1e7019aa9b6030baec027fbc850:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRiYWEyMjgyZWM1NzI4ZmYyOTg0Yzg5MTAzZWYzODI0YmY5MGEyYzZlYWQzZGJkMTQxYTY3NTUxOGM4M2JkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGYzMjlhNDVlM2ZlMDI3Mzc4OTIxOGJjOGI0Y2U1NTc2N2Y2NzRiNDI5NWMzODQ5MTVkNTJkMDUyMDM1Y2FmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWJmM2ZjZDA3YjAwZmUzMTdiNWE0MDZlZjVhMjczNDgzMTg3ZDcwMTQ4Yjk5OThhNGRiMzc2NjFjNTI3ODYxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFkMmMyZDQyMDMyM2Q3MzA3ZmZhYjdhODU3ZmY2MzU0NjE2MWMyZDgxM2NlNWFjNWIxZTMxNTBiMzhkNWY4OCJ9"
         },
         {
@@ -201,10 +201,24 @@
           "version": "repo-lines-v1:sha256:97451cd6de3b43c22ec5e67760f3f36962dc873b0d5e3292d82ef85bae7f5a92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkZmVmM2NjNTlmZmFiYmY5NTk0ODM2MTg3Nzg1MzQ4Mzc0Yjc2ZTVmMDZmNTY4YzBkOWY1ZDlkOWYzMmRkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkMTU5MDQxODhlZTA3ZmIyNDUyMTc5NjBlNGU5YjJhZTA3NTlhYTViYTc2ZmMyMjlhMDE2MmMzODJkOWUxY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2N2UxNjJiNmY5YmIwMGZkYTFkOWQ5NzU0NWQxZTM0MDEwNTU1ZGU4ZGM1NDFhYzAwY2ZmNTk3MjQwNDFhYjcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_07ea045bbc5d41f69242948d62e6e0e2",
+      "statement": "A trigger for asking Human_Operator has to name the rules that ASKED lists.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L495-L496",
+          "version": "repo-lines-v1:sha256:61247f2240fb8023a8e85c64eefc46146116c51219f24d8733a6360809863e79:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWUwMWZiYmM3ODEyZmNjZGJiM2U5NjY3MmI1NmQyZWI5Yjg0ODAyYTg1MzZmNWU5MzVhZGE0ZjY0YzNlYThkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGExMjBkZTg5YjgyZTYxNzdmMmIwZjgzMzk1ZjY3OGYxYTcyNGNiYWY3NzIzMGNjNDMwOTU5YjliYjU0OWY2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmEwY2ZkYWNjNGNhYWIwMWQ0NzhhOWY3ZTAxZjAxNDQwNjRjZDFlNzAxOWFhOWI2MDMwYmFlYzAyN2ZiYzg1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFkMmMyZDQyMDMyM2Q3MzA3ZmZhYjdhODU3ZmY2MzU0NjE2MWMyZDgxM2NlNWFjNWIxZTMxNTBiMzhkNWY4OCJ9"
+        },
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L86-L86",
+          "version": "repo-lines-v1:sha256:dc8b38bacd9c683b14b15c5d8dcae97a4ca21bfac2a466149bcca3d6d20ec035:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM4YjM4YmFjZDljNjgzYjE0YjE1YzVkOGRjYWU5N2E0Y2EyMWJmYWMyYTQ2NjE0OWJjY2EzZDZkMjBlYzAzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM4YjM4YmFjZDljNjgzYjE0YjE1YzVkOGRjYWU5N2E0Y2EyMWJmYWMyYTQ2NjE0OWJjY2EzZDZkMjBlYzAzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjI4NGJmNTRkMmE2ZjRlM2NhZjQ3ZDVmNDVlYjAxYTY2NDMzNWFlMDFiMmI5NTEzZjI5NTZlYjg5ZDNhMmIxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjY3ZTE2MmI2ZjliYjAwZmRhMWQ5ZDk3NTQ1ZDFlMzQwMTA1NTVkZThkYzU0MWFjMDBjZmY1OTcyNDA0MWFiNyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T17:25:54.091Z"
+    "at": "2026-12-27T17:53:13.168Z"
   }
 }

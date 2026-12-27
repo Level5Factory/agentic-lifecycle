@@ -9,7 +9,7 @@ links:
     to: concepts-lifecycle-file
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T17:25:54.091Z
+    at: 2026-12-27T17:53:13.168Z
 sources:
   - id: openwiki-source-ed7f7179a13ceb9b0f408e1d
     resource: repo://scripts/validate_lifecycle.py
@@ -41,7 +41,7 @@ The first is for this repository. The second also checks the record of a project
 | `check_artifacts` | Each file has a producer, a user, one folder, one owner and a template |
 | `check_permissions` | Only the owner of a folder can write there, and only those who decide gates can record a decision |
 | `check_policy` | Each step has a way out after repeated failures and after a budget is used up |
-| `check_references` | Each step that a section with rules names with three numbers, such as 2.3.1, exists, and so does each dotted name in the file that begins like a section. The gate of a step names the rules that `GATES` lists for it |
+| `check_references` | Each step that a section with rules names with three numbers, such as 2.3.1, exists, and so does each dotted name in the file that begins like a section. The gate of a step names the rules that `GATES` lists for it, and a trigger for Human_Operator those in `ASKED` |
 | `check_backlog`, `check_branch_cleanup`, `check_review_standard`, `check_improvement`, `check_documents`, `check_prompts` | Their sections are whole and fit the forms, prompts and permissions that belong to them, as far as a program can see that |
 
 **Core rules** get the most attention. `BARRIERS` names three steps that nothing may go around. For each, the script takes the step out and looks whether what lies behind it can still be reached, in the whole flow and in each profile.

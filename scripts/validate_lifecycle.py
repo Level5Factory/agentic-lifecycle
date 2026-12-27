@@ -83,6 +83,7 @@ GATES = {  # what the gate of a step has to name
     "4.1": ["review_standard.evaluation", "improvement.measures", "document_lifecycle.measures"],
     "4.2": ["backlog_policy.triage", "branch_cleanup.others", "review_standard.follow_up", "review_standard.changes", "improvement.retrospective", "document_lifecycle.keep_true"],
 }
+ASKED = ("document_lifecycle.publish", "document_lifecycle.withdraw", "adoption.tools.another_machine")  # rules that ask Human_Operator, and which only a trigger lets an agent ask
 LOOP_ENDS = {"person", "wait", "cap", "list", "service"}
 CONTEXTS = ("stage", "role", "task", "situation")
 CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
@@ -491,6 +492,8 @@ def check_references(doc, steps):
     for step_id, names in GATES.items():
         gate = steps.get(step_id, {}).get("exit_gate", "")
         yield from (f"{step_id}: the gate does not ask for {name}" for name in names if name not in gate)
+    triggers = " ".join(doc["escalation_and_retry_policy"]["human_in_the_loop_triggers"])
+    yield from (f"human_in_the_loop_triggers does not name {name}" for name in ASKED if name not in triggers)
     templates = {template["file"]: template for template in doc["artifact_templates"].values()}
     for table in ("optional_keys", "open_maps", "may_be_null"):
         for file, keys in doc["flow_rules"][table].items():
@@ -563,12 +566,9 @@ def check_documents(doc, steps):
         yield f"document_lifecycle has no {name}"
     if set(entry["kind"].split(" | ")) != set(rules.get("kinds") or {}):
         yield "document_plan and document_lifecycle.kinds name different kinds"
-    for key in ("reader_test", "rests_on", "checked_at", "look_again_at"):
+    for key in ("reader_test", "ticket", "rests_on", "checked_at", "look_again_at"):
         if key not in entry or not any(key in text for _, text in strings_in(rules)):
             yield f"document_plan and document_lifecycle do not both have {key}"
-    for name in ("publish", "withdraw"):
-        if not any(f"document_lifecycle.{name}" in text for text in doc["escalation_and_retry_policy"]["human_in_the_loop_triggers"]):
-            yield f"human_in_the_loop_triggers does not name document_lifecycle.{name}"
 
 
 def check_prompts(doc, steps):
