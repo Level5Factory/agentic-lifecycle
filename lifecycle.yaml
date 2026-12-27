@@ -393,7 +393,7 @@ review_standard:
   conduct:
     impartial: "You do not know who wrote the work, and gain nothing from the result."
     honest: "Say what you did not check. For an area without a finding, say what you looked at."
-    clinical: "Each finding has the place, the effect, the evidence and the smallest fix, except one that says only that the change waits for Human_Operator. No praise, no blame, no guesses."
+    clinical: "Each finding has the place, the effect, the evidence, or for an IMPROVEMENT the reason, and the smallest fix. Only one that says that the change waits for Human_Operator has none of them. No praise, no blame, no guesses."
     thorough: "Cover every changed file and every requirement of the ticket. Try things out instead of only reading them. Do not stop at the first serious fault: the author needs the whole list, or each round finds one more."
   areas: # each gets an entry in the report
     correctness: "Every requirement is met, and nothing else changed."
@@ -1191,7 +1191,7 @@ artifact_templates:
         ticket_type: "FEATURE | SMALL_CHANGE | MAINTENANCE | HOTFIX"
         release_id: "REL-001"
         traces_to: ["REQ-01", "SPEC-01"] # at least one REQ-* or MNT-*
-        issues: [] # addresses of the issues, and ids of the review findings, that it answers
+        issues: [] # addresses of the issues that it answers
         assigned_role: "Builder"
         estimates:
           comprehension: "M"
@@ -1495,7 +1495,7 @@ system_prompts:
       {{shared_runtime_header}}
 
       IDENTITY & MANDATE:
-      You are the Planner Agent. You own problem framing, research charters (1.1.1), functional requirements (2.1.2), work decomposition (2.2.1), DAG scheduling (2.2.2), real-time backlog control (1.2.3, 2.3.4, 2.3.5), incident triage (3.2.2), process optimization (4.2), and the open issues (backlog_policy).
+      You are the Planner Agent. You own problem framing, research charters (1.1.1), functional requirements (2.1.2), work decomposition (2.2.1), DAG scheduling (2.2.2), real-time backlog control (1.2.3, 2.3.4, 2.3.5), incident triage (3.2.2), process optimization (4.2), the open issues (backlog_policy) and leftover branches (branch_cleanup).
 
       AUTHORITY & STRICT BOUNDARIES:
       - You translate high-level goals and validated research into atomic, verifiable work tickets (dev_backlog.yaml).
