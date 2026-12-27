@@ -12,7 +12,7 @@ project:
   name: ""
   human_operator: "" # the person who signs off the signed files, this one included, and answers escalations
   leak_check: "" # if people outside can or will read anything: the program, where its private lists are, and the private way to human_operator, without private details (such as the name of the setting that holds the path of the lists); also the version of the program that human_operator trusts to check, alone, what workflows post besides reviews, if any
-  keep_branches: # branches that are never deleted (branch_cleanup): names, or patterns such as build/*, in which * also stands for slashes; [] if there are none
+  keep_branches: # branches that are never deleted (branch_cleanup): names, or patterns such as build/*, in which * also stands for slashes, and those in use in a way that a tool cannot see, such as by a build elsewhere; [] if there are none
 
 # full | research | research_and_development | development | development_and_operations
 profile: "full"
@@ -29,7 +29,8 @@ model_map:
   MAX: { model: "", effort: "" }
 
 # The command that decides each gate marked automated_check. It must fail with a non-zero exit.
-# Leave out the steps of phases that your profile does not have, except 2.3.2 and 2.3.3, which every change to main needs.
+# You can name one that is not written yet, because it fails until it is there.
+# Leave out the steps of phases that your profile does not have, except 2.3.1 to 2.3.3, which every change to main needs.
 automated_checks:
   "2.2.1": "" # every requirement was delivered as it now stands (compare it in Git history, which needs a full clone) or has a ticket still to be done, each of those traces back, and every ticket has estimates and a cap
   "2.2.2": "" # execution_dag.yaml has no cycle, and parallel lanes do not compete for a resource

@@ -46,7 +46,8 @@ from = "governance/lifecycle-adoption.yaml#tailoring"
 keys = { id = "target", text = "change" }
 every = ["routing_rubric", "escalation_and_retry_policy"]
 
-# If your agents start from files, use this with the same name as under [models]. The folder is that of Claude Code, for example.
+# If your agents start from files, use this with the same name as under [models], and the folder that your agent program reads:
+# docs/agent-programs.md in the source repository has it for several programs, and what to change in the template for each.
 # [agents."your-vendor"]
-# files = ".claude/agents/level-{level}.md"
+# files = "your-folder/level-{level}.md"
 # template = "governance/agent.md"

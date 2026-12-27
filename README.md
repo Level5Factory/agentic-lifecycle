@@ -20,6 +20,8 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
 ## Follow it in your project
 
+Any agent can do this, whichever lab made its model and whichever program runs it, and one project can mix them. It needs to read and write files and to run commands, Git among them. Where the lifecycle asks for a new session, that is a conversation that knows nothing of the others. If your program cannot start one, you or a script do. [Agent programs and models](docs/agent-programs.md) says where Claude Code, Codex, Gemini CLI and OpenCode look for what this page asks for, and what we tried with agents of more than one lab.
+
 1. **Copy the files** into `governance/` in your project. Set `REF` to a commit or version tag of this repository, so that later changes here never reach you by surprise. A version that ends in `-dev` is unfinished and still changes: take the one before it, and follow its README.
 
    ```sh
@@ -41,7 +43,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    | `development` | A known problem to build, released but not operated | 0, 2, 4 |
    | `development_and_operations` | A known problem to build and run as a service | 0, 2, 3, 4 |
 
-3. **Check it**, from the root of your project, now and in CI. This needs Git, Python 3.10 or later and PyYAML. It finds a copy that someone edited or that never was on `main` here, an inconsistent lifecycle, and an incomplete record. It runs the validator from this repository, not from yours. If it fails without a message, `ref` is not on `main`.
+3. **Check it**, from the root of your project, now and in CI, or in whatever else runs your checks. This needs Git, Python 3.10 or later and PyYAML. It finds a copy that someone edited or that never was on `main` here, an inconsistent lifecycle, and an incomplete record. It runs the validator from this repository, not from yours. If it fails without a message, `ref` is not on `main`.
 
    ```bash
    SRC=$(mktemp -d)
@@ -55,7 +57,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
 
    It cannot tell whether a reason under `tailoring` is a good one. A person has to read those.
 
-4. **Tell your agents.** Put this in the file they read at the start of a session, such as `CLAUDE.md` or `AGENTS.md`:
+4. **Tell your agents.** Put this in `AGENTS.md`, which the programs of many labs read at the start of a session. If yours reads [another file](docs/agent-programs.md), let that one point to it. For Claude Code, also write a `CLAUDE.md` with the line `@AGENTS.md`. If it reads none, start each session with this text:
 
    ```markdown
    This project follows governance/lifecycle.yaml with the profile in
@@ -79,7 +81,7 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    shows its two levels.
    ```
 
-5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`).
+5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`). If you already have requirements, a specification or a design, take them through steps 2.1.2, 2.1.3 and 2.2.3 before your first release.
 
 The numbers in the templates, such as budgets, latency targets and the 30-day retrospective cadence, are examples. Set your own at step 0.3.
 
@@ -88,12 +90,12 @@ The numbers in the templates, such as budgets, latency targets and the 30-day re
 1. **The author proves the tests.** At least one fails without the change, and together they catch most small faults put into it (2.3.1).
 2. **A stranger attacks it.** A new session gets the diff, the ticket and the rules, but none of the author's reasoning. It covers nine areas, from corner cases to secrecy (`review_standard`). It can block the change. It cannot approve it (2.3.2).
 3. **Checks decide.** Build, tests, coverage, scans, size and protected paths must all pass on the exact commit. No agent can overrule them (2.3.3).
-4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, its review is disputed, or you stopped its work before.
+4. **The merge is automatic.** Nobody is asked, unless the change touches a protected path such as CI, lockfiles or the rules for agents, is too large, removes tests, its review is disputed, or you stopped its work before. If you want to be asked less, shorten `needs_human_operator` in `qa_policy.yaml`. What that costs stands beside it in `lifecycle.yaml` (`artifact_templates.qa_policy`). Signed files always need you.
 5. **A broken main is restored first.** Then the ticket starts again with the failure log. After repeated failures, or if a commit that went around the gate needs your decision, merging stops until you have decided (`Class_E_Broken_Main`).
 
 The limits are in `qa_policy.yaml`. Records of work, such as plans and logs, need no review, but pass the checks too.
 
-The merge bot that does all of this does not exist yet, so nothing enforces it. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
+What the merge bot has to check and do is specified in [`specs/merge-gate.md`](specs/merge-gate.md). Where that differs from `lifecycle.yaml`, `lifecycle.yaml` applies. The bot does not exist yet, so nothing enforces this. Until it does, agent sessions do its work from the commit on that you name as its start, as `adoption.without_a_merge_bot` describes: one reviews, one that neither wrote nor reviewed the change merges, and your CI runs the checks. Whoever blocks, defers or cancels a ticket turns its open change back into a draft.
 
 ### How the backlog is cleared
 
@@ -101,7 +103,7 @@ A free agent finishes what is furthest along and takes the next piece, without a
 
 The Planner closes an issue at once when it is done, a duplicate, obsolete or not wanted, and says why. At every retrospective they go through the issues that have no ticket and wait for nothing, as far as the budget goes. A fault that is still there is never closed to make the list shorter. Only you can decide against such a fault, or against something that you or a member of the project asked for. You are asked as one list in each retrospective, and only about those that the Planner would close, that nobody can repeat, or whose ticket you cancelled. Of anything that may be a security problem or a leak you hear at once and in private.
 
-Branches are cleared too (`branch_cleanup`). One goes when its change is merged and nothing uses it any more. All others stay, and you are asked once about those that nobody works on.
+Branches are cleared too (`branch_cleanup`). One goes when its change is merged, nothing was added since and nothing uses it any more. This starts once you have listed the branches to keep (`project.keep_branches`). All others stay, and you are asked once about those that nobody works on.
 
 The rule for issues is `backlog_policy`. [`specs/issue-list.md`](specs/issue-list.md) describes a tool that finds the issues to look at. It does not exist yet.
 
@@ -111,20 +113,20 @@ Every step, issue and ticket has two levels, `comprehension` for working out wha
 
 A level says how hard the work is, not which model does it. Your adoption record says that, so it fits a vendor with one line of models as well as one with six, or a mix of several. Values to start with:
 
-| Level | Four models | Three models | Two models | One model | Claude, for example, in December 2026 |
-| --- | --- | --- | --- | --- | --- |
-| `L` | smallest | smallest | small | lowest effort | `haiku`, effort `low` |
-| `M` | second | middle | small, more effort | low effort | `opus`, effort `medium` |
-| `H` | third | largest | large | high effort | `opus`, effort `high` |
-| `MAX` | largest | largest, more effort | large, more effort | highest effort that still helps | `opus`, effort `xhigh` |
+| Level | Four models | Three models | Two models | One model |
+| --- | --- | --- | --- | --- |
+| `L` | smallest | smallest | small | lowest effort |
+| `M` | second | middle | small, more effort | low effort |
+| `H` | third | largest | large | high effort |
+| `MAX` | largest | largest, more effort | large, more effort | highest effort that still helps |
 
-If two levels would get the same, leave out the lower one. If you want more than four, add your own. More models do not always cost less, though. Claude has four lines of them, and the example uses two. In [Anthropic's own measurements](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence) of the versions before, `opus` at `medium` solved about 5 in 100 more coding tasks than `sonnet` at `high`, for about twice the cost. So `sonnet` at `high` is the first thing to try for `M`. At `low`, `opus` found far fewer of the faults hidden in a code base than at `medium`.
+If two levels would get the same, leave out the lower one: two models without a setting for effort become `M` and `MAX`. If you want more than four, add your own. More models do not always cost less, though. There are [examples with the models of two labs](docs/agent-programs.md#models-to-start-with).
 
 Nobody has shown yet what this saves in a real project, so measure it: `run_with` in the backlog records what did the work, and the retrospective compares what an accepted ticket cost.
 
 **Issues** show their two levels where your platform has room for them. On GitHub, for example, these are labels: `for l in L M H MAX; do gh label create "comprehension: $l"; gh label create "action: $l"; done`
 
-**Agents** get their model when they are started, and [`models.py`](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/111bb05b59d04dca31cad6526502ed8442172b4c/docs/models.md) says which one, from these rules and your record. It asks no model itself, and needs Python 3.11 or later and PyYAML. Put your vendor's name into `governance/models.toml`, and try it from the root of your project:
+**Agents** get their model when they are started, and [`models.py`](https://github.com/Level5Factory/common-agent-infrastructure-operations/blob/111bb05b59d04dca31cad6526502ed8442172b4c/docs/models.md) says which one, from these rules and your record. It asks no model itself, and needs Python 3.11 or later and PyYAML. Put the name of your vendor, or of the program that starts your agents, into `governance/models.toml`, and try it from the root of your project:
 
 ```sh
 python3 governance/models.py 2.3.1 H,M --role Builder --settings governance/models.toml
@@ -132,7 +134,26 @@ python3 governance/models.py 2.3.1 H,M --role Builder --settings governance/mode
 
 It cannot apply what you write under `tailoring`. So if that changes the levels of a step or of `leak_check`, the roles of a step, who decides its gate, or `deciders_at_least`, write that into `governance/models.toml` too, and say so in the entry, because the answers for that step show it as `not taken into account`.
 
-If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A level with another `vendor` gets a file too, but it works only if that program can start the model. If it cannot, use the program of that vendor. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
+If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too, and the folder that [your agent program](docs/agent-programs.md#a-file-for-each-level) reads. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format depends on the program too. When you write `autonomy_matrix.yaml` at step 0.3, add that folder to the `write_paths` of Governance. A level with another `vendor` gets a file too, but it works only if that program can start the model. If it cannot, use the program of that vendor. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide.
+
+### Only what a step needs
+
+The whole file takes about 35,000 tokens, and an agent at one step needs about an eighth of it. [`scripts/guide.py`](scripts/guide.py) writes the same text in parts, each with a note for which step, role and situation it is. [prompteng](https://github.com/Level5Factory/prompt-engineering) then puts the parts for an agent's place in front of its message. This is optional. After step 3, in the root of your project:
+
+```sh
+pip install pyyaml git+https://github.com/Level5Factory/prompt-engineering@2c56b0d507cd67c5aafd0b8e22580480c3615e2a # v0.1.0a1
+[ -e prompteng.toml ] || cp "$SRC/templates/prompteng.toml" .
+python "$SRC/scripts/guide.py" governance/lifecycle.yaml governance/lifecycle.md --adoption governance/lifecycle-adoption.yaml
+prompteng split governance/lifecycle.md --name lifecycle
+prompteng prepend -c stage=2.3.1 -c role=Builder -c task=TKT-007 --session ticket-7-builder-1 "Implement ticket 7."
+prompteng prepend -c situation=Class_B_Gate_Failure.attempt_1 --session ticket-7-builder-1 "The tests failed: $(tail -c 50000 failure.log)"
+```
+
+- **Start each agent** in a session of its own with what the fifth command prints. The last one adds only what is new, so every new conversation needs a new name after `--session`, also one that goes on with the same ticket.
+- **In the file that your agents read** (step 4), replace the lines from "Read `flow_rules`" to "when a gate fails" with: "The parts of the lifecycle for your step stand at the top of your message. Look up in governance/lifecycle.yaml what they name and do not show. If they are not there, read `flow_rules`, your step and your role in that file before you do anything, and `escalation_and_retry_policy` when a gate fails."
+- **Options of `guide.py`:** once `autonomy_matrix.yaml` is signed, add `--permissions governance/autonomy_matrix.yaml`. In a project that nobody outside can read, add `--private`.
+- **In CI**, run `guide.py` with the same options and `--check`, and then `prompteng split --check`.
+- **`prompteng.toml`** says that the parts stand in `governance/prompts/`, which is protected like all of `governance/`. Add the file itself to `protected_paths` in `qa_policy.yaml`. If you had one before, copy the names under `[context]` into it, let `budget` be at least 50000, and protect the folder that `library` names there.
 
 ### Before anything becomes public
 
@@ -154,7 +175,7 @@ The retrospective, step 4.2, asks each project what went wrong. Faults in the li
 2. Changes `lifecycle.yaml`, and the validator too if it should have caught the fault.
 3. Records the change and its reason in [`CHANGELOG.md`](CHANGELOG.md), and raises the version.
 4. Has the change reviewed as `review_standard` says, in separate sessions that see only the diff, the request and the rules. The findings and what became of them go in [`verification/reviews`](verification/reviews), and the decision in [`audit_logs/gate_log.yaml`](audit_logs/gate_log.yaml).
-5. Marks the pull request ready. The [workflow](.github/workflows/review-and-merge.yml) then has it reviewed once more, and merges exactly the commit for which that review and every check have passed. Where it cannot, a session uses the command of [the shared set-up](https://github.com/Level5Factory/agent-infrastructure-operations#review-and-merge), which merges nothing else either. The maintainer asked for this on 2026-12-22, and on 2026-12-27 for every change, also to CI, lockfiles and rules for agents, and of any size. They can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3.
+5. Marks the pull request ready. The [workflow](.github/workflows/review-and-merge.yml) of this repository, which a project does not copy, then has it reviewed once more by a Claude model, and merges exactly the commit for which that review and every check have passed. Where it leaves such a change open, for example because GitHub had a fault, a session that neither wrote nor reviewed the change uses the command of [the shared set-up](https://github.com/Level5Factory/agent-infrastructure-operations#review-and-merge), which merges nothing else either. The maintainer asked for this on 2026-12-22, and on 2026-12-27 for every change, also to CI, lockfiles and rules for agents, and of any size. They can take it back at any time. It is no signature and replaces none: `lifecycle.yaml` is the product here, and becomes a signed file in a project that copies it. `CR-02` holds there, so a new version binds nobody before that project's Human Operator has signed it at step 0.3.
 
 | Version part | Raised when |
 | --- | --- |
