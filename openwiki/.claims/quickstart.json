@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3e384fcb6e9c3429069e3872a19ea7bc2bf7b83f301028b468113ca9ac88c3b1",
+  "pageVersion": "sha256:66f0c0340c7620601389d97ecdb70107615e737fcb773fe3250f2a6dd25110ce",
   "claims": [
     {
       "id": "claim_5aa06c83f8e0495fb632cc9b8922ed4e",
@@ -27,8 +27,8 @@
       "statement": "The rules can be followed by any agent that can read and write files and run commands.",
       "evidence": [
         {
-          "resource": "repo://lifecycle.yaml#L324-L324",
-          "version": "repo-lines-v1:sha256:3ebe99840bdf7be40a3b71389856a33c85697ce050b2630eeee02563a7bf9212:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQyMzg1MmVjODNkYTE2NmRiYjgyOTQ5YTdlZjg3YmM0YjNhNThkYTUxOTRhODgyM2VkYWQ5YTZmYzViNTVjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDY0ZGRkMzQ5NDc5OTU5ODRiYTdkNDdjNzY1ZjI2NDU5MGJhMGU2YjhiYzdlZmZiYjY4MzcyYzRjMDY2ZTA5NiJ9"
+          "resource": "repo://lifecycle.yaml#L331-L331",
+          "version": "repo-lines-v1:sha256:3ebe99840bdf7be40a3b71389856a33c85697ce050b2630eeee02563a7bf9212:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQyMzg1MmVjODNkYTE2NmRiYjgyOTQ5YTdlZjg3YmM0YjNhNThkYTUxOTRhODgyM2VkYWQ5YTZmYzViNTVjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGY5YTljZTg0ZDI2ZDFhODg2YzgyZTQ1NmYyMjY3YmUxNzc2MDUzYjcyMmQxNmM5YjM3MGFjNDEwZTEyODdjYiJ9"
         }
       ]
     },
@@ -69,6 +69,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T16:05:05.984Z"
+    "at": "2026-12-27T18:30:15.742Z"
   }
 }

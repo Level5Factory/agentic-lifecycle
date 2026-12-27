@@ -1,5 +1,6 @@
 """scripts/guide.py on the real lifecycle.yaml: everybody gets what they need, and nothing gets lost."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -118,6 +119,15 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "effectiveness": "4.1",
         "look_back": "4.2",
         "shared_work": "2.2.3",
+        "starts: \"Nothing here": "1.1.1 1.3.1 1.3.2 2.1.1 2.2.1 2.3.1 2.4.2 3.2.2",
+        "PUBLICATION: \"A paper": "1.1.1 1.3.1 2.1.1 2.2.1 2.3.1 3.2.2",
+        "plan: \"When": "1.1.1 2.1.1 2.2.1 3.2.2",
+        "write: \"DOC": "1.3.1 2.3.1 2.4.2 3.2.2",
+        "check: \"A session": "1.3.1 2.3.2 2.4.2 3.2.2",
+        "publish: \"At 1.3.2": "1.3.1 1.3.2 2.4.2",
+        "keep_true": "2.3.1 2.3.2 4.2",
+        "correct: \"DOC": "4.2",
+        "age: \"Documents": "4.1",
         "gate_decided_by": " ".join(STEPS),
     }.items(),
 )
@@ -281,6 +291,15 @@ def test_the_rule_against_leaks_can_wait_for_its_words_in_a_private_project():
     words = next(re.findall('when="(.*?)"', line) for line in g.write(TEXT, private=True).splitlines() if 'when="publish"' in line)
     assert words == ["publish", "public", "push", "issue", "leak", "secret"]
     assert "already_out:" in given("4.2", "Planner", guide=guide)  # it writes reports there that leave the project
+
+
+def test_the_guide_is_the_same_on_every_run(tmp_path):
+    texts = set()
+    for seed in ("1", "2", "3"):
+        out = tmp_path / f"{seed}.md"
+        subprocess.run([sys.executable, ROOT / "scripts" / "guide.py", ROOT / "lifecycle.yaml", out], check=True, env={**os.environ, "PYTHONHASHSEED": seed})
+        texts.add(out.read_text(encoding="utf-8"))
+    assert len(texts) == 1
 
 
 def test_an_agent_is_told_what_it_may_do_and_where_its_work_goes():

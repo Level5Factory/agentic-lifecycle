@@ -20,3 +20,13 @@ expect = "2 or more. With fewer, the rules that nobody named get shorter, or go"
 watch = "How much more text a step brings, and what projects say about it"
 since = 2026-12-27
 look = 2027-03-28
+
+[[bet]]
+what = "The rules in `document_lifecycle` of lifecycle.yaml"
+because = "Agents often report what is not so, and documents fall behind the code (`documents` in evidence.yaml). In a trial of our own, all six reviews found all 11 faults planted in a guide, with these rules and without them. So they may add little to a review, and more where nobody reviews"
+count = "Projects in which `document_plan.yaml` showed that a document was missing, wrong or no longer needed. Ask each one that has the file"
+before = "0, because no project has the file"
+expect = "2 or more. With fewer, the section gets shorter, or goes"
+watch = "How much more text a step brings, what it takes to keep the entries up to date, and entries that nobody looked at again"
+since = 2026-12-27
+look = 2027-03-28

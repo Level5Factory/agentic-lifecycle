@@ -9,7 +9,7 @@ links:
     to: concepts-lifecycle-file
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:54:13.230Z
+    at: 2026-12-27T18:30:04.710Z
 sources:
   - id: openwiki-source-cfac8d9a1ab0ff13d5f9057b
     resource: repo://lifecycle.yaml
@@ -25,11 +25,11 @@ This is the part of [the lifecycle](../concepts/lifecycle-file.md) with the most
 ## The way of a change
 
 1. **Implementation, 2.3.1.** The Builder writes the code and the tests. If the change has both, at least one test has to fail with the new code taken away. The tests also have to catch a share of small faults that a tool puts into the code.
-2. **Independent review, 2.3.2.** A new session gets the change, the ticket, the specification and the rules. It never sees the author's reasoning. It covers the nine areas of `review_standard`, and only a finding with the severity `BLOCKING` holds up the change.
+2. **Independent review, 2.3.2.** A new session gets the change, the ticket, the specification and the rules, and in a project with `document_plan.yaml` also that file, what the documents concerned rest on, and the standard for writing. It never sees the author's reasoning. It covers the nine areas of `review_standard`, and only a finding with the severity `BLOCKING` holds up the change.
 3. **Merge, 2.3.3.** Every check in `qa_policy.yaml` has to pass on the change as it would be on the current main. The file from the last settled commit counts, not the one in the change. Protected paths, too large a change and removed tests also need the person, unless the project has taken that out. A signed file, or one generated from it, always does.
 4. **On main.** The checks run once more, except the two that need a change to look at. A commit about which nothing is open is **settled**, and only onto such a commit may the next change be merged.
 
-A finding closes when a new review repeats its evidence on a changed commit and finds it gone, or when the person dismisses it. The author can dispute it, but not close it.
+A finding closes when a new review repeats its evidence on a changed commit and finds it gone, or when the person dismisses it. The author can dispute it, but not close it. One that says only that the change waits for the person is closed by nobody else.
 
 **Records**, such as plans, logs and reports, need no ticket and no review, because the gate of the step that wrote them decides about them. They pass the checks of 2.3.3 like any other change. A file that is protected is never a record.
 

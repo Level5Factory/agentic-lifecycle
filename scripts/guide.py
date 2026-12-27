@@ -47,13 +47,19 @@ ALSO = {
     "improvement.alternatives": ["1.2.2", "2.1.3"],
     "improvement.progress.before": ["1.2.2", "2.1.3", "2.2.3"],
     "improvement.verification_methods": ["2.3.1"],
+    "document_lifecycle.starts": ["1.1.1", "1.3.1", "1.3.2", "2.1.1", "2.2.1", "2.3.1", "2.4.2", "3.2.2"],
+    "document_lifecycle.kinds": ["1.1.1", "1.3.1", "2.1.1", "2.2.1", "2.3.1", "3.2.2"],
+    "document_lifecycle.write": ["1.3.1", "2.3.1", "2.4.2", "3.2.2"],
+    "document_lifecycle.check": ["1.3.1", "2.4.2", "3.2.2"],
+    "document_lifecycle.publish": ["1.3.1", "1.3.2", "2.4.2"],
+    "document_lifecycle.correct": ["4.2"],
     "routing_rubric.tiers": ["2.2.1"],
     **{f"review_standard.{rule}": ["4.1", "4.2"] for rule in ("areas", "severity")},
     **{f"Class_E_Broken_Main.{rule}": ["2.3.3"] for rule in ("settled", "order", "requested_revert", "circuit_breaker")},
 }
 WORDS = {  # what only a word in the message brings
     "flow_rules": "root file", "adoption": "adopt", "backlog_policy": "backlog", "routing_rubric": "model",
-    "branch_cleanup": "branch", "review_standard": "review", "contexts": "context", "improvement": "improve",
+    "branch_cleanup": "branch", "review_standard": "review", "contexts": "context", "improvement": "improve", "document_lifecycle": "document",
 }  # fmt: skip
 FAILURES = ("escalation_and_retry_policy", "failure_taxonomy")
 OF_A_FILE = ("optional_keys", "open_maps", "may_be_null")  # given with the form of that file
@@ -179,7 +185,7 @@ def roles(guide):
         items = list(protocol(lines, guide.steps))
         guide.add(f"role={role} kind=guardrail", role, f"{before}{heading}{bullets(item for at, item in items if at is None)}\n\n{after}\n{limits}")
         for at, item in items:
-            for step_id in at or ():
+            for step_id in sorted(at or ()):
                 guide.name(item, step_id)
         for step_id in guide.steps:
             if mine := [item for at, item in items if at and step_id in at]:

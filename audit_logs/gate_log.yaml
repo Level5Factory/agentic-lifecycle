@@ -895,3 +895,69 @@ entries:
     reason: "One BLOCKING finding: the new key other_machines asked for what a public project keeps private"
     evidence: ["verification/reviews/4.0.0.yaml#release", "https://github.com/Level5Factory/agentic-lifecycle/pull/30"]
     decided_at: "2026-12-27T17:01:53Z"
+  - gate_id: "GATE-082"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 30"
+    commit: "1b908bf05ea113158b334b636b964f933f81831b"
+    attempt: 2
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as cefe22d by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#release", "https://github.com/Level5Factory/agentic-lifecycle/pull/30"]
+    decided_at: "2026-12-27T17:12:22Z"
+  - gate_id: "GATE-083"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "cad6009f575ca7a0cdd28f3aabca334c388ff698"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: version 4.1.0 would have made projects change their files"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T17:37:16Z"
+  - gate_id: "GATE-084"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "822648370fff6e159edfbbedb98add12672951bc"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "Two BLOCKING findings: a rule about documents for projects without a plan, and a criterion about a document that one rule excused from tests and others did not"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T17:49:59Z"
+  - gate_id: "GATE-085"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "2d03c50144236ddfa60882822544c0dd2ff573b3"
+    attempt: 3
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: a ticket that is only for a document still got criteria that need an automated test"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T18:01:19Z"
+  - gate_id: "GATE-086"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "722fd1c4d6ec69a243fdae09332df573493bc194"
+    attempt: 4
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: the rule on criteria about documents also held for projects without a plan"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T18:10:55Z"
+  - gate_id: "GATE-087"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 31"
+    commit: "22bef088dd9716148de9a9bfe0150f832c6e4b19"
+    attempt: 5
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: no rule noticed text that a ticket was to add to a document and that is not there"
+    evidence: ["verification/reviews/4.1.0.yaml#documents", "https://github.com/Level5Factory/agentic-lifecycle/pull/31"]
+    decided_at: "2026-12-27T18:20:03Z"
