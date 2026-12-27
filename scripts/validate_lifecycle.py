@@ -422,7 +422,8 @@ def check_policy(doc, steps):
 def named_sections(doc):
     """What the first part of a dotted name can stand for."""
     classes = doc["escalation_and_retry_policy"]["failure_taxonomy"]
-    attempts = {"Class_B_Gate_Failure": classes["Class_B_Gate_Failure"]["recovery_ladder"]}
+    gate_failure = classes["Class_B_Gate_Failure"]
+    attempts = {"Class_B_Gate_Failure": {**gate_failure, **gate_failure["recovery_ladder"]}}
     sections = {**classes, **attempts, **doc["artifact_templates"], **doc, "isolation": all_steps(doc)["2.3.2"].get("isolation")}
     return {name: section for name, section in sections.items() if isinstance(section, dict)}
 

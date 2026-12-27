@@ -465,7 +465,7 @@ def test_a_name_that_leads_nowhere_is_found(doc, name):
     assert any(f"exit_gate mentions {name}, which" in problem for problem in v.check_lifecycle(doc))
 
 
-@pytest.mark.parametrize("name", ["flow_rules.reaching_main", "isolation.sees", "Class_B_Gate_Failure.attempt_1", "qa_policy.yaml", "qa_policy.checks.tests", "adoption.", "other.name", "see flow_rules.md", "lifecycle.ref", "qa_policy.json", "window.close", "role.role_id"])
+@pytest.mark.parametrize("name", ["flow_rules.reaching_main", "isolation.sees", "Class_B_Gate_Failure.attempt_1", "Class_B_Gate_Failure.max_retries", "qa_policy.yaml", "qa_policy.checks.tests", "adoption.", "other.name", "see flow_rules.md", "lifecycle.ref", "qa_policy.json", "window.close", "role.role_id"])
 def test_a_name_that_leads_somewhere_is_accepted(doc, name):
     step(doc, "2.2.2")["exit_gate"] = f"It holds ({name})."
     assert v.check_lifecycle(doc) == []
@@ -658,7 +658,7 @@ def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
     (("backlog_policy", "urgent"), "security scans, none older than a day, of the last settled commit on main and of what is released"),
     (("routing_rubric", "model_selection", "handing_over"), "gets only what isolation there lists for its round"),
     (("flow_rules", "gate_decided_by"), "nobody can pass it that way"),
-    (("flow_rules", "living_documents"), "Each decision of these steps, also a FAIL, goes into gate_log.yaml with content_hashes"),
+    (("flow_rules", "living_documents"), "Each decision of these steps, also a FAIL, goes into gate_log.yaml on main with content_hashes, before the change that has the new content"),
     (("backlog_policy", "urgent"), "That goes for alerts and tickets too."),
 ])
 def test_corrections_from_reviews_stay(where, words):
@@ -669,7 +669,7 @@ def test_corrections_from_reviews_stay(where, words):
 
 
 def test_corrections_from_reviews_stay_in_the_gates():
-    assert "after the last PASS of the content that it replaces, and has not failed it since" in step(LIFECYCLE, "2.3.3")["exit_gate"]
+    assert "after the commit that last changed that file on main, and has not failed it since" in step(LIFECYCLE, "2.3.3")["exit_gate"]
     assert "where outsiders can read the alert only once Human_Operator allows it" in step(LIFECYCLE, "3.2.1")["exit_gate"]
 
 

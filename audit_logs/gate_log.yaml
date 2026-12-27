@@ -631,3 +631,25 @@ entries:
     reason: "1 BLOCKING finding in the review by a separate session"
     evidence: ["verification/reviews/4.0.0.yaml#pr-13-smaller-points", "https://github.com/Level5Factory/agentic-lifecycle/pull/13"]
     decided_at: "2026-12-27T13:06:36Z"
+  - gate_id: "GATE-058"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 13"
+    commit: "75ff44fb3cf31084ae58deff517cbc6e29dd2f4b"
+    attempt: 6
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "1 BLOCKING finding in the review by a separate session"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-13-smaller-points", "https://github.com/Level5Factory/agentic-lifecycle/pull/13"]
+    decided_at: "2026-12-27T13:17:27Z"
+  - gate_id: "GATE-059"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 13"
+    commit: "efad499d349c765724ef842316ca92d564596be3"
+    attempt: 7
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 3ac6358 by a session that neither wrote nor reviewed it. Round 5 of the review was before a push and has no entry here"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-13-smaller-points", "https://github.com/Level5Factory/agentic-lifecycle/pull/13"]
+    decided_at: "2026-12-27T13:27:41Z"
