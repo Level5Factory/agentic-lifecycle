@@ -91,7 +91,7 @@ Every check also takes in `policy` and, where the last column names a reason, `a
 | MG-14 | Protected paths | `candidate`, `base` | No changed file is in `protected_paths` or `lockfile_paths`, and no submodule or symbolic link changed | `protected_paths`, `lockfile_paths` | `protected-paths` |
 | MG-15 | Append-only files | `candidate`, `base` | Existing lines are unchanged, and after them come only whole new entries. A YAML file, once read, also holds all old entries unchanged and in order, and then only new ones. With the approval, parts of the old text can be replaced by `[removed]`, and nothing else | `append_only_paths` | `blank-out` |
 | MG-16 | Reviewed | `reports`, `task`, `head`, `base` | See below | | `dismiss-<finding id>` |
-| MG-18 | Passed by its own step | `candidate`, `base` | If `functional_reqs.yaml`, `tech_spec.yaml` or `architecture_blueprint.md` changed, `gate_log.yaml` in `base` has a `PASS` of its step (2.1.2, 2.1.3 or 2.2.3) whose `content_hashes` name the new content, and the newest such entry was decided later than the newest one for the content that it replaces. | | None |
+| MG-18 | Passed by its own step | `candidate`, `base` | If `functional_reqs.yaml`, `tech_spec.yaml` or `architecture_blueprint.md` changed, in `gate_log.yaml` of `base`, the newest entry of every role that decides its step (2.1.2, 2.1.3 or 2.2.3) with `content_hashes` of the new content is a `PASS`, and the newest such entry was decided later than the newest one for the content that it replaces. | | None |
 | MG-17 | Revert on request | `candidate`, `base`, the commits to revert, `approvals` | See below. It applies only to such a revert | | `revert` |
 
 What the words mean:
