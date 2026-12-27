@@ -134,6 +134,25 @@ It cannot apply what you write under `tailoring`. So if that changes the levels 
 
 If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A level with another `vendor` gets a file too, but it works only if that program can start the model. If it cannot, use the program of that vendor. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
 
+### Only what a step needs
+
+The whole file takes about 35,000 tokens, and an agent at one step needs about an eighth of it. [`scripts/guide.py`](scripts/guide.py) writes the same text in parts, each with a note for which step, role and situation it is. [prompteng](https://github.com/Level5Factory/prompt-engineering) then puts the parts for an agent's place in front of its message. This is optional. After step 3, in the root of your project:
+
+```sh
+pip install pyyaml git+https://github.com/Level5Factory/prompt-engineering@2c56b0d507cd67c5aafd0b8e22580480c3615e2a # v0.1.0a1
+[ -e prompteng.toml ] || cp "$SRC/templates/prompteng.toml" .
+python "$SRC/scripts/guide.py" governance/lifecycle.yaml governance/lifecycle.md --adoption governance/lifecycle-adoption.yaml
+prompteng split governance/lifecycle.md --name lifecycle
+prompteng prepend -c stage=2.3.1 -c role=Builder -c task=TKT-007 --session ticket-7 "Implement ticket 7."
+prompteng prepend -c situation=Class_B_Gate_Failure.attempt_1 --session ticket-7 "The tests failed: ..."
+```
+
+- **Start each agent** in a session of its own with what the fifth command prints. The last one adds only what is new.
+- **In the file that your agents read** (step 4), replace the lines from "Read `flow_rules`" to "when a gate fails" with: "The parts of the lifecycle for your step stand at the top of your message. Look up in governance/lifecycle.yaml what they name and do not show. If they are not there, read `flow_rules`, your step and your role in that file before you do anything."
+- **Options of `guide.py`:** once `autonomy_matrix.yaml` is signed, add `--permissions governance/autonomy_matrix.yaml`. In a project that nobody outside can read, add `--private`.
+- **In CI**, run `guide.py` with the same options and `--check`, and then `prompteng split --check`.
+- **`prompteng.toml`** says that the parts stand in `governance/prompts/`, which is protected like all of `governance/`. Add the file itself to `protected_paths` in `qa_policy.yaml`. If you had one before, copy the names under `[context]` into it, let `budget` be at least 50000, and protect the folder that `library` names there.
+
 ### Before anything becomes public
 
 Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session, or another person, that did not write it (`flow_rules.going_public`). There is one exception, for what a workflow posts in a public repository from a model that was given nothing private: the program is enough for automatic reviews, and for other text once you trust it with that. If something may be out already, the agent tells you in private and writes nothing about it in public.
