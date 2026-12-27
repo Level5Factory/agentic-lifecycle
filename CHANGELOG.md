@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.0-dev
+
+Several changes are collected here, so that projects have to upgrade only once. Until `-dev` is gone from the number, use 3.0.0, at the commit that merged pull request 3. It is a major version because of the new core rule.
+
+- **Three checks before anything becomes public** (`CR-12`, `flow_rules.going_public`), asked for by the maintainer. A program with private lists, the sender's own reading, and a new session, or another person, that looks only for leaks each have to pass, on files, commit messages, comments and everything else that people outside can read. A review comes too late for this, because it takes place after the push. A leak that may be out already is told to Human_Operator in private, and nothing public points to it, no record, ticket or review report either. Human_Operator is also asked when something private is to go out, or when one of the checks cannot run. The maintainer allows one exception, for what workflows post in a public repository from a model that was given nothing private: automatic reviews need only the program, and so does other text once Human_Operator trusts the program with it. If it finds something or cannot run, only the verdict of the review is posted. A reviewer who finds something private in a change that people outside can read writes only that it waits for Human_Operator, and tells the rest to the session that started the review. Such a finding is DISPUTED from the start, only that person closes it, and until then the change is a draft and its ticket BLOCKED. Main is not restored because of a leak alone unless Human_Operator orders it. A secret now has to be reported once a commit with it was pushed, no longer when it was only committed.
+
+To upgrade a project that is public, or has a public part: write down what is private, outside the repository, and choose a program for the first check. Name further kinds of private information in `guardrail_policy.yaml` under `secrecy`, look once at what your workflows can print, stop bots that post what a model writes unless the three checks run first, or the program for what falls under the exception, and give your agents a private way to reach Human_Operator. `project.leak_check` in the adoption record says where all of this is, and the gate of 0.2 asks that the checks have run. Whoever starts a review also says whether people outside can read the change.
+
 ## 3.0.0 (2026-12-22)
 
 Review and QA for every change, from a proposal by the maintainer. It is a major version because every change except to records now passes two more steps, and two steps have new ids.

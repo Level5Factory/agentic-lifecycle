@@ -476,3 +476,25 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as ca3f4dd. Attempts 22 to 24 failed, each with a finding that verification/reviews/pr-4.yaml names"
     evidence: ["verification/reviews/pr-4.yaml#round-25", "https://github.com/Level5Factory/agentic-lifecycle/pull/4"]
     decided_at: "2026-12-22T19:03:12Z"
+  - gate_id: "GATE-044"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 7"
+    commit: "66d1bad9b95841d332dc6fb3492431587ff9d07c"
+    attempt: 5
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "3 BLOCKING findings in the review on GitHub. Attempts 1 to 4 were reviews before the change was marked ready: two failed and two passed"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-7-leaks", "https://github.com/Level5Factory/agentic-lifecycle/pull/7"]
+    decided_at: "2026-12-22T19:07:55Z"
+  - gate_id: "GATE-045"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 7"
+    commit: "49f064e16d7f3c1f3bcf5e243dfab7e31de8984b"
+    attempt: 7
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "1 BLOCKING finding in the review on GitHub, about a correction made after attempt 6, which had passed"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-7-leaks", "https://github.com/Level5Factory/agentic-lifecycle/pull/7"]
+    decided_at: "2026-12-22T19:21:02Z"
