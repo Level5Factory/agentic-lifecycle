@@ -408,10 +408,10 @@ review_standard:
     ADVISORY: "A lesser fault."
     IMPROVEMENT: "No fault, but it would be better this way."
   reviewer: "One session covers all areas, with the model for the level of 2.3.2 (routing_rubric.model_selection)."
-  follow_up: "Only BLOCKING findings hold up a merge. At 4.2 the Planner goes through the others since the last retrospective, and says under review_findings in lifecycle_patch_pr.yaml what becomes of each: it is gone by now, it is not worth doing and why, or it is to be done. Then it goes into a DEFERRED ticket that traces to what the reviewed one traces to or, if the reviewed change had no ticket, into rule_updates there. An IMPROVEMENT is no reason for one more cycle, so it gets a ticket only if the next one has other work. One answer can stand for several."
+  follow_up: "Only BLOCKING findings hold up a merge. At 4.2 the Planner goes through the others since the last retrospective, and says under review_findings in lifecycle_patch_pr.yaml what becomes of each: it is gone by now, it is not worth doing and why, or it is to be done. Then it goes into a DEFERRED ticket that traces to what the reviewed one traces to or, if the reviewed change had no ticket, into rule_updates there. An IMPROVEMENT is no reason for one more cycle, so without other work for the next one it is not done, for that reason. One answer can stand for several."
   evaluation: # at 4.1, because nobody knows whether reviews work unless they are judged too
-    escaped_faults: "Faults that 2.4.1, the main branch or production showed after a review had passed the work, with the area that should have caught each."
-    wrong_findings: "BLOCKING findings that Human_Operator dismissed."
+    escaped_faults: "Faults that 2.4.1, the main branch or production showed after a review had passed the work, with the area that should have caught each. A leak is left out until Human_Operator allows it (flow_rules.going_public.already_out)."
+    wrong_findings: "BLOCKING findings that Human_Operator dismissed as mistaken."
     cost: "Rounds and tokens for each change."
   changes: "4.2 proposes changes for the areas that did worst, to this standard, the reviewer's prompt or its model. First the old and the new way each review the same copies of finished changes with known faults put into them. The new one has to find at least as many, and whoever compares refutes no more of its findings. A real fault that either finds is answered as follow_up says. The copies stay on the machine of whoever compares. They are never pushed or opened as a change, and their reports are not stored as reviews, but their numbers are the evidence in lifecycle_patch_pr.yaml."
 
