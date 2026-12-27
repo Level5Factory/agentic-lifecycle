@@ -29,7 +29,7 @@ ROLLBACK = ("3.1.2", "3.2.2")  # the one failed gate that leads forward: a rolle
 CORE_RULES = {f"CR-{number:02}" for number in range(1, 13)}
 CLOSE_REASONS = {"done", "duplicate", "obsolete", "not_wanted"}
 BACKLOG_RULES = {"new_work", "next_piece", "claim", "keep_going", "urgent", "scope", "triage", "levels", "closing", "keep_open", "tickets", "reopen", "measure"}
-TRIAGE_STEPS = {"1.1.1", "2.1.1", "4.2"}
+ISSUE_STEPS = {"1.1.1", "2.1.1", "2.4.2", "3.2.1", "3.2.2", "4.2"}
 LEAK_RULES = {"covers", "passed", "private", "programs", "already_out"}
 MERGE_STEPS = {"2.3.2", "2.3.3"}  # every change to main needs these, whatever the profile
 # Steps that nothing may go around: the step, what lies behind it, and the core rule.
@@ -59,7 +59,7 @@ QA_VALUES = {"min_diff_coverage", "code_paths", "test_paths", "lockfile_paths", 
 SPECIFICATION = {"functional_reqs.yaml": "2.1.2", "tech_spec.yaml": "2.1.3", "architecture_blueprint.md": "2.2.3"}
 BRANCH_RULES = {"delete", "keep", "others", "how", "who"}
 REVIEW_RULES = {"conduct", "areas", "severity", "reviewer", "follow_up", "evaluation", "changes"}
-REVIEW_GATES = {"2.3.2": "every area of review_standard", "2.3.4": "review_standard.follow_up", "4.1": "review_standard.evaluation", "4.2": "review_standard.changes"}
+REVIEW_GATES = [("2.3.2", "every area of review_standard"), ("4.1", "review_standard.evaluation"), ("4.2", "review_standard.follow_up"), ("4.2", "review_standard.changes")]
 REVIEW_AREAS = {"correctness", "corner_cases", "tests", "quality", "performance", "security", "secrecy", "governance", "improvements"}
 CONTEXTS = ("stage", "role", "task", "situation")
 CONTEXT_RULES = {"below", "giving_them", "prompt_lines", "changes"}
@@ -167,8 +167,9 @@ def check_steps(doc, steps):
             yield f"{step_id}: runs_from names unknown step {step['runs_from']}"
 
     rules = doc["routing_rubric"]["model_selection"]
-    if rules["deciders_at_least"] not in tiers:
-        yield f"deciders_at_least names the level {rules['deciders_at_least']}, which is not a tier"
+    for name, level in {"deciders_at_least": rules["deciders_at_least"], **{f"leak_check.{part}": rules["leak_check"].get(part) for part in ("comprehension", "action")}}.items():
+        if level not in tiers:
+            yield f"{name} names the level {level}, which is not a tier"
     raised = rules["raised_by_task"]
     if set(raised) != {"by_comprehension", "by_either_level"} or not all(raised.values()):
         yield "raised_by_task needs steps under by_comprehension and by_either_level, and nothing else"
@@ -483,9 +484,9 @@ def check_backlog(doc, steps):
         yield f"backlog_policy.close.{name} is empty"
     if doc["external_inputs"].get("open_issues", {}).get("trusted") is not False:
         yield "open_issues must not be trusted, because anybody can write one (CR-08)"
-    for step_id in sorted(s for s in TRIAGE_STEPS if "open_issues" not in steps[s].get("optional_inputs", [])):
-        yield f"{step_id}: triage needs open_issues"
-    if "backlog_policy.triage" not in steps["4.2"].get("exit_gate", ""):
+    for step_id in sorted(s for s in ISSUE_STEPS & set(steps) if "open_issues" not in steps[s].get("optional_inputs", [])):
+        yield f"{step_id}: backlog_policy needs open_issues here"
+    if "backlog_policy.triage" not in steps.get("4.2", {}).get("exit_gate", ""):
         yield "4.2: the gate does not ask for backlog_policy.triage"
     permissions = doc["artifact_templates"]["autonomy_matrix"]["role_permissions"]
     if {role for role, may in permissions.items() if "update_issues" in may["allowed_tools"]} != {"Planner"}:
@@ -508,7 +509,7 @@ def check_review_standard(doc, steps):
     finding = doc["artifact_templates"]["review_report"]["findings"][0]
     if set(finding["severity"].split(" | ")) != set(standard.get("severity") or {}):
         yield "review_report and review_standard.severity name different severities"
-    for step_id, rule in REVIEW_GATES.items():
+    for step_id, rule in REVIEW_GATES:
         if rule not in steps.get(step_id, {}).get("exit_gate", ""):
             yield f"{step_id}: the gate does not ask for {rule}"
     if not {"guardrail_policy.yaml", "qa_policy.yaml"} <= set(steps["2.3.2"]["inputs"]):
@@ -530,11 +531,13 @@ def check_prompts(doc, steps):
         contexts.get(name, {}).get("line") for name in CONTEXTS
     ]:
         yield f"the runtime's header must begin with the lines of contexts, in this order: {', '.join(CONTEXTS)}"
+    if set(re.findall(r"role_permissions\[([^]]*)\]", str(prompts["shared_runtime_header"]))) != {"role.role_id"}:
+        yield "the runtime's header must look up permissions by role.role_id, because Independent_Review has those of the Verifier"
     for role in sorted(set(prompts) - {"shared_runtime_header", "Independent_Review"}):
-        protocol = prompts[role]["template"].partition("EXECUTION PROTOCOL:\n")[2].partition("\n\n")[0]
+        protocol = prompts[role]["template"].partition("EXECUTION PROTOCOL:\n")[2].partition("\nREQUIRED OUTPUTS")[0].strip()
         if not protocol:
             yield f"system_prompts.{role} has no EXECUTION PROTOCOL"
-        for line in protocol.splitlines():
+        for line in filter(str.strip, protocol.splitlines()):
             opening, colon, _ = line.partition(": ")
             brackets = [text for text in re.findall(r"\(([^)]*)\)", opening) if re.search(r"\d\.\d", text)]
             if (line[:1].strip() and not colon and not line.endswith(":")) or not {step for text in brackets for step in text.split(", ")} <= set(steps):
@@ -609,6 +612,8 @@ def check_adoption(doc, record):
         if type(effort) not in (str, int, float) or not str(effort).strip() or not text_in(chosen, "model"):
             yield f"model_map has no model for level {level}, or an effort that is not a word or a number"
             continue
+        if not (isinstance(level, str) and re.fullmatch(r"[A-Za-z0-9_-]+", level)) or [str(other).upper() for other in {*levels, *models}].count(level.upper()) > 1:
+            yield f"model_map has a level '{level}' that is not one word of A-Z, a-z, 0-9, _ and - in quotes, or that differs from another only in upper and lower case"
         if "vendor" in chosen and not text_in(chosen, "vendor"):
             yield f"model_map has a vendor without a name in level {level}"
         for key in sorted(set(chosen) - {"model", "effort", "vendor", "above", "use_for"}):
@@ -616,7 +621,7 @@ def check_adoption(doc, record):
         if level not in levels and (text_in(chosen, "above") not in levels[:-1] or not text_in(chosen, "use_for")):
             yield f"model_map has '{level}', which is not one of {', '.join(levels)}, without use_for or the one below {levels[-1]} that it is above"
     places = [text_in(models[level], "above") for level in models if level not in levels and isinstance(models[level], dict)]
-    if len(set(places)) < len(places):
+    if any(place and places.count(place) > 1 for place in places):
         yield "model_map has two levels of its own above the same one"
 
     profile = doc["adoption"]["profiles"].get(str(record.get("profile")))
