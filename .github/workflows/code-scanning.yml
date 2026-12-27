@@ -3,10 +3,10 @@
 name: code scanning
 
 on:
-  pull_request:
-  push:
+  pull_request: # looks at the change as it would be on main
+  push: # not after a merge by the merge job, because GitHub starts nothing for what its own token pushes
     branches: [main]
-  schedule: # new rules find faults in code that nobody has changed
+  schedule: # all of main, also because new rules find faults in code that nobody has changed
     - cron: "41 5 * * 2"
 
 permissions: {}
