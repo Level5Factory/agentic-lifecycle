@@ -56,6 +56,7 @@ guide:
   round-4: { commit: "11b8255", verdict: "BLOCK", blocking: "Two findings: the Builder was told to write in the gate log, and a test asked for that. Corrected, with most of the ten smaller points. The rest is in the pull request for the instructions" }
   round-5: { commit: "b4ed39a", verdict: "PASS", blocking: "None. Seven smaller points, settled with the instructions for the script" }
   round-6: { commit: "232b2ff", verdict: "BLOCK", blocking: "Two findings: a file of permissions with a wrong kind of value was written into the guide as wrong permissions, and the test for a route that no step uses could not fail. Corrected, with the six smaller points, and each fault makes a test fail if it is put back" }
+  round-7: { commit: "9d349e3", verdict: "PASS", blocking: "None. Four smaller points: three settled with the policy settings, and the fourth, a rule that could come twice, does not happen" }
 policy-settings:
   round-1: { commit: "draft", verdict: "PASS", blocking: "None. Fourteen smaller findings, RV-01 to RV-14. All but RV-09 and RV-14 were settled before the push" }
 open: "ZB-13, ZA-19, RS-12, RS-19, RS-20, RS-23, BR-13, BR-17 and BR-18, A4 and I2 of round 6 of pull request 7, and ZD-10 to ZD-12. All are ADVISORY or IMPROVEMENT, and left as they are on purpose"
