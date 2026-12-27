@@ -34,7 +34,7 @@ ALSO = {
     "adoption.without_a_merge_bot": ["2.3.3"],
     "adoption.without_a_merge_bot.limits": ["2.3.5", "4.1"],
     "adoption.core_rules": ["0", "4"],
-    "adoption.tools": ["0.3", "2.1.3", "4.2"],
+    "adoption.tools": ["0.3", "2.1.3"],
     **{f"branch_cleanup.{rule}": ["2.3.3", "4.2"] for rule in ("delete", "keep", "how", "who")},
     **{f"backlog_policy.{rule}": ["1.1.1", "2.1.1", "4.2"] for rule in ("new_work", "scope")},
     "backlog_policy.claim": ["2.3.1"],
@@ -42,13 +42,17 @@ ALSO = {
     **{f"backlog_policy.{rule}": ["4.2"] for rule in ("keep_open", "measure")},
     "backlog_policy.levels": ["2.2.1", "4.2"],
     "backlog_policy.tickets": ["2.1.1", "2.2.1", "2.4.2", "4.2"],
+    "improvement.statements": ["1.1.3", "1.2.2", "1.3", "2.1.3", "2.2.3", "4"],
+    "improvement.alternatives": ["1.2.2", "2.1.3"],
+    "improvement.progress.before": ["1.2.2", "2.1.3", "2.2.3"],
+    "improvement.verification_methods": ["2.3.1"],
     "routing_rubric.tiers": ["2.2.1"],
     **{f"review_standard.{rule}": ["4.1", "4.2"] for rule in ("areas", "severity")},
     **{f"Class_E_Broken_Main.{rule}": ["2.3.3"] for rule in ("settled", "order", "requested_revert", "circuit_breaker")},
 }
 WORDS = {  # what only a word in the message brings
     "flow_rules": "root file", "adoption": "adopt", "backlog_policy": "backlog", "routing_rubric": "model",
-    "branch_cleanup": "branch", "review_standard": "review", "contexts": "context",
+    "branch_cleanup": "branch", "review_standard": "review", "contexts": "context", "improvement": "improve",
 }  # fmt: skip
 FAILURES = ("escalation_and_retry_policy", "failure_taxonomy")
 OF_A_FILE = ("optional_keys", "open_maps", "may_be_null")  # given with the form of that file
@@ -64,7 +68,7 @@ class Guide:
         self.source, self.permissions = template if permissions is None else ("the project's autonomy_matrix.yaml", permissions)
         self.classes = self.data["escalation_and_retry_policy"]["failure_taxonomy"]
         self.sections = []
-        self.placed = {f"flow_rules.{name}" for name in ("start", "end", "resume", "written_at_every_step", "starting_work", "root_files", *OF_A_FILE, *EVERYBODY)}  # the first three are for programs
+        self.placed = {f"flow_rules.{name}" for name in ("start", "end", "resume", "loops", "written_at_every_step", "starting_work", "root_files", *OF_A_FILE, *EVERYBODY)}  # the first three are for programs, and loops for whoever edits the steps
         self.at = {name: list(where) for name, where in ALSO.items()}
 
     def add(self, settings, title, body):
@@ -93,7 +97,7 @@ class Guide:
 
     def step(self, step_id):
         node = self.nodes[step_id]
-        return fenced(self.lines[node.start_mark.line : node.end_mark.line])
+        return fenced([re.sub(r', ends_by: "\w+"', "", line) for line in self.lines[node.start_mark.line : node.end_mark.line]])
 
 
 def with_id(node):
@@ -207,6 +211,7 @@ def steps(guide):
 
 def rules(guide):
     """Each rule goes to the steps that name it, and to those in ALSO."""
+    guide.at["improvement.statements.at_a_gate"] = [step_id for step_id, step in guide.steps.items() if step["gate_decided_by"] != [AUTOMATED]]
     guide.at["flow_rules.concurrent_steps"] = [step_id for step_id, step in guide.steps.items() if "runs_from" in step]
     for full, where in sorted(guide.at.items()):
         *above, name = full.split(".")

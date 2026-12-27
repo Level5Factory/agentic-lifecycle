@@ -9,7 +9,7 @@ links:
     to: concepts-lifecycle-file
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T16:23:04.294Z
+    at: 2026-12-27T16:37:22.619Z
 sources:
   - id: openwiki-source-ed7f7179a13ceb9b0f408e1d
     resource: repo://scripts/validate_lifecycle.py
@@ -31,18 +31,18 @@ The first is for this repository. The second also checks the record of a project
 
 ## What it checks in the lifecycle
 
-`check_lifecycle()` collects the problems of eleven functions:
+`check_lifecycle()` collects the problems of twelve functions:
 
 | Function | What it is about |
 | --- | --- |
 | `check_steps` | Each step has one lead, an exit gate, levels that exist, and somebody else than the lead who decides the gate |
-| `check_flow` | In every profile, each step can be reached and can lead to the end, each input that a step produces was produced before, and a failed gate leads back, except from 3.1.2 after a rollback |
+| `check_flow` | In every profile, each step can be reached and can lead to the end, each input that a step produces was produced before, a failed gate leads back, except from 3.1.2 after a rollback, and each way back says what ends it |
 | `check_core_rules` | The core rules that show in the structure, such as that nothing reaches a release without passing 2.4.1 |
 | `check_artifacts` | Each file has a producer, a user, one folder, one owner and a template |
 | `check_permissions` | Only the owner of a folder can write there, and only those who decide gates can record a decision |
 | `check_policy` | Each step has a way out after repeated failures and after a budget is used up |
 | `check_references` | Each step that a text names with three numbers, such as 2.3.1, exists, and each dotted name that begins like a section |
-| `check_backlog`, `check_branch_cleanup`, `check_review_standard`, `check_prompts` | Their sections are whole, and the steps, forms and prompts that need them refer to them |
+| `check_backlog`, `check_branch_cleanup`, `check_review_standard`, `check_improvement`, `check_prompts` | Their sections are whole, and the steps, forms and prompts that need them refer to them |
 
 **Core rules** get the most attention. `BARRIERS` names three steps that nothing may go around. For each, the script takes the step out and looks whether what lies behind it can still be reached, in the whole flow and in each profile.
 

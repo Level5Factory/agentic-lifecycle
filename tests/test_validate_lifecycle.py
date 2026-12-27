@@ -90,6 +90,14 @@ LIFECYCLE_FAULTS = {
     "profile full: 0.1 needs alignment_audit_report.md": lambda d: step(d, "0.1")["inputs"].append("alignment_audit_report.md"),
     "profile full: 2.2.2 needs execution_dag.yaml": lambda d: step(d, "2.2.2")["inputs"].append("execution_dag.yaml"),
     "2.4.1: a failed gate leads forward to 2.4.2": lambda d: step(d, "2.4.1")["transitions"].insert(0, {"gate": "failed", "when": "x", "to": "2.4.2"}),
+    "2.2.3: nothing says what ends the way back to 2.1.3": lambda d: put(step(d, "2.2.3")["transitions"][0], "when", "also if no attempts remain"),
+    "3.2.2: nothing says what ends the way back to 2.3.1": lambda d: step(d, "3.2.2")["transitions"].insert(0, {"when": "attempts remain", "to": "2.3.1"}),  # only a failed gate counts them
+    "2.3.3: nothing says what ends the way back to 2.3.1": lambda d: put(step(d, "2.3.3")["transitions"][1], "ends_by", "attempts"),
+    "2.4.2: nothing says what ends the way back to 2.4.1": lambda d: step(d, "2.4.2")["transitions"][0].pop("ends_by"),
+    "tech_spec and improvement.verification_methods name different": lambda d: d["improvement"]["verification_methods"].pop("shared_state"),
+    "improvement.progress has no stalled": lambda d: d["improvement"]["progress"].pop("stalled"),
+    "Class C has no end": lambda d: failures(d, "Class_C_Budget_Overrun").pop("on_repeated_overrun"),
+    "improvement.progress.then mentions step 2.9.7": lambda d: put(d["improvement"]["progress"], "then", "As in 2.9.7."),
     "2.2.2: has no transition for a passed gate": lambda d: put(step(d, "2.2.2"), "transitions", [{"gate": "failed", "when": "x", "to": "2.2.1"}]),
     # Core rules
     "core_rules must be exactly": lambda d: d["adoption"]["core_rules"].pop("CR-03"),
@@ -242,7 +250,7 @@ def test_a_reviewer_points_nobody_in_public_to_a_leak():
     assert "never mentions a leak" in broken_main["restore"]
     review = step(LIFECYCLE, "2.3.2")
     assert "waits for Human_Operator is DISPUTED from the start, and only that person closes it" in review["exit_gate"]
-    assert review["transitions"][0] == {"gate": "failed", "when": "the only open BLOCKING findings are disputed, and Human_Operator has not decided yet", "to": "2.3.2"}
+    assert review["transitions"][0] == {"gate": "failed", "when": "the only open BLOCKING findings are disputed, and Human_Operator has not decided yet", "to": "2.3.2", "ends_by": "person"}
     out = LIFECYCLE["flow_rules"]["going_public"]["already_out"]
     for words in ("tell only Human_Operator", "a draft, and the Planner sets its ticket to BLOCKED", "Only Human_Operator closes a finding about a leak"):
         assert words in out
@@ -267,6 +275,32 @@ def test_every_part_of_the_review_standard_is_needed(doc, name):
 def test_every_review_area_is_needed(doc, name):
     doc["review_standard"]["areas"][name] = ""
     assert f"review_standard.areas has no {name}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("name", LIFECYCLE["improvement"])
+def test_every_part_of_the_rules_for_improvement_is_needed(doc, name):
+    doc["improvement"][name] = None
+    assert f"improvement has no {name}" in v.check_lifecycle(doc)
+
+
+@pytest.mark.parametrize("step_id, rule", [(step_id, rule) for step_id, rules in v.IMPROVEMENT_GATES.items() for rule in rules])
+def test_a_gate_asks_for_each_rule_for_improvement(doc, step_id, rule):
+    step(doc, step_id)["exit_gate"] = step(doc, step_id)["exit_gate"].replace(f"improvement.{rule}", "the usual")
+    assert f"{step_id}: the gate does not ask for improvement.{rule}" in v.check_lifecycle(doc)
+
+
+def test_the_words_for_the_end_of_a_loop_are_explained():
+    assert all(end in LIFECYCLE["flow_rules"]["loops"] for end in v.LOOP_ENDS)
+    assert "After two hotfixes in a row" in step(LIFECYCLE, "3.2.2")["exit_gate"]
+
+
+def test_a_change_that_was_taken_back_is_undone_where_it_stands():
+    assert all("or undone if it was TAKEN_BACK" in step(LIFECYCLE, step_id)["exit_gate"] for step_id in ("0.1", "0.2", "0.3"))
+
+
+def test_every_agent_is_told_to_mark_statements_and_to_stop():
+    header = LIFECYCLE["system_prompts"]["shared_runtime_header"]
+    assert "8. Mark each statement" in header and "two tries in a row brought nothing new" in header
 
 
 @pytest.mark.parametrize("name", ["conduct", "areas", "severity"])
