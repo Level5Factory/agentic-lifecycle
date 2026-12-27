@@ -598,3 +598,14 @@ entries:
     reason: "No BLOCKING finding is open and every check passed on this commit. Merged by the merge job as 0d8bd9c. Attempts 1 and 2 were reviews before the change was marked ready: the first failed, the second passed"
     evidence: ["verification/reviews/4.0.0.yaml#pr-12-branches", "https://github.com/Level5Factory/agentic-lifecycle/pull/12"]
     decided_at: "2026-12-27T12:34:53Z"
+  - gate_id: "GATE-055"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 13"
+    commit: "5e217c89bff98e420d1aacb81d2d814774eb79e4"
+    attempt: 3
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "3 BLOCKING findings in the review on GitHub. Attempts 1 and 2 were reviews before the change was marked ready, and passed"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-13-smaller-points", "https://github.com/Level5Factory/agentic-lifecycle/pull/13"]
+    decided_at: "2026-12-27T12:40:27Z"
