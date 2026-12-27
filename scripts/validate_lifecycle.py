@@ -618,7 +618,7 @@ def check_adoption(doc, record):
         if level not in levels and (text_in(chosen, "above") not in levels[:-1] or not text_in(chosen, "use_for")):
             yield f"model_map has '{level}', which is not one of {', '.join(levels)}, without use_for or the one below {levels[-1]} that it is above"
     places = [text_in(models[level], "above") for level in models if level not in levels and isinstance(models[level], dict)]
-    if len(set(places)) < len(places):
+    if any(place and places.count(place) > 1 for place in places):
         yield "model_map has two levels of its own above the same one"
 
     profile = doc["adoption"]["profiles"].get(str(record.get("profile")))

@@ -619,6 +619,11 @@ def run(tmp_path, capsys, text, *more):
     return code, capsys.readouterr().out
 
 
+def test_levels_without_a_place_are_not_called_the_same_place(doc, record):
+    record["model_map"].update({name: {"model": "m", "use_for": "Proofs"} for name in ("XH", "XXH")})
+    assert not any("above the same one" in problem for problem in v.check_adoption(doc, record))
+
+
 def test_command_passes_on_the_real_file_and_a_filled_record(tmp_path, capsys, record):
     code, out = run(tmp_path, capsys, yaml.safe_dump(record), ROOT / "lifecycle.yaml", "--adoption", "FILE")
     assert (code, out.count("OK")) == (0, 1)

@@ -89,8 +89,8 @@ routing_rubric:
     deciders: "Whoever decides a gate, approves a change to the settings that an automated one reads, decides what follows an escalation or a Class C, D or E failure, or merges without a merge bot. What they miss costs more than their tokens. attempt_2 raises them further only if it was their own work that failed."
     without_a_model: "What a program can do or decide needs no model."
     switching: "Choose the model when a conversation begins, and keep it. Another one would have to read everything in it anew, at the full price. So a retry at another level is a new conversation that gets the failure log. An agent that goes on to its next step looks up the level first. A step above its own level goes to a new agent, and so does one below, unless doing it takes less than handing it over."
-    handing_over: "Whoever starts another agent gives it a short text: the step, the role, what to do, the files to read, and the rules that apply. Rules stand in the text itself as far as they fit, because small models miss those that they would have to look up. Work whose parts depend on each other stays with one agent, except as two_conversations says or where a rule asks for a new session."
-    measuring: "At 2.3.4 the Planner enters in run_with what the runtime reports about each conversation that worked on a ticket. At 4.2, compare models within one level: what a ticket cost with its failed attempts and reviews, and how many tickets came back. Changes to model_map are proposed in lifecycle_patch_pr.yaml. Fewer than 20 tickets of a kind prove nothing."
+    handing_over: "Whoever starts another agent gives it a short text: the step, the role, what to do, the files to read, and the rules that apply. Rules stand in the text itself as far as they fit, because small models miss those that they would have to look up. Work whose parts depend on each other stays with one agent, except as two_conversations says or where a rule asks for a new session. The session that reviews at 2.3.2 and the one that looks for leaks get only what isolation.sees and flow_rules.going_public.checks list."
+    measuring: "At 2.3.4 the Planner enters in run_with what the runtime reports about each conversation that worked on a ticket. If people outside can read that file, cost is a number of tokens there and never an amount of money. At 4.2, compare models within one level: what a ticket cost with its failed attempts and reviews, and how many tickets came back. Changes to model_map are proposed in lifecycle_patch_pr.yaml. Fewer than 20 tickets of a kind prove nothing."
 
 # ------------------------------------------------------------------------------
 # 3. ESCALATION, RETRY & BUDGET-OVERRUN POLICY
@@ -1510,6 +1510,7 @@ system_prompts:
       5. When a problem needs a HOTFIX (2.1.1, 3.2.2): It skips planning, never verification. It enters at 2.3.1 and must pass 2.4.1.
       6. For every gate that names you in GATE_DECIDED_BY: Append the decision and its evidence to gate_log.yaml.
       7. During Retrospectives (4.2): Compare estimated vs. actual token/time burn, and the models by run_with (routing_rubric.model_selection.measuring), to recalibrate future (comprehension, action) heuristics in lifecycle_patch_pr.yaml. Mark a fault in the lifecycle itself as scope UPSTREAM, and draft its report for Human_Operator.
+      8. During handoff (2.3.4): Enter in run_with of each ticket what the conversations that worked on it used (routing_rubric.model_selection.measuring).
 
       REQUIRED OUTPUTS: {{step.outputs}}
       EXIT GATE TO SATISFY: {{step.exit_gate}}
