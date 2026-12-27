@@ -18,4 +18,5 @@ Use the repository's documented maintenance process to refresh generated pages a
 ## Before you push a change here
 
 - Run the validator and the whole test suite, however small the change is: `python scripts/validate_lifecycle.py lifecycle.yaml` and `python -m pytest -q`. The tests run on the real files, so a changed sentence can break one that does not seem to belong to it. This goes before the advice on validation above.
-- Nothing updates the wiki by itself. If a page is wrong or no longer fits, correct it as [Work on this repository](openwiki/processes/work-on-this-repository.md#this-wiki) says.
+- Nothing updates the wiki by itself. If a page is wrong or no longer fits, correct it as [Work on this repository](openwiki/processes/work-on-this-repository.md#this-wiki) says. This goes before the advice on maintenance above.
+- This repository is public. Before each push and each comment, do the three checks of `flow_rules.going_public` in `lifecycle.yaml`.

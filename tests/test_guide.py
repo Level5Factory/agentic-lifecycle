@@ -90,6 +90,7 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "merge_gate_start": "0.3 2.3.3",
         "without_a_merge_bot": "2.3.3",
         "core_rules": "0.1 0.2 0.3 4.1 4.2",
+        "heavy_parts": "0.2 0.3 2.1.3 4.2",
         "delete": "2.3.3 4.2",
         "how": "2.3.3 4.2",
         "levels": "2.2.1 4.2",
@@ -391,3 +392,17 @@ def test_the_readme_names_commands_that_exist(tmp_path):
     done = subprocess.run([sys.executable, *line.replace("$SRC", str(ROOT)).replace('"', "").split()[1:]], cwd=tmp_path, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert "profile: full" in (tmp_path / "governance/lifecycle.md").read_text(encoding="utf-8")
+
+
+def test_without_the_fast_yaml_reader_the_scripts_say_the_same(tmp_path):
+    (tmp_path / "twice.yaml").write_text("version: 1\nversion: 2\n", encoding="utf-8")
+    code = "import sys, yaml; del yaml.CSafeLoader; sys.path.insert(0, sys.argv.pop(1)); import validate_lifecycle as v, guide as g; assert v.SafeLoader is yaml.SafeLoader; "
+
+    def run(which, *args):
+        return subprocess.run([sys.executable, "-c", f"{code}sys.exit({which}.main())", ROOT / "scripts", *args], cwd=tmp_path, capture_output=True, text=True)
+
+    if hasattr(yaml, "CSafeLoader"):  # otherwise all tests here run without it
+        assert run("g", ROOT / "lifecycle.yaml", "slow.md").returncode == 0
+        assert (tmp_path / "slow.md").read_text(encoding="utf-8") == g.write(TEXT)
+        assert run("v", ROOT / "lifecycle.yaml").stdout.endswith("lifecycle.yaml: OK\n")
+        assert "'version' appears twice" in run("v", "twice.yaml").stdout

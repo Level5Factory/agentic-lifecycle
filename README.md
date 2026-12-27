@@ -155,6 +155,8 @@ prompteng prepend -c situation=Class_B_Gate_Failure.attempt_1 --session ticket-7
 - **In CI**, run `guide.py` with the same options and `--check`, and then `prompteng split --check`.
 - **`prompteng.toml`** says that the parts stand in `governance/prompts/`, which is protected like all of `governance/`. Add the file itself to `protected_paths` in `qa_policy.yaml`. If you had one before, copy the names under `[context]` into it, let `budget` be at least 50000, and protect the folder that `library` names there.
 
+What the scripts cost in time, memory and text to read is in [`docs/tool-costs.md`](docs/tool-costs.md).
+
 ### Before anything becomes public
 
 Others copy what is public, and Git keeps it, so a leak cannot be taken back. Before an agent pushes or posts anything that people outside the project can read, three checks look only for leaks: a program with your private lists, the agent's own reading, and a new session, or another person, that did not write it (`flow_rules.going_public`). There is one exception, for what a workflow posts in a public repository from a model that was given nothing private: the program is enough for automatic reviews, and for other text once you trust it with that. If something may be out already, the agent tells you in private and writes nothing about it in public.

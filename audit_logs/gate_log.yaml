@@ -1,5 +1,5 @@
 # Gate decisions on changes to this repository. New entries go at the end; none are edited.
-# A PASS here is not a merge: the maintainer merges.
+# A PASS here is not a merge. Until 2026-12-27 the maintainer merged, and since then what the README says under "How the lifecycle improves".
 # GATE-001 to GATE-012 name the wrong decider, see GATE-013. The last review of a pull request stands on
 # the pull request itself, because an entry about it would change the commit that it covers.
 entries:
@@ -807,3 +807,36 @@ entries:
     reason: "One BLOCKING finding: the ticket could not go on after a resume on another request"
     evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab-follow-up", "https://github.com/Level5Factory/agentic-lifecycle/pull/26"]
     decided_at: "2026-12-27T15:48:00Z"
+  - gate_id: "GATE-074"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 26"
+    commit: "1b955565e2b21c92330a4a98dffaf31d34c43b7c"
+    attempt: 3
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 1dec434 by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab-follow-up", "https://github.com/Level5Factory/agentic-lifecycle/pull/26"]
+    decided_at: "2026-12-27T15:54:47Z"
+  - gate_id: "GATE-075"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 27"
+    commit: "dd2ae2e0ccfb62f19645cc0cd2d854889cff9318"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: a rule for agents that weakened a check and that the description did not name"
+    evidence: ["verification/reviews/4.0.0.yaml#wiki", "https://github.com/Level5Factory/agentic-lifecycle/pull/27"]
+    decided_at: "2026-12-27T16:13:02Z"
+  - gate_id: "GATE-076"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 27"
+    commit: "dcfe90cbf755f2b8a910ed6e6988d71f1e4f35ff"
+    attempt: 2
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as fa0b8f0 by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#wiki", "https://github.com/Level5Factory/agentic-lifecycle/pull/27"]
+    decided_at: "2026-12-27T16:21:11Z"

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:db03881179bd39b12f5c03b352c0c34260d241ac4e5321485f0b863cb03bc8db",
+  "pageVersion": "sha256:ae786668fb3a9da092db30e04e790dd5a2ca4a987a8638ef4f2d2e563da72a18",
   "claims": [
     {
       "id": "claim_e59702b71de94ff3a4127812f723fa12",
@@ -17,7 +17,7 @@
       "statement": "write() builds the guide with everybody, roles, steps, rules, failures and forms, in this order.",
       "evidence": [
         {
-          "resource": "repo://scripts/guide.py#L271-L278",
+          "resource": "repo://scripts/guide.py#L272-L279",
           "version": "repo-lines-v1:sha256:1139b71b8dd718b23951960b3a95df89dc85d81854bdd3c29a1e44a981b32336:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzE1YTJlNDU1NDk0NDYwZjAwYzdlYzk0MzQ3YTY0OGM1ZjE4OGRkZWVkZjkwNzI1YjRkZWIzN2YzNWFkMzY4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg0NjJkZDE1MjlhMWU1OWFiM2E2NWFiN2I5NjQ1ZmFhYzcyZmNmZTJjODk3OTIzZGY0MDAxYmYxYmNmYmI0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTExNzNiZTU3OTk4MjlmZWFiMGY0ZmQzNjVlMmQyNmUyYTdlMzFjNGJkNDg4ZmExZmY5NzY4Zjk0ZTE3YTVhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzA3YjUyNTk4ZDc5NTA1NzNhMTYxZTYxY2FiMjQxZWE2ZGVjN2EwNmE2MjNhOTVkNGUxZGM3ZGE0YjQ0NTI0OSJ9"
         }
       ]
@@ -37,11 +37,11 @@
       "statement": "The rules of a section that nobody placed come with a word in the message, from WORDS.",
       "evidence": [
         {
-          "resource": "repo://scripts/guide.py#L223-L223",
+          "resource": "repo://scripts/guide.py#L224-L224",
           "version": "repo-lines-v1:sha256:3c7374ce1c6be99f5956b9d08d09631ac09591a0bc12ddc73229893a354a8eb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M3Mzc0Y2UxYzZiZTk5ZjU5NTZiOWQwOGQwOTYzMWFjMDk1OTFhMGJjMTJkZGM3MzIyOTg5M2EzNTRhOGViMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M3Mzc0Y2UxYzZiZTk5ZjU5NTZiOWQwOGQwOTYzMWFjMDk1OTFhMGJjMTJkZGM3MzIyOTg5M2EzNTRhOGViMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIxNjUwYmY3MjYxOGY3MmMwZmQzYThiNGY4ZmVlYTk3MWVjYjAyYmRmNGNhYTYzMWRjYjNkMmNmMmE2Mzk2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWQzOGE4NDYzMzYwOWQzZTMyZDU0NzZiZmM4MTNjNTRjMTFhMmYwZWFlZWFlMTZlZmU4YzI1ZGRjZGQ4MTQzMiJ9"
         },
         {
-          "resource": "repo://scripts/guide.py#L48-L51",
+          "resource": "repo://scripts/guide.py#L49-L52",
           "version": "repo-lines-v1:sha256:c4e1b82fc6a5b7034b956c2bf81c24f68401b9382b1d2e7e978851a72586a857:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNhYTQwM2EwMDIwNzIxNTU1NmQzYmVlZDAxYTk1N2JkN2ViMDU5ZDVjZWI0MzEyYzI0ZDkxZmVmN2VjZmEzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2YTliMTVlNmQ1ZmMwMzhiOTg1NjY4N2RlMjMxY2ViNzJiZWZmNDk1MmQ1ZjFhMzFhY2Q3NTMzZjJlNWIwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTFhZGUzZjJhZjMyZTEyYjRhZmRjMzNkZTAwZmYzOTFjNTVmZmVhMjMyNDA5MjhkNzgwYjA1N2JlMWEwZDZhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzViN2YyOTVlYzYzY2YwY2ViYmUwOWU2ZmY5NGMzMDQ5MjExMWM4YmU5YWU1OWU0NWMzOThmYmJhMDQ3ODMxMCJ9"
         }
       ]
@@ -51,7 +51,7 @@
       "statement": "GATE_LOG names who writes in gate_log.yaml besides those who decide the gate.",
       "evidence": [
         {
-          "resource": "repo://scripts/guide.py#L54-L54",
+          "resource": "repo://scripts/guide.py#L55-L55",
           "version": "repo-lines-v1:sha256:b13d10305788076e2a4ff8c213df5b840b16ee236d4f31410124dcd06e9e01ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEzZDEwMzA1Nzg4MDc2ZTJhNGZmOGMyMTNkZjViODQwYjE2ZWUyMzZkNGYzMTQxMDEyNGRjZDA2ZTllMDFhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEzZDEwMzA1Nzg4MDc2ZTJhNGZmOGMyMTNkZjViODQwYjE2ZWUyMzZkNGYzMTQxMDEyNGRjZDA2ZTllMDFhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTA0ZGRiZTdiODg1ODU1MGNkYjcxNDliMjU0ZmI3ZjE4ZjcxMzRmNzA2ZDJjODAyYmVmYzk3NDZlNDNjZjQ2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2ZmYmU5MGRlZjdjMDk2OTYyNTUxYjA2OTY1YzFkZDcyZTAxM2U0YTVjNTAzZGU4ZGEwZDE0NzQ5MWY4ODdiNCJ9"
         }
       ]
@@ -61,7 +61,7 @@
       "statement": "What the adoption record says under profile, layout_overrides and tailoring goes before all other rules except the core rules.",
       "evidence": [
         {
-          "resource": "repo://scripts/guide.py#L138-L139",
+          "resource": "repo://scripts/guide.py#L139-L140",
           "version": "repo-lines-v1:sha256:599e4c15b8573121620cf105bcdba43de876f5f1a91fda93db40e18934cc3657:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAwYzNhNDljZWZiZWZiYmYxNjM3MzQwNjY4MTZlZGQyZjE5MzEwMmUxMjU1ZTM2ZmY2YmY0MjYyOTgzZDY4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDM5MDZhMjkxMzJlYjcwNjNhMThmOWQzNzZlN2U2MTM5ODc0YzZjYmRlNTBlZWI5ZTZhZjg5NDM3YThiZWYyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTEzZGI4MjkwMjVmYmM0OTNkYWRmNjg1NDg2YjIxZTQ2YTE4ZmQyYzIwY2QyODMwNzlmMDQ2N2U1MjRmYTYwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTI3M2ZmYzVkMGE2ZmU5NDk0ZjEzNTU3ZDk2ZjQ5OGM1YmUzNGJiZjUwOTEwZjBhYTRiNGJmNmRiNDY2NTM1ZCJ9"
         }
       ]
@@ -71,7 +71,7 @@
       "statement": "With --private, the rule against leaks comes with words such as publish instead of always.",
       "evidence": [
         {
-          "resource": "repo://scripts/guide.py#L145-L145",
+          "resource": "repo://scripts/guide.py#L146-L146",
           "version": "repo-lines-v1:sha256:004191f13a98c42698a6aa97fc0fcae20520740aa741f46794dd2ae226d772a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDA0MTkxZjEzYTk4YzQyNjk4YTZhYTk3ZmMwZmNhZTIwNTIwNzQwYWE3NDFmNDY3OTRkZDJhZTIyNmQ3NzJhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDA0MTkxZjEzYTk4YzQyNjk4YTZhYTk3ZmMwZmNhZTIwNTIwNzQwYWE3NDFmNDY3OTRkZDJhZTIyNmQ3NzJhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjlmNzVmYmUzMDMzMDM4Njg2N2E4ODIyOTc2YWFmNDgwNWM1OTRmOWNkNjRiZWQ3NWJhZGVmODgyYThhYTI4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjFkNTdhZTAwNmZlMGQ4MjcwYzU2YTc2NTE0ZTc5NzI1ZGZhNjg3MGU5YTQzMjg0ZTA4ODE3N2Y4NWUyYmQ5ZSJ9"
         }
       ]
@@ -81,7 +81,7 @@
       "statement": "With --check the script writes nothing and returns 1 if the guide does not fit lifecycle.yaml.",
       "evidence": [
         {
-          "resource": "repo://scripts/guide.py#L318-L321",
+          "resource": "repo://scripts/guide.py#L319-L322",
           "version": "repo-lines-v1:sha256:8ce5008b1b4528bc06bc668c6f9bffbabbd8eac9ab82d1f349f7d69ae5f5c770:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY3ODkxNTIzMWQ4MzQ4ZTBhZjdiYzQ4NDM5OGFmNTJjMTAwZWE2MTQ4MjEyNDE0YTg3YWRjMjRlNWI3NDg2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzcyZDE0N2Q2NmJiZDVkZGVkZDIwZjk0OTM0YjA2OTM0YWZlMmZjOWM3NGYzY2Y3MjIwY2RiMjE0YjZiMTlkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmNiOWEzNjRlNjU5YjgwZTVhNzA1NWVhNWQ3ZWExZjJjMGZhMDQxNmY1ZTk2NDJmOWZmMWI4YWRlZTE5YTlkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjFhZmZlNjY2YWQ2Mzc4ZTI1ZmY4N2JmZjc4YTY2OTMwMzc1MDY0MDFjOGM2NjcxY2I0ZGI1NTI0ZjU3YWI0YiJ9"
         }
       ]
@@ -91,7 +91,7 @@
       "statement": "The script stops if the permissions do not cover every role, or if the adoption record has no profile.",
       "evidence": [
         {
-          "resource": "repo://scripts/guide.py#L313-L316",
+          "resource": "repo://scripts/guide.py#L314-L317",
           "version": "repo-lines-v1:sha256:686c00c8b169c0a246e827db8a383e6fa55e0a5bbb900f1c991731900d54c554:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzM0OTRlOTZhNjFhNzQ0YzRhNjlmMzU3MWFiNjAyZTRlMWIzMTg1MGFhNDY5Yjk5MDdjZDVjOGEzN2Y0OWNmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNlYzRhYTcyM2ZlOTFlMjhlMTNlMTI0Yzc0OGVkZWU1MWU0MzExYjc4MGYzNzQ0NTJhYzE3NTI3MTU2MmJiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTQzOWVhNjI3ZjNkZGI0ZDEwZjczZDJjYzU2ZTcyMTBhMDU4ZTZkMWM5YmZkNWFmMDI4MTlhYjQzMzdmMGMwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzcwMDk4YjE3OTQ2ZjM5OGJjZjc2N2Y4MzA5MjNjZGM3NWZjZjE0ODA4ZTdjMTI2MmE2MDRlZTFkNDRkMTZmYiJ9"
         }
       ]
@@ -102,7 +102,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/guide.py#L20-L20",
-          "version": "repo-lines-v1:sha256:7cb7205e175661af7641fc599b5c420253b9cb85df241c4141d65ce3ec6fbfff:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NiNzIwNWUxNzU2NjFhZjc2NDFmYzU5OWI1YzQyMDI1M2I5Y2I4NWRmMjQxYzQxNDFkNjVjZTNlYzZmYmZmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NiNzIwNWUxNzU2NjFhZjc2NDFmYzU5OWI1YzQyMDI1M2I5Y2I4NWRmMjQxYzQxNDFkNjVjZTNlYzZmYmZmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDA1MmQxMmQxZWZkNjhjZmI0MGUxMDE4OTEyMmZiZWNmM2M1NzQ2ZDY1NzVkN2E5OTM2NjcxMmQ0YjVhNzI4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmU3M2VmZDk2OTFmZjYxMjk0N2U3MWU0MzM5ZTk2MDY4NTY1MjJjZTViNzgyN2JlZmNhYWJiZTMyYzE0MDliOSJ9"
+          "version": "repo-lines-v1:sha256:5a0b211157fa4879ac87f7b44e268d83ac81af90ae16b50789c8ea0bacdc842e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEwYjIxMTE1N2ZhNDg3OWFjODdmN2I0NGUyNjhkODNhYzgxYWY5MGFlMTZiNTA3ODljOGVhMGJhY2RjODQyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEwYjIxMTE1N2ZhNDg3OWFjODdmN2I0NGUyNjhkODNhYzgxYWY5MGFlMTZiNTA3ODljOGVhMGJhY2RjODQyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDA1MmQxMmQxZWZkNjhjZmI0MGUxMDE4OTEyMmZiZWNmM2M1NzQ2ZDY1NzVkN2E5OTM2NjcxMmQ0YjVhNzI4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmU3M2VmZDk2OTFmZjYxMjk0N2U3MWU0MzM5ZTk2MDY4NTY1MjJjZTViNzgyN2JlZmNhYWJiZTMyYzE0MDliOSJ9"
         }
       ]
     },
@@ -111,11 +111,11 @@
       "statement": "The tests check that no text of the lifecycle is lost and that nothing comes twice.",
       "evidence": [
         {
-          "resource": "repo://tests/test_guide.py#L117-L119",
+          "resource": "repo://tests/test_guide.py#L118-L120",
           "version": "repo-lines-v1:sha256:281755956bbc29cd96c7608d2feff7338284bc768a0358d9149d9c1e95242466:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2U3ZTcxZWY5MzEyYjMxYmVjYTBhMGQ1ODVmYWE2MGMwNzM5NzU3OThkMzQ2ZGM1MWUwZjI5MWJmMTEzYjRkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE0MGVkYTc2ZDMyNGI5MTBjODZlYTE0Njk4Yzg0ZmYzMzc4MDA2NzZjZWM3ZmQwNTk4YjJmZTk2OGU3MzE4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzA3YjJkMjliMGZiYThkZjE3MDZjNTdlZTQ0YmUzMTg3MjI3ZGYxODQ3OWQyMTQ2MWFmMDU1MTZhYWUyNmQ0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTA4M2NkNGI1NGRmZjNmN2MxYTNlOWU4ZGY4MzU2MGY0Yzk5ZDdjMDI2YTNhNjcwZGY3MmJjMjU3N2NiOGRiNyJ9"
         },
         {
-          "resource": "repo://tests/test_guide.py#L195-L197",
+          "resource": "repo://tests/test_guide.py#L196-L198",
           "version": "repo-lines-v1:sha256:71acbe84e2f6eba237564e32d768afb12da5ea810e9ccde29243abfc3711c1fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU5OGM2MTA5YTM5ZTkxMTU1MDYwY2Y1Mzc1NDE2YmIxZjNmNmU4NWM2NzRjYzhiNmM3Mjc3ZWMwYWU3Nzk4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQwMTc2ZGE5YTgzODFiYjNkMzYzNmUzYWI5MDNiYjFmMDc0Mjk3YTRiNGU1Nzc3ZDg1YzMyOWRiNWFlZTBjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmM2ZTE3ZTRiY2Q2ZTE5OTUyNGU1NDEzYWMzODBiZTM0YTAwODhlMzE4NThhMmIxZDQ3ZWVlNzFjN2RiNjkxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjRjM2NhN2QzMjdhMjAxZjY4YjA5ZWU2NmYxYzVmODdkODVlOWIzY2I3NDVkZDQ3OTE2NmQ2MzA1MTNmOTZlNyJ9"
         }
       ]
@@ -125,7 +125,7 @@
       "statement": "A test holds the names and the size in templates/prompteng.toml against the lifecycle.",
       "evidence": [
         {
-          "resource": "repo://tests/test_guide.py#L375-L383",
+          "resource": "repo://tests/test_guide.py#L376-L384",
           "version": "repo-lines-v1:sha256:e8d3634a25050acca7a117a42e6dda01860ca163abb162af9e3ae84ff1006c88:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdhZmYxYjdhZmZhYzliNGI4OWM4ZWE0MzEyOTQ2ZmRiMjIxYjJjNzExYzBmNjc1MWEwNzU0ZjIyNmNlZjg5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBiMGRhODAzMWQ2YzIzMTRhNmNiNTliYTYxNjNjYzE2ZWZiNzU4YjM3YWE4NTFjYWU5MTRkMmFmZjA2Mzk4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNlMGFmZjg3YTgzMzlmMjNjZWVlYzI5MDdhNTBjNDEwMzkxNzY2YzUwZTVkZmM3YmM4ZjM0NzIwZTFjMjNiYiJ9"
         }
       ]
@@ -133,6 +133,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T16:13:06.519Z"
+    "at": "2026-12-27T16:23:04.294Z"
   }
 }
