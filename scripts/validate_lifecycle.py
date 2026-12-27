@@ -145,8 +145,9 @@ def check_steps(doc, steps):
             yield f"{step_id}: runs_from names unknown step {step['runs_from']}"
 
     rules = doc["routing_rubric"]["model_selection"]
-    if rules["deciders_at_least"] not in tiers:
-        yield f"deciders_at_least names the level {rules['deciders_at_least']}, which is not a tier"
+    for name, level in {"deciders_at_least": rules["deciders_at_least"], **{f"leak_check.{part}": rules["leak_check"].get(part) for part in ("comprehension", "action")}}.items():
+        if level not in tiers:
+            yield f"{name} names the level {level}, which is not a tier"
     raised = rules["raised_by_task"]
     if set(raised) != {"by_comprehension", "by_either_level"} or not all(raised.values()):
         yield "raised_by_task needs steps under by_comprehension and by_either_level, and nothing else"
@@ -501,6 +502,8 @@ def check_adoption(doc, record):
         if type(effort) not in (str, int, float) or not str(effort).strip() or not text_in(chosen, "model"):
             yield f"model_map has no model for level {level}, or an effort that is not a word or a number"
             continue
+        if not (isinstance(level, str) and re.fullmatch(r"[A-Za-z0-9_-]+", level)) or [str(other).upper() for other in models].count(level.upper()) > 1:
+            yield f"model_map has a level '{level}' that is not one word in quotes, or that differs from another only in upper and lower case"
         if "vendor" in chosen and not text_in(chosen, "vendor"):
             yield f"model_map has a vendor without a name in level {level}"
         for key in sorted(set(chosen) - {"model", "effort", "vendor", "above", "use_for"}):

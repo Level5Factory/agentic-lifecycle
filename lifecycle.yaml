@@ -76,16 +76,17 @@ routing_rubric:
       comprehension_scope: "Frontier multi-variable reasoning, full-system failure-mode modeling, or cross-cycle meta-auditing."
       action_scope: "Mission-critical systems engineering under strict formal and performance invariants."
   model_selection:
-    levels: "Every step, issue (backlog_policy.levels) and ticket has two: comprehension for working out what to do, action for doing it. They say how hard that is, not which model does it."
+    levels: "Every step, issue (backlog_policy.levels) and ticket has two, and so has leak_check: comprehension for working out what to do, action for doing it. They say how hard that is, not which model does it."
     models: "model_map in lifecycle-adoption.yaml names a model for each level, and an effort if the model has that setting. So any number of models fits, from any vendor: levels can share one, with the same effort or another, a level that is left out takes the next higher one, and a project can add levels of its own between them, for its issues and tickets. Where a conversation begins, changes or is split, levels with the same model and effort count as one."
     effective_estimates: "The levels of the step, or what tailoring says instead. With dynamic_per_ticket, those of the ticket take their place. At the steps in raised_by_task, comprehension is at least as high as the highest among the tickets, and the issues without one, that the step works on. At those in by_either_level, the action of the tickets counts too."
     raised_by_task:
       by_comprehension: ["1.1.3", "1.2.1", "1.3.1", "2.1.2", "2.1.3", "2.2.1", "2.2.3"]
       by_either_level: ["2.3.2", "2.4.1"] # what was hard to build is hard to judge
+    leak_check: { comprehension: "M", action: "L" } # the third check of flow_rules.going_public, which is no step. L is enough once a test with planted leaks has shown that it finds as many
     one_conversation: "Works at the higher of the two levels."
     two_conversations: "At a step with dynamic_per_ticket, if comprehension is the higher one. The first works out at that level what to do: the approach, the files, the tests, and what to leave alone. The second does it, at the level of action. If a short text cannot hand that over, one conversation does both."
     deciders_at_least: "H"
-    deciders: "Whoever decides a gate, decides what follows an escalation or a Class C, D or E failure, or merges without a merge bot. What they miss costs more than their tokens. attempt_2 raises them further only if it was their own work that failed."
+    deciders: "Whoever decides a gate, approves a change to the settings that an automated one reads, decides what follows an escalation or a Class C, D or E failure, or merges without a merge bot. What they miss costs more than their tokens. attempt_2 raises them further only if it was their own work that failed."
     without_a_model: "What a program can do or decide needs no model."
     switching: "Choose the model when a conversation begins, and keep it. Another one would have to read everything in it anew, at the full price. So a retry at another level is a new conversation that gets the failure log. An agent that goes on to its next step looks up the level first. A step above its own level goes to a new agent, and so does one below, unless doing it takes less than handing it over."
     handing_over: "Whoever starts another agent gives it a short text: the step, the role, what to do, the files to read, and the rules that apply. Rules stand in the text itself as far as they fit, because small models miss those that they would have to look up. Work whose parts depend on each other stays with one agent, except as two_conversations says or where a rule asks for a new session."
@@ -129,7 +130,7 @@ escalation_and_retry_policy:
           context_strategy: "prune_to_failing_artifact_and_error_delta"
         attempt_2:
           name: "Effort & Model Tier Escalation (Compute Boost)"
-          action: "Promote failing dimension (comprehension if conceptual/logic failure; action if syntax/implementation failure) by +1 tier, or the level of the conversation if one does both."
+          action: "Promote failing dimension (comprehension if conceptual/logic failure; action if syntax/implementation failure) to the next higher level, the project's own included, or the level of the conversation if one does both."
           promote_failed_dimension_by: 1
           if_already_at_max: "Skip this attempt and go to tier_3_exhausted."
           clear_prior_cot: true

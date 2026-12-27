@@ -71,9 +71,12 @@ Five agent roles do the work: Governance, Planner, Researcher, Builder and Verif
    `python3 governance/models.py STEP TICKET --role ROLE --settings governance/models.toml`. In place of TICKET, name
    every ticket that the step works on, with spaces between them, and for an issue without a ticket its two levels,
    such as H,M. If its own work failed before, add `--after` and the situation, such as Class_B_Gate_Failure.attempt_2,
-   and `--failed` with the part that was wrong, comprehension or action. If it decides what follows a failure, or merges
-   without a merge bot, add `--decides`. The rules are in `routing_rubric.model_selection`. Never change the model of a
-   conversation that is under way. An issue that you open shows its two levels.
+   and `--failed` with the part that was wrong, comprehension or action. If one conversation did both parts although the
+   answer named two, give the higher level twice, such as H,H, in place of TICKET. If it approves a change to the
+   settings of a check, decides what follows a failure, or merges without a merge bot, add `--decides`. For a session
+   that looks for leaks, STEP is leak_check, without a ticket or a role. The rules are in
+   `routing_rubric.model_selection`. Never change the model of a conversation that is under way. An issue that you open
+   shows its two levels.
    ```
 
 5. **Start at step 0.1.** The first files are `alignment_manifest.yaml`, `guardrail_policy.yaml`, `qa_policy.yaml` and `autonomy_matrix.yaml`, and the Human Operator signs them off at step 0.3, together with `lifecycle.yaml` and your adoption record. Then let your CI run the commands in `qa_policy.yaml`, and name a commit on main that passes them all as the one from which on agents may merge (`flow_rules.merge_gate_start`).
@@ -127,7 +130,7 @@ python3 governance/models.py 2.3.1 H,M --role Builder --settings governance/mode
 
 It cannot apply what you write under `tailoring`. So if that changes the levels of a step, its roles or who decides its gate, write that into `governance/models.toml` too, and say so in the entry, because the answers for that step show it as `not taken into account`.
 
-If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
+If your agents start from files, take the `# ` off the last three lines of `governance/models.toml` and put your vendor's name there too. Then `python3 governance/models.py --agents --settings governance/models.toml` writes a file for each level from `governance/agent.md`, and with `--check` it tells your CI which ones are out of date. The format is that of Claude Code, as an example. A level with another `vendor` gets a file too, but it works only if that program can start the model. If it cannot, use the program of that vendor. A session there cannot choose its own model, but it can hand work to an agent that has another one, though never the review of its own change. Set the default for new sessions to `M`, or to `H` if they review or decide: in `.claude/settings.json`, or for a Claude project under General in its settings. Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, because it overrides all of these.
 
 ### Before anything becomes public
 

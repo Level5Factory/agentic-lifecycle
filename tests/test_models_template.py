@@ -36,7 +36,6 @@ def test_it_knows_every_failure_and_what_that_changes():
     assert sorted(MODELS["after"]) == sorted([*CLASSES, *rungs])
     assert [name for name, one in MODELS["after"].items() if one.get("raise")] == [name for name, rule in rungs.items() if rule.get("promote_failed_dimension_by") == 1]
     decides = {name: one["escalate_to"] for name, one in CLASSES.items() if "escalate_to" in one}
-    decides |= {name: AGENTS for name in rungs if name.endswith(".tier_3_exhausted")}
     assert {name: one["decide"] for name, one in MODELS["after"].items() if "decide" in one} == decides
 
 
@@ -45,6 +44,14 @@ def test_it_knows_who_decides_who_reviews_and_what_tickets_raise():
     assert MODELS["steps"]["2.3.2"]["roles"]["also"] in LIFECYCLE["system_prompts"]
     raised = {key: MODELS["issues_at"][key]["from"].rsplit(".", 1)[1] for key in ("raise", "raise_by_both")}
     assert raised == {"raise": "by_comprehension", "raise_by_both": "by_either_level"}
+
+
+def test_it_takes_the_parts_the_levels_and_the_least_level_of_a_decider_from_the_rubric():
+    assert MODELS["parts"] == list(LIFECYCLE["routing_rubric"]["dimensions"])
+    assert MODELS["levels"] == {"from": "governance/lifecycle.yaml#routing_rubric.tiers"}
+    assert MODELS["decide_at_least"] == {"from": "governance/lifecycle.yaml#routing_rubric.model_selection.deciders_at_least"}
+    assert MODELS["steps"]["leak_check"] == {"levels": {"from": "governance/lifecycle.yaml#routing_rubric.model_selection.leak_check"}}
+    assert MODELS["notes"]["every"] == ["routing_rubric", "escalation_and_retry_policy"]
 
 
 def test_it_knows_the_steps_of_the_ticket_itself_and_who_can_lead_them():
