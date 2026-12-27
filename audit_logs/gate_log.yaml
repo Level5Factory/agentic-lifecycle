@@ -664,3 +664,36 @@ entries:
     reason: "3 BLOCKING findings in the review by a separate session. Rounds 1 and 2 were reviews before the first push that was ready"
     evidence: ["verification/reviews/4.0.0.yaml#guide", "https://github.com/Level5Factory/agentic-lifecycle/pull/17"]
     decided_at: "2026-12-27T13:37:02Z"
+  - gate_id: "GATE-061"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 17"
+    commit: "11b82554776ff8b001facd00f9a598fc0f2ed6ca"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "2 BLOCKING findings in the review by a separate session"
+    evidence: ["verification/reviews/4.0.0.yaml#guide", "https://github.com/Level5Factory/agentic-lifecycle/pull/17"]
+    decided_at: "2026-12-27T13:48:26Z"
+  - gate_id: "GATE-062"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 17"
+    commit: "b4ed39a97bb7de6c2d046982b380f075b6bfd8db"
+    attempt: 3
+    result: "PASS"
+    decided_by: "Governance"
+    reason: "No BLOCKING finding is open and every check passed on this commit. Merged as 4dd9b23 by a session that neither wrote nor reviewed it"
+    evidence: ["verification/reviews/4.0.0.yaml#guide", "https://github.com/Level5Factory/agentic-lifecycle/pull/17"]
+    decided_at: "2026-12-27T13:58:28Z"
+  - gate_id: "GATE-063"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 18"
+    commit: "232b2ffc56997f3c666be95ed8492ad0aba6b1a0"
+    attempt: 1
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "2 BLOCKING findings in the review by a separate session"
+    evidence: ["verification/reviews/4.0.0.yaml#guide", "https://github.com/Level5Factory/agentic-lifecycle/pull/18"]
+    decided_at: "2026-12-27T14:07:46Z"

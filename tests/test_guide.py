@@ -78,20 +78,23 @@ def test_every_rule_that_a_step_names_comes_with_it(stage, role):
         "measure": "4.2",
         "measuring": "2.3.4 4.2",
         "release_scope": "2.2.1 2.3.1 2.3.2 2.3.3 2.4.1 3.1.2",
-        "human_decisions": "0.3 2.3.2 2.3.3 2.4.1 3.2.2",
-        "living_documents": "2.1.2 2.4.1 3.1.2 3.2.1",
-        "signed_files": "0.1 0.2 0.3",
+        "human_decisions": "0.3 2.3.2 2.3.3 2.3.4 2.4.1 3.2.2",
+        "living_documents": "2.1.2 2.1.3 2.2.3 2.4.1 3.1.2 3.2.1",
+        "signed_files": "0.1 0.2 0.3 4.2",
         "signed_file_changes": "0.1 0.2 0.3 4.2",
         "before_the_first_sign_off": "0.1 0.2 0.3",
         "several_incidents": "3.2.2",
-        "reaching_main": "2.3.1 2.3.2 2.3.3 2.3.4 2.3.5",
+        "reaching_main": "0.1 0.2 0.3 2.1.2 2.1.3 2.2.3 2.3.1 2.3.2 2.3.3 2.3.4 2.3.5 2.4.1 3.2.2 4.2",
+        "areas": "4.1 4.2",
+        "severity": "4.1 4.2",
         "merge_gate_start": "0.3 2.3.3",
         "without_a_merge_bot": "2.3.3",
         "core_rules": "0.1 0.2 0.3 4.1 4.2",
         "delete": "2.3.3 4.2",
         "how": "2.3.3 4.2",
         "levels": "2.2.1 4.2",
-        "tickets": "2.1.1 2.2.1 2.4.2 4.2",
+        "tickets: \"A ticket names": "2.1.1 2.2.1 2.4.2 4.2",
+        "close: # at once": "2.4.2 4.2",
         "keep_open": "4.2",
         "tiers": "2.2.1",
         "settled": "2.3.3",
@@ -129,10 +132,15 @@ def test_every_line_of_the_protocol_that_may_apply_comes_with_the_step(stage, ro
 @pytest.mark.parametrize("stage, role", PLACES)
 def test_whoever_writes_or_decides_gets_the_forms(stage, role):
     text, step = given(stage, role), STEPS[stage]
-    if v.participants(step)[role] & {"lead", "contributor"}:
+    if v.participants(step)[role] & {"lead", "contributor"} or role in step["gate_decided_by"]:
         for name in FORMS & set(step["outputs"]):
             assert f"# The form of {name}" in text
-    assert ("gate_log:" in text) == (role in step["gate_decided_by"] or stage in ("0.3", "2.1.1", "2.3.3", "3.2.1"))
+    besides = {"0.3": "Governance", "2.1.1": "Planner", "2.3.3": "Governance", "3.2.1": "Verifier"}
+    writes = role in step["gate_decided_by"] or besides.get(stage) == role
+    assert ("gate_log:" in text) == (f"# What {role} writes in gate_log.yaml" in text) == writes
+    assert (f"- {role} enters only STARTED in gate_log.yaml here" in text) == ((stage, role) in {("2.1.1", "Planner"), ("3.2.1", "Verifier")})
+    may = DOC["artifact_templates"]["autonomy_matrix"]["role_permissions"][role]
+    assert not writes or "audit_logs/" in may["append_paths"]
     if role == "Governance":
         assert "control_actions:" in given(stage, role, "Class_D_Guardrail_Breach")
 
@@ -252,7 +260,8 @@ def test_a_new_rule_that_nobody_placed_is_found_by_a_word():
 def test_the_rule_against_leaks_can_wait_for_its_words_in_a_private_project():
     guide = list(parts(g.write(TEXT, private=True)))
     assert "already_out:" not in given("2.3.1", "Builder", guide=guide) and "already_out:" in given("2.3.1", "Builder")
-    assert [settings for settings, _, title, _ in guide if title == "Before anything becomes public"]
+    words = next(re.findall('when="(.*?)"', line) for line in g.write(TEXT, private=True).splitlines() if 'when="publish"' in line)
+    assert words == ["publish", "public", "push", "issue", "leak", "secret"]
     assert "already_out:" in given("4.2", "Planner", guide=guide)  # it writes reports there that leave the project
 
 
@@ -262,6 +271,13 @@ def test_an_agent_is_told_what_it_may_do_and_where_its_work_goes():
     for line in (f"PERMITTED_TOOLS: {', '.join(own['allowed_tools'])}", "DENIED_READ_PATHS: secrets/", f"gate_log.yaml: {', '.join(own['needs_gate_log_approval'])}"):
         assert line in text
     assert "deployment_receipt.yaml goes into release/" in text
+    assert "APPEND_ONLY_PATHS: none" in text and DOC["flow_rules"]["root_files"] in text
+    assert "Needs its own PASS" not in given("0.1", "Governance") and "root_files" not in given("0.1", "Governance")
+
+
+def test_whoever_reports_a_failure_learns_its_rungs():
+    ladder = ", ".join(CLASSES["Class_B_Gate_Failure"]["recovery_ladder"])
+    assert f"It has rungs: {ladder}" in given("2.3.1", "Builder") and "except before adoption.core_rules" in given("2.3.1", "Builder")
 
 
 def test_the_permissions_of_the_project_count():
@@ -280,7 +296,7 @@ def test_a_comment_stays_with_the_key_below_it():
 
 def test_an_agent_gets_far_less_than_the_whole_file():
     sizes = sorted(len(given(*place)) for place in PLACES)
-    assert sizes[len(sizes) // 2] < len(TEXT) / 8 and sizes[-1] < len(TEXT) * 0.21
+    assert sizes[len(sizes) // 2] < len(TEXT) / 7.5 and sizes[-1] < len(TEXT) * 0.23
 
 
 def run(tmp_path, *more):
@@ -312,12 +328,44 @@ def test_the_command_passes_on_every_option(tmp_path):
     assert run(tmp_path, *options[:4], "--check").returncode == 1
 
 
-@pytest.mark.parametrize("text", ["", "file: autonomy_matrix.yaml\n"])
-def test_the_command_stops_at_a_file_without_permissions(tmp_path, text):
+OWN = DOC["artifact_templates"]["autonomy_matrix"]
+WRONG = ["", "- a list\n", "file: autonomy_matrix.yaml\n", "a: [\n"]
+
+
+def builder(**changed):
+    """The example with other permissions for one role."""
+    return yaml.safe_dump({**OWN, "role_permissions": {**OWN["role_permissions"], "Builder": {**OWN["role_permissions"]["Builder"], **changed}}})
+
+
+HALF = [
+    yaml.safe_dump({**OWN, "role_permissions": {}}),
+    yaml.safe_dump({**OWN, "role_permissions": {**OWN["role_permissions"], "Builder": {}}}),
+    yaml.safe_dump({**OWN, "all_roles_deny_read": None}),
+    *(builder(**{key: value}) for key in ("allowed_tools", "write_paths", "append_paths", "deny_read", "needs_gate_log_approval") for value in ("src/", None, [1])),
+]
+
+
+@pytest.mark.parametrize("option, text", [*(("--permissions", text) for text in WRONG + HALF), *(("--adoption", text) for text in WRONG)])
+def test_the_command_stops_at_a_wrong_file(tmp_path, option, text):
     shutil.copy(ROOT / "lifecycle.yaml", tmp_path)
-    (tmp_path / "matrix.yaml").write_text(text, encoding="utf-8")
-    done = run(tmp_path, "--permissions", tmp_path / "matrix.yaml")
-    assert done.returncode == 2 and "has no role_permissions" in done.stderr
+    (tmp_path / "own.yaml").write_text(text, encoding="utf-8")
+    done = run(tmp_path, option, tmp_path / "own.yaml")
+    assert done.returncode == 2 and "own.yaml" in done.stderr and "Traceback" not in done.stderr
+    assert not (tmp_path / "governance").exists()
+
+
+def test_a_word_does_not_bring_what_the_step_has():
+    by_word = [line.strip() for settings, _, _, body in GUIDE if "when" in settings for line in body.splitlines() if len(line.strip()) > 90]
+    for place in PLACES:
+        text = given(*place)
+        assert not [line for line in by_word if line in text], place
+
+
+def test_a_route_that_no_step_uses_goes_to_nobody():
+    route = re.search(r'\n( +)"4": "(.*)"(?=\n)', TEXT)
+    text = TEXT.replace(route[0], f'{route[0]}\n{route[1]}"4.1": "Here."\n{route[1]}"4.2": "There."', 1)
+    before, after = ([body.strip() for _, _, _, body in parts(g.write(each))] for each in (TEXT, text))
+    assert route[2] in before and route[2] not in after and "Here." in after and "There." in after
 
 
 def test_the_guide_keeps_the_notices_of_the_lifecycle():

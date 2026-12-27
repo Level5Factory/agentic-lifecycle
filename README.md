@@ -136,22 +136,22 @@ If your agents start from files, take the `# ` off the last three lines of `gove
 
 ### Only what a step needs
 
-The whole file takes about 35,000 tokens, and an agent at one step needs about a ninth of it. [`scripts/guide.py`](scripts/guide.py) writes the same text in parts, each with a note for which step, role and situation it is. [prompteng](https://github.com/Level5Factory/prompt-engineering) then puts the parts for an agent's place in front of its message. This is optional. After step 3, in the root of your project:
+The whole file takes about 35,000 tokens, and an agent at one step needs about an eighth of it. [`scripts/guide.py`](scripts/guide.py) writes the same text in parts, each with a note for which step, role and situation it is. [prompteng](https://github.com/Level5Factory/prompt-engineering) then puts the parts for an agent's place in front of its message. This is optional. After step 3, in the root of your project:
 
 ```sh
 pip install pyyaml git+https://github.com/Level5Factory/prompt-engineering@2c56b0d507cd67c5aafd0b8e22580480c3615e2a # v0.1.0a1
 [ -e prompteng.toml ] || cp "$SRC/templates/prompteng.toml" .
 python "$SRC/scripts/guide.py" governance/lifecycle.yaml governance/lifecycle.md --adoption governance/lifecycle-adoption.yaml
 prompteng split governance/lifecycle.md --name lifecycle
-prompteng prepend -c stage=2.3.1 -c role=Builder --session ticket-7 "Implement ticket 7."
+prompteng prepend -c stage=2.3.1 -c role=Builder -c task=TKT-007 --session ticket-7 "Implement ticket 7."
 prompteng prepend -c situation=Class_B_Gate_Failure.attempt_1 --session ticket-7 "The tests failed: ..."
 ```
 
 - **Start each agent** in a session of its own with what the fifth command prints. The last one adds only what is new.
-- **In the file that your agents read** (step 4), replace the lines from "Read `flow_rules`" to "when a gate fails" with: "The parts of the lifecycle for your step stand at the top of your message. Look up in governance/lifecycle.yaml what they name and do not show."
+- **In the file that your agents read** (step 4), replace the lines from "Read `flow_rules`" to "when a gate fails" with: "The parts of the lifecycle for your step stand at the top of your message. Look up in governance/lifecycle.yaml what they name and do not show. If they are not there, read `flow_rules`, your step and your role in that file before you do anything."
 - **Options of `guide.py`:** once `autonomy_matrix.yaml` is signed, add `--permissions governance/autonomy_matrix.yaml`. In a project that nobody outside can read, add `--private`.
 - **In CI**, run `guide.py` with the same options and `--check`, and then `prompteng split --check`.
-- **`prompteng.toml`** says that the parts stand in `governance/prompts/`, which is protected like all of `governance/`. Add the file itself to `protected_paths` in `qa_policy.yaml`. If you had one before, copy the names under `[context]` into it, and let `budget` be at least 45000.
+- **`prompteng.toml`** says that the parts stand in `governance/prompts/`, which is protected like all of `governance/`. Add the file itself to `protected_paths` in `qa_policy.yaml`. If you had one before, copy the names under `[context]` into it, let `budget` be at least 50000, and protect the folder that `library` names there.
 
 ### Before anything becomes public
 
