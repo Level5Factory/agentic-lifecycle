@@ -313,9 +313,9 @@ branch_cleanup:
     - "The default branch and protected branches."
     - "A branch that a release was or will be built from, unless a tag holds its newest commit and no other release is to come from it."
     - "What project.keep_branches in lifecycle-adoption.yaml lists, such as branches whose name records or reserves a build number. Until the project has filled that in, no branch is deleted."
-  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those that have commits which main lacks, and no open change, on the list for Human_Operator (backlog_policy.closing), with what is on them. What this person drops is deleted like the others, only without the first condition. Without an answer it stays, and nobody asks again as long as the branch does not change."
+  others: "Every other branch stays, however old it is, because work on it may be nowhere else. At 4.2 the Planner puts those whose newest commit was not merged, that no open change uses and that are not to be kept, on the list for Human_Operator (backlog_policy.closing), with what is on them, and enters them under branches in lifecycle_patch_pr.yaml. What this person drops is deleted like the others, only without the first condition. Without an answer it stays, and nobody asks again as long as the branch does not change."
   how: "Look at all of this again right before deleting, and delete only if the branch still points to the commit that was looked at. The output of the run names each deleted branch with that commit, so that it can be made again as long as the platform keeps the commit."
-  who: "Whoever merges a change deletes its branch right afterwards. At 4.2 the Planner starts a tool that follows these rules and goes through all of them. No role's permissions list deleting, because only the merge bot, or who stands in for it, and this tool do it. If the tool cannot find out whether one of them holds, the branch stays."
+  who: "Whoever merges a change deletes its branch right afterwards, if all of this allows it. At 4.2 the Planner starts a tool that follows these rules and goes through all of them. No role's permissions list deleting, because only the merge bot, or who stands in for it, and this tool do it. If it is unclear whether one of the conditions holds, the branch stays."
 
 # ------------------------------------------------------------------------------
 # 5. ADOPTION: HOW ANOTHER PROJECT FOLLOWS THIS LIFECYCLE
@@ -361,14 +361,14 @@ adoption:
     - "Directory names in artifact_layout, as long as each directory keeps a single owning role."
     - "Extra guardrails, gates, roles or artifacts."
     - "Several markdown documents merged into one, as long as every required section is present."
-    - "backlog_policy, and branch_cleanup except others and the first condition of delete."
+    - "backlog_policy."
 
   # Agents and roles need not match one to one.
   staffing: "One agent or session may hold several roles, but never the lead and a deciding role of the same step. The Builder and the Verifier of the same ticket also share no context."
 
   # Merging is automatic: nobody is asked unless a human_in_the_loop_trigger applies. Until a project has the bot of 2.3.3, this stands in for it.
   without_a_merge_bot:
-    who: "From merge-gate-start on (flow_rules.merge_gate_start), a session that is neither the author nor a reviewer of the change, and only one at a time. Whoever coordinates the project's sessions starts it when 2.3.2 has passed, or at once for a change to records. For this it may merge, restore, and delete the branch of a merged change, which no role's permissions list. It judges nothing: it looks up each condition and merges only if all of them hold."
+    who: "From merge-gate-start on (flow_rules.merge_gate_start), a session that is neither the author nor a reviewer of the change, and only one at a time. Whoever coordinates the project's sessions starts it when 2.3.2 has passed, or at once for a change to records. For this it may merge, restore, and delete the branch of a merged change as branch_cleanup allows, which no role's permissions list. It judges nothing: it looks up each condition and merges only if all of them hold."
     conditions: # a restore needs none of them, and Class E lifts some for a requested revert or a repair of qa_policy.yaml
       - "The whole exit gate of 2.3.3 holds, except for the bot and its signature. CI ran every command in qa_policy.yaml, as that file stands in the last settled commit on main, on the exact head commit merged into the current main, and every one passed. If main has moved since, CI runs again."
       - "The session looks up itself what no command checks. What 2.3.3 says about content_hashes holds, and what it says about append_only_paths, also in a change to records. 2.3.2 has passed for that commit, unless the change touches only records (flow_rules.reaching_main). dev_backlog.yaml on main does not show the ticket as BLOCKED, DEFERRED or CANCELLED, except to revert its work. If the change touches a protected path, is over the size cap, or removes or skips a test, Human_Operator approved it. Such an approval, and the end of a stop that only Human_Operator can lift, count only with the evidence of flow_rules.human_decisions."
@@ -1359,6 +1359,8 @@ artifact_templates:
         result: "GONE | NOT_DONE | TICKET | RULE_UPDATE"
         details: "Why it is not done, or the id of the ticket or the rule_id"
     issues: { opened: 0, done: 0, duplicate: 0, obsolete: 0, not_wanted: 0, opened_again: 0, open_now: 0, new_work: 0, not_reached: 0, oldest_open_days: 0, triage_goes_on_at: "" } # the first six since the last retrospective
+    branches: # those that Human_Operator was asked about (branch_cleanup.others)
+      - { name: "claude/idea-7", commit: "abc1234", answer: "" }
     approval_ref: "" # gate_id in gate_log.yaml
 
 # ==============================================================================
