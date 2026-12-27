@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:338638d217efbaf83faad7f311dd4015263c738f81bc87643ff35d8b9f931187",
+  "claims": [
+    {
+      "id": "claim_1a1c049939094d01a0ae8dfe8f205d55",
+      "statement": "The script lists every problem and exits with 1 if it found any.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L2-L7",
+          "version": "repo-lines-v1:sha256:ab404ba8ae5e0d373025acf7fa6a53e9a92ca3433dc142249d702cd68991a30b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYzMGVhNGNjNGEwNTQ3MTIyYjE0YzdkMWM1ZTJiNGI0YjdjMmRkYmIzNTY3NDliNzdiZWUzOTE3MDYzNWMyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJlYmU0NzI2OGUyOTBlMjlhMGU3NmQ5NWY2ZDYxZmJkNTk1ZTk5NTJmYTg1ZGZjYTU3N2VlNjFhNmE4MThiMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY4MmNiZGI0YzhiMDc1MThiZjQ4NmM1ODk5MGZjMzkxNzgzYWEyMGE5MTZiZmIyN2FkMjExZWIxZDVjMzY0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY0OGY1MmQzNjM2ZmY3MTE0N2Y1ZDMxZmMyNjhiZTg3NTdkN2JiOWVmZmYyNDQyMTI4YTJhYWNjY2IyN2M4YSJ9"
+        },
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L698-L698",
+          "version": "repo-lines-v1:sha256:f1538c2100a90afe11940ce8c5ddec9ece6069130a36f206e5055ffe87cf93bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE1MzhjMjEwMGE5MGFmZTExOTQwY2U4YzVkZGVjOWVjZTYwNjkxMzBhMzZmMjA2ZTUwNTVmZmU4N2NmOTNiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE1MzhjMjEwMGE5MGFmZTExOTQwY2U4YzVkZGVjOWVjZTYwNjkxMzBhMzZmMjA2ZTUwNTVmZmU4N2NmOTNiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTRkZjIyOWRhNWI1MDNmY2RlMDJmMjhkMWVkMmY4ZjA5MDYwZmIzZWRiNmUyYjZjOGI0NmY3MmZmZTFmNDExZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q0MTM0MGNjMjM5YTE1OWNlOWI2MDIyZTlmNjMyMjgzMmUyZWFkNzZjYWU5ZTQ3NTRkMjEwZWI4ZmI2ZDVlOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f3944b162f554590b258883e4254617e",
+      "statement": "The adoption record is checked only if the lifecycle has no problem.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L690-L692",
+          "version": "repo-lines-v1:sha256:54f885b9685d5d3fa72a8b287489da6d0fb61b991e85aad4b127603650f190ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVlNDMxMjVhNWUyYWYzMzI5NjU3NWVlZjU3ZmMzYWNmN2ZmODFhOGY5NzY5ZDVlODMzMGZjNGViNTMxMDU4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE4ZmQ1ZWE1YWY5MzdjNzc4YjY3MWI3MjFjNWYzZGU1M2FlNGY2NWEzYjVlYmU5YWE0OWRkZWM1OTU0ZTQ5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWQ4ZGNlZDZmZWFiNzNhZWMzYjYzZGEyZjY2NGFmZGJjYmVhYmZiMmM5YzE1ZDU3OTZiNmU4ZWZlYzkxNDYzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTFhMzM1ODUzYWJiMGNhMjBiMGQwYWFmMmJmOTY5NGIwNTk0YzdlOWI5NzRlOTU0MDhhNTVjMDQ1OWMwNmViMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf87b95053dd458b9f370badfb5a8ee9",
+      "statement": "check_lifecycle collects the problems of eleven functions.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L549-L566",
+          "version": "repo-lines-v1:sha256:7cf018ac4746100a4fa9a7017023efd58d72a469947c995f3d1ae6bd5e6bc892:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOGNjYzZkNGRjOGY4ZDAwMWNmYzgzN2I2OTY3YmNjYjgyMGI4OGQxYmVjYzhhYTI1OWUzZGUwMTg4OWFmMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMzRiMTc2NjE2MmIxYzk4YTYyNjkxNWVhODZiZTU4ZWQ5MmRmOWM5NmY1ZDU4OTA5NWQ5NjIwYjc1MTk2NmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhYzk3Njc4YjBmZTRiY2M4Yzg5ZDM3ZGIzZjEyNDRjMzRjZjA2Yjk4NjFiZDBmMjQwYTE4MTk4ZDE1MGU4NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjY2Y1OTFlYzA1NTcwOGJlYmNiYjVhNDFjOGQ0NGQxM2JjODQ0NGY2YWJhZDc5YjliNGQxNjEzNjU1OWQwZTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e2298ff062fd4ce19e620761a4c02ad9",
+      "statement": "A lead that decides its own gate is reported.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L158-L159",
+          "version": "repo-lines-v1:sha256:eee6eb6149692183dbd4d48858eeabcd2a9940e9b4826801385162504449bdde:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWVlZDcyYjczOGVjMTFlODU0ZGUyMmI4Yzg2ODhiMTQ1YjAxOTdmYjM0NTQxOGFiNGY1NGIxYmFjZDgzNGQ3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIyMzBmYTQ3NjdiNTg2ODNmYmU3YjM1ODA5NmI4MDhkNTlhNjc4MDM1ZTA5YmU5ZmVhZjQ1YWIxOGUzYThiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGJkNGI2MjE4NTM3NTA0NWI3ZjQ2ZjgyYThiZWRlMzFkY2MwM2ZmYmFkYjczZjQ1ODRlYTUwMTA1YmRiNWRkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3MmI1YTQzNjNlZjNhZjc5NDhmY2QyYmI2NGEzN2Q5MGZjOThiMmNlZTVhMTVjNzkwMDRmNDQ0YjVkMGYwYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b1e2e921b2ac4ed08d953e4440721363",
+      "statement": "In every profile, each step can be reached and can lead to the end, and an earlier step produces each input.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L228-L237",
+          "version": "repo-lines-v1:sha256:595b52fa422e87eb8f83ffc4229732224d364c05b514741b253a5745bc4bd4ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZTkyNmVmODk1MDA2MGNhNTgwOWYwYWUzYThkMGZlZjRkMmE3MWZiZjkzN2RkN2I5NDA5NjJhMTBmYTJhY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZWNhNmM2MTA1ZDQyNzc2M2JkNjE1ZmY1OTRkNzZmMzk1NGZhYWI2MWEwOGMyZGNiOTAwNzJjZjQ0NTYxMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3OTkwMjhlNGU1N2JhN2I4M2NmZDM1NDA3YzNkZWQwMmRjMTBmMDFkNzA1ZDY3YWU5Y2RjYmJlZTVhYjRkMWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e39088515634977a68b01c18d7cc563",
+      "statement": "For each barrier, the script removes the step and looks whether what lies behind it can still be reached, in the whole flow and in each profile.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L260-L262",
+          "version": "repo-lines-v1:sha256:b6bfb62d34700fee292ff1e65caa2064fa57261ab91c780289cfb6e546f0148a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE2Yjg1ZTkyNDMyZDQ0OTg0ODA5NmYxYTYyMmIzOTI5MmEzNzExMGFmMDU0MWYwZGM4MTRjNWFkZDNhZjMyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMzOGY0ZWE3ZTYyNmY5ZTMyODM2YTQ0YjU3NDk4YjVkODYzOTYyZjYxZDRjZGVkNjUzMzhiYzZkYTkwNzZmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDVlZjBjYjA0ZGM4MWYzOWEwZDllMGZhZWMzYWEzYTVhOTg4NmNiZWVlNGI2OTMxMmYwM2UxNTRlMWEzYzcyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGRmZWRkY2Q1YjdmODA5YjE5YTBmN2I1MTAyODkwM2UzODM3OTQ0OTcwMmJiYzUzNGZmZDZkYjg2NDZhZWE3MyJ9"
+        },
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L36-L40",
+          "version": "repo-lines-v1:sha256:7f259af06d41df089fb90d4caac455e705c3313b5ca47b5812f1680ded0b3861:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzlhODhjYmJiMjY4OTgwNmMzNGIyNmJjYmI0ZmZmYzcxOWYwMzNiZDNjOGM2Y2E2ZTI3ZGU4NjU3YmVkMjc3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjQxZDhhZGUxN2NkNmQ4ZTRiYmVmMjYzNTg5YjNmMzg3Yzc3NTJhMDFjMjM1OWFiY2MzOTMwYjgwYzQ4MzBmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjZkZTA4MDQ0YWM1MTYwMDk0NGNmZTVkMjNjNjA5NTVhZDdmM2I5YWY5ODBiZmEzZmY2MDZjYWJiNWVhNTdlMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_23fb7d0967294ca48aba4f7c85ebae67",
+      "statement": "Only the owner of a directory may have it in its write paths, and nobody if it is append-only.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L380-L383",
+          "version": "repo-lines-v1:sha256:0e6368576eac5c607241111c59dc01ea582ee9007aa3ff46b71e5df408d0fc31:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU3YzI1NjgzZjBiZGE2MTM1YWRhMDFkMDNjY2FiZmRmNGRmOGJmZWZmYTliMDBmNDQ5NWYxYWU3NjY4ZTc4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYThlNzI4MGNiZDNiMzQ0NGFkZGQxODE4ZDMyMzdiMDNmNjZmODQ5NjJmNjY2OTFmZGNhY2UwZjQ1MTVmMGIzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmM5Y2M0ZDY2MjcyYzY3NGMwMDMyZTViNGM2Y2Q3N2ZhMzUxODViMjQyNzA1OGM2ZTZkNjQzMGMxOTMzMjJhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFjYTEzNDVjZTg2Yjk0YjM0MzRmNmNmYjJiYjJiODQ0YmE2Mjk0ODU3ZGRmNTI1ZThiNjdkM2JlMDQxMjAzNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_34bc44f1044847e6ae3c7f9cc11f382b",
+      "statement": "A dotted name that begins like a section and leads nowhere is reported, also when its first part is slightly misspelled.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L432-L448",
+          "version": "repo-lines-v1:sha256:b4a51103c525dd2144a1a3d63406f9ccfdf57995e72f7a7c04270d7fddbd5f99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NmY0OGQ1ODg4ZjhjMzlkMjZjYzc1MDkwNDA0ZmRjMzI4Njk5NmI5NzA2NGEwY2I5NzFjNGQxZGI0M2I5ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMzQyN2ZlODQ5NjE4NTg5YjE4NTFmZjU2MWMyNmJmYTljNTA1MTE2MTE5N2NlZWE1OWJjZmEyNTlmNzE5MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExOTcwMWNlYzc0NGQ5MWNhNjRiN2M5OGQ4NmM0ZGI3ODM1MjkzY2M0OGFlMDA4YzI3NjU0YmI1Zjk0NzE4NjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8a22669ec1554f98a85241ecc7c2dfc7",
+      "statement": "A ref in the adoption record is a commit or the tag of the version.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L599-L601",
+          "version": "repo-lines-v1:sha256:b9959a7a1dde27744142ad722e16b589961b20617cb158d352beb64cf73416c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY3NThmYzA1M2FiNDM2YzZiZWJiNDI2M2MyZDRiNmI3MDdmZmU0ODc4YWUwYTBhZTRjOTliNGE4MTJjMjIxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JmYzExMTNlZDI1M2Y1YzhhMjU0MDExZDliZDIzNmYyMjQ5ZmYxYTgwMDk0ZDQwZmQ4ZDIyYTJhMTk4ODU0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGY2YzA3MTU4YTQzMDRlNWQ2MTQzYWRhNjM2YWVlNTViYmNmNGY0OTYwMzMzMWQyM2UwOGE1M2E1YWI5MTNiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTk4ZDQ4NjEwN2M2M2RiODBmNzQ1NTJlZjU5ZDljNDZiYTliNmQ1ZDQzYzdjY2E2YjYxOWZlMGQ5YmVhMzA2ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7bd05c1772f94a9c8398e0845d8948a6",
+      "statement": "An empty command, a comment and a few commands from a fixed list, such as true, do not count for an automated gate.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L635-L636",
+          "version": "repo-lines-v1:sha256:362ece2f96c22589901c4928bd240d5bf2d33f16082c6dc9aa4be88957ca09e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMzZTdhZmE3ODE1ZTUxYjQyMGRhZWY3NTI5MTNiMWY5YTAzOTMyY2U5YmVkYmQ1NTNkYzQ1MTU3NmM4ZjMxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ1ZjUyZWFlNDkyODAzMmYyMmYzYTk3NmE0NzMxOGNkNWIzYjgyYWJjYjg1NjcxNzE4Y2Q3MTk3ZTA1OTA2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTJjZDNlMGE0ZTIxMGYyMDRiODY2M2E3MWFmMTkwZDRkOTA1MzQ3N2M4OWE4Y2EyOWI2NmUyODk2MTEyYmU1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI4OTJiMjEzMDRiMzRhZjAwMjU0MzQzZWQ5NzkwMTE4MDc4YmZiNTVmNGIwZDY2ZmUxOWI0NjUwMmYxMzZhMyJ9"
+        },
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L67-L67",
+          "version": "repo-lines-v1:sha256:9f45a2cef0b5ff5c3f4f070a7bc842b472cb1a49b229aafbdaebb6951c9e79ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY0NWEyY2VmMGI1ZmY1YzNmNGYwNzBhN2JjODQyYjQ3MmNiMWE0OWIyMjlhYWZiZGFlYmI2OTUxYzllNzllZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY0NWEyY2VmMGI1ZmY1YzNmNGYwNzBhN2JjODQyYjQ3MmNiMWE0OWIyMjlhYWZiZGFlYmI2OTUxYzllNzllZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIzZTIwMDM3OGQwYTI5OTc1NmFiODgxNjU4ODFmMjA1NDNlZDE0OTliMzIwNzM4M2I2MTI1M2ZmYmIxMjZiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTYwN2Y5N2YwOTBkMTBlM2M5NmYzNTFjZmZiNmE0YmYzY2Q2ZjhkYzhjMzA5YWFlMTMwMjJjN2E3MjUwMTk1NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c605118c40b4479581525ff8c80941f1",
+      "statement": "Steps 2.3.1 to 2.3.3 need a command in every profile.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L34-L34",
+          "version": "repo-lines-v1:sha256:ffed656411fa57cc2f1f8b28cd03abb36e9f5a485ccde2330bd94b8e26d97946:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZlZDY1NjQxMWZhNTdjYzJmMWY4YjI4Y2QwM2FiYjM2ZTlmNWE0ODVjY2RlMjMzMGJkOTRiOGUyNmQ5Nzk0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZlZDY1NjQxMWZhNTdjYzJmMWY4YjI4Y2QwM2FiYjM2ZTlmNWE0ODVjY2RlMjMzMGJkOTRiOGUyNmQ5Nzk0NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQ0OGMxMTAzMmNhY2I0YWQ4OWE1NDAxNDZhZjAxYmU4MjgxYzU0OTRiMTBlYzk1MzI4NzE1NDI0Y2FlMDhiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmI2MGZmNzA4ZmM3YTBkODU1MThkYTEyZjI2OTNlZDNlMGJmMmQxY2NhZGVkZjk3MDMzNDYyMDVlMzkyMjZiNiJ9"
+        },
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L633-L633",
+          "version": "repo-lines-v1:sha256:230fd61900e86059b313a098d7d254898d1bf40ce6d470db3d7cf6ec0deadf50:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjMwZmQ2MTkwMGU4NjA1OWIzMTNhMDk4ZDdkMjU0ODk4ZDFiZjQwY2U2ZDQ3MGRiM2Q3Y2Y2ZWMwZGVhZGY1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjMwZmQ2MTkwMGU4NjA1OWIzMTNhMDk4ZDdkMjU0ODk4ZDFiZjQwY2U2ZDQ3MGRiM2Q3Y2Y2ZWMwZGVhZGY1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTBmYWM3N2RiNzU3ZWY5NWVhYTgwZGFiOGE0ODk3ZDU1ZTllODczYmIzZmE1YWUyOTI5MzkyZjUwYzVjYWQzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQzY2VlZTU2YjY4OGU0Nzk2MmE3NWM2YjI0YWM4ODc0OTI0OWJiOTdkMjUzZTc0NWMwNGZlNTQ3OWRiNDYwZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ff98cc354faf4a0d8a3e7fb2d5258acc",
+      "statement": "A tailoring entry whose target is a core rule is refused. The script does not read what the entry changes.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L644-L646",
+          "version": "repo-lines-v1:sha256:91dd7200eaae0562080e2d49730b44cfe5094b31551421eef8d3be309e04a4a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI4MDIxOWM1MjdhYTFmODhlM2EyZTk2NjhiNWZkMWYyNDI5OGJlODkwYjNjZTVlMDQwNDFjODQwODEyNTJjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMwNzMzYWEyN2U4YWVlYjZiOWM4ZWViNzI3ZDMwOGMzMTE3Y2E3ZjM1YzllODAyNWVjOTZhMmE3NDA3OTU3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmIwODdiZDg4YjgzZTdkZDJiNDVhMWFjMmRlYmRlNmE4YjdmOTk3ZmNkOTExMDhlNTc3N2E2ZmRjNjgwN2Y1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjMzNDkxN2NjNDJiMTMzYzA3NDMxMDIyYjUyMTU2MzkxNGViODAzNjBmZjQxOTgxNjEwMDA1YjQ2YzAwNDAxMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_18185dac2f434e9fb9fe9008de4b2456",
+      "statement": "A key that stands twice in a file is refused.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L649-L650",
+          "version": "repo-lines-v1:sha256:dd4a207b57c9e8faafc062deb19aa3d75fec2260bf75c4ffebaefa71bf3f8f6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzcwMjM5N2ZhZTQ5N2NiYmJjMDYzYjE5ZTU0NGY4ZjFhODEzYmM3MDdlNzJlMTU0MDMxOWExNGU1ZmI1ZWQwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVmYTg5NzY4Mzg1MGZmODcxOTk0ZjQ3ODFkZmJiMjA3ZGI2ZDdmNzdkZmY5OWFlZDI5OWJhNGExMzY0Y2Q3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzllOTgwZjg0OGJmNDU0Y2E2OTAwNmVjY2QwODk0MTIyYjA4NGUzNWZkYjk5MzQzNDgwMTQxYjk2ZmVjZTI2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjU3YTE5ODYyZDJiNGQ5MTgzOTU3ZTgwNjAxYmRjZDg5ZDY4Mjg5ZmUxYTk0YWIxN2E4ODk3YWFlNzIzODFkYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b4013b840054e448e9e37b7f0970238",
+      "statement": "A file that cannot be read becomes one more problem in the list.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L673-L680",
+          "version": "repo-lines-v1:sha256:c228381876ebf0b7e5606c31ee6c6bf65035ab6dd5aa6499182cd63252b13197:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQwMTU0M2U1ZWQzNzhlZTY5MTUxNjZiYWQ5MjI5YWI1ZGY3ZDFjZWU0MjVmZjdkOWFhZjNhZDNlZjhhZjM2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjYwMDU1MmRiMTBlNzMzMmUxYzlmMTZiZjY3ODcyNmViYTllZDFhMTQ1NTc2NGNmNDM1NmJkMGMzNGU0MTUwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2MyZGVmMjc2OWMwMzY1YjIzMmM2ZGM0NWU4ODZkZmMzNjYxOGIyNDhlODczYzQwNDU5ZmU4Nzg5MGE5N2M0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTAwYzEzMDgyZmE2NjE2N2E0NDg3YTRkMjlhNWNiNjhhN2FkNTBiNTQ3NTI3ZDczMDAwZTJhMzE0OWM1MmY1MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca5ff16291dc4aea97e80ee660aa6cfc",
+      "statement": "The tests break one thing in the real lifecycle.yaml at a time and expect the validator to name it.",
+      "evidence": [
+        {
+          "resource": "repo://tests/test_validate_lifecycle.py#L1-L1",
+          "version": "repo-lines-v1:sha256:3c76f8e135417979490d76d781d6a75a86762ada6f6776c3e61c7dd39058e317:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M3NmY4ZTEzNTQxNzk3OTQ5MGQ3NmQ3ODFkNmE3NWE4Njc2MmFkYTZmNjc3NmMzZTYxYzdkZDM5MDU4ZTMxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M3NmY4ZTEzNTQxNzk3OTQ5MGQ3NmQ3ODFkNmE3NWE4Njc2MmFkYTZmNjc3NmMzZTYxYzdkZDM5MDU4ZTMxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTBkNTNiMGYwOWMzZjQ3ZDYyNjZmYTA4YjljZDQ4YzVkYmQ2ZjIxNmRlYzQ1ZjE2ZDZlYmRmMWZjYzM4ZDkyNyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T16:05:05.984Z"
+  }
+}

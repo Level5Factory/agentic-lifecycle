@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3e384fcb6e9c3429069e3872a19ea7bc2bf7b83f301028b468113ca9ac88c3b1",
+  "claims": [
+    {
+      "id": "claim_5aa06c83f8e0495fb632cc9b8922ed4e",
+      "statement": "lifecycle.yaml is one lifecycle for projects where AI agents do the research, the development and the project management, and projects copy it at a fixed version.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L3-L3",
+          "version": "repo-lines-v1:sha256:6ff4e502734d9ad73be78330cd97a0d6f357da9eff0cb9f557ff289c1323713e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZmNGU1MDI3MzRkOWFkNzNiZTc4MzMwY2Q5N2EwZDZmMzU3ZGE5ZWZmMGNiOWY1NTdmZjI4OWMxMzIzNzEzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZmNGU1MDI3MzRkOWFkNzNiZTc4MzMwY2Q5N2EwZDZmMzU3ZGE5ZWZmMGNiOWY1NTdmZjI4OWMxMzIzNzEzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNlZmE3Y2ZlY2U5MDU0ZmNmN2M5NjAyZjIyMTNiMGNmZTZlMzBjMDBlYjM0N2M1YzYwYjhhNzliYjQxNTA4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDBjNjQwMzBjZWZhZGVkNjJhYjI0NDIyOWU3NTY0NmViNWQ5NGMwMjkzOTI1OTdjYjFhODUzMzM0M2I0YTNiNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0f64c5396054ac98ef9f3b25fd83100",
+      "statement": "One person signs off the goals, guardrails, budget and rules, and answers escalations.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L19-L19",
+          "version": "repo-lines-v1:sha256:15edc4914ca5e8168112a6f99138f5785d2322e9a16d99d03d7608d25a490554:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVlZGM0OTE0Y2E1ZTgxNjgxMTJhNmY5OTEzOGY1Nzg1ZDIzMjJlOWExNmQ5OWQwM2Q3NjA4ZDI1YTQ5MDU1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVlZGM0OTE0Y2E1ZTgxNjgxMTJhNmY5OTEzOGY1Nzg1ZDIzMjJlOWExNmQ5OWQwM2Q3NjA4ZDI1YTQ5MDU1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjZiMTM0ZjZlZDBkNDA1NTUzZmFkMmY3MTA5OTg4NzVjY2I5ZDdiNWJjNzU1Mzg1NzkwZjEwZjM0N2ExNjYzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNjZTRkYzI3OWJjZWJhYTRkM2NmNmU3MDhiMjk2OWYwOWFlODVkNWUzNWE5Njg0YmQ0YTY0Mjc1ZDk5MjJkZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5bf79ddeb1f4d0294eade90550cdf5c",
+      "statement": "The rules can be followed by any agent that can read and write files and run commands.",
+      "evidence": [
+        {
+          "resource": "repo://lifecycle.yaml#L324-L324",
+          "version": "repo-lines-v1:sha256:3ebe99840bdf7be40a3b71389856a33c85697ce050b2630eeee02563a7bf9212:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViZTk5ODQwYmRmN2JlNDBhM2I3MTM4OTg1NmEzM2M4NTY5N2NlMDUwYjI2MzBlZWVlMDI1NjNhN2JmOTIxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQyMzg1MmVjODNkYTE2NmRiYjgyOTQ5YTdlZjg3YmM0YjNhNThkYTUxOTRhODgyM2VkYWQ5YTZmYzViNTVjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDY0ZGRkMzQ5NDc5OTU5ODRiYTdkNDdjNzY1ZjI2NDU5MGJhMGU2YjhiYzdlZmZiYjY4MzcyYzRjMDY2ZTA5NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac3d4d0c82ac479581f9daa4ad029769",
+      "statement": "guide.py writes the rules in parts, and validate_lifecycle.py checks them.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/guide.py#L2-L2",
+          "version": "repo-lines-v1:sha256:88601d72a793ffe0d70431b7910fea0f55dce45c3598f40c311ad18a9f9c3906:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODg2MDFkNzJhNzkzZmZlMGQ3MDQzMWI3OTEwZmVhMGY1NWRjZTQ1YzM1OThmNDBjMzExYWQxOGE5ZjljMzkwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODg2MDFkNzJhNzkzZmZlMGQ3MDQzMWI3OTEwZmVhMGY1NWRjZTQ1YzM1OThmNDBjMzExYWQxOGE5ZjljMzkwNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY4MmNiZGI0YzhiMDc1MThiZjQ4NmM1ODk5MGZjMzkxNzgzYWEyMGE5MTZiZmIyN2FkMjExZWIxZDVjMzY0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGM2NDEyZjNmMDM5Y2VkNzRhZTg1ZmYxNTRhYjgyZGY3OTRmMGEyMTMzN2EwYzYxZGViZmY1ODk0ZmRiNmI2MyJ9"
+        },
+        {
+          "resource": "repo://scripts/validate_lifecycle.py#L2-L2",
+          "version": "repo-lines-v1:sha256:0630ea4cc4a0547122b14c7d1c5e2b4b4b7c2ddbb356749b77bee39170635c27:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYzMGVhNGNjNGEwNTQ3MTIyYjE0YzdkMWM1ZTJiNGI0YjdjMmRkYmIzNTY3NDliNzdiZWUzOTE3MDYzNWMyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYzMGVhNGNjNGEwNTQ3MTIyYjE0YzdkMWM1ZTJiNGI0YjdjMmRkYmIzNTY3NDliNzdiZWUzOTE3MDYzNWMyNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY4MmNiZGI0YzhiMDc1MThiZjQ4NmM1ODk5MGZjMzkxNzgzYWEyMGE5MTZiZmIyN2FkMjExZWIxZDVjMzY0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE1ZWZkNjk4NmVjNzlmMmUyMGNhNzUxMzg0ODdlM2JlYjBjODk1NmJhMWUzYmVmNzdmNzc5YzFlN2I1ZjUyZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cbedca40170f4f9bb891a10e10bb9df8",
+      "statement": "The merge bot exists only as a specification.",
+      "evidence": [
+        {
+          "resource": "repo://specs/merge-gate.md#L5-L5",
+          "version": "repo-lines-v1:sha256:27fc039f86f5d737e595d42881d8592b17204813d064ded70219bc6a1875185f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdmYzAzOWY4NmY1ZDczN2U1OTVkNDI4ODFkODU5MmIxNzIwNDgxM2QwNjRkZWQ3MDIxOWJjNmExODc1MTg1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdmYzAzOWY4NmY1ZDczN2U1OTVkNDI4ODFkODU5MmIxNzIwNDgxM2QwNjRkZWQ3MDIxOWJjNmExODc1MTg1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJhMTBjMWI2YWViYTllZGFiNTM1OGE2ZTViZGU0ODc1NmE1ZWI2NGU4MmVlNmFmYzJmMTAzNDBlOGQzN2Q4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWUxYTA2NDhmNjE1NWY0MjlkNzc5MmRmY2Q1MGEyZGIyNGM0NjQxMzkxNmQ1MjM5ZmUwM2E0NmFkM2MxMWUwZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9db8f1a3d3d64a9c930c156689b27708",
+      "statement": "The tool that lists issues does not exist yet.",
+      "evidence": [
+        {
+          "resource": "repo://specs/issue-list.md#L3-L3",
+          "version": "repo-lines-v1:sha256:e0a3ba5075df9b61a65b409fe62ddbf24808a79c9c03dd1fa9786a5e81d8ee3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBhM2JhNTA3NWRmOWI2MWE2NWI0MDlmZTYyZGRiZjI0ODA4YTc5YzljMDNkZDFmYTk3ODZhNWU4MWQ4ZWUzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBhM2JhNTA3NWRmOWI2MWE2NWI0MDlmZTYyZGRiZjI0ODA4YTc5YzljMDNkZDFmYTk3ODZhNWU4MWQ4ZWUzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmM0YzU5ZTc5NTBlZmRhNzgzNThhOWNhMWRlODNjOTg1YmEzNjIxZjc1N2I4MDNjOTIzOTk4OGNkNWIyMDM1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjcwZTE3NmRjNDM2OGE4NjZlODQzY2ZkYjIyYTAyMWRiYzA5YTg4MDc1YmJjZjlhYzNjNWFhYmY1YTFhNjhjZSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T16:05:05.984Z"
+  }
+}

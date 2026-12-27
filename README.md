@@ -189,7 +189,7 @@ To upgrade a project, read the changelog from your version onward, copy the new 
 
 ## Work on this repository
 
-This repository is public, so `flow_rules.going_public` applies to every push and every comment here.
+This repository is public, so `flow_rules.going_public` applies to every push and every comment here. The [wiki](openwiki/quickstart.md) explains how the files are built and what belongs together.
 
 ```sh
 pip install pyyaml pytest
