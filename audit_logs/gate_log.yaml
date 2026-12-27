@@ -796,3 +796,14 @@ entries:
     reason: "One BLOCKING finding: a resume on another request let a possible leak in the first one go"
     evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab-follow-up", "https://github.com/Level5Factory/agentic-lifecycle/pull/26"]
     decided_at: "2026-12-27T15:41:03Z"
+  - gate_id: "GATE-073"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 26"
+    commit: "a16c18b7788f991c10b80bb67c761285cb27a3ed"
+    attempt: 2
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "One BLOCKING finding: the ticket could not go on after a resume on another request"
+    evidence: ["verification/reviews/4.0.0.yaml#agents-of-any-lab-follow-up", "https://github.com/Level5Factory/agentic-lifecycle/pull/26"]
+    decided_at: "2026-12-27T15:48:00Z"
