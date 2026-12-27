@@ -52,6 +52,7 @@ pr-13-smaller-points:
 guide:
   round-1: { commit: "draft", verdict: "BLOCK", blocking: "B-01 to B-04: rules missing at steps that need them, two texts in no part, what a project changed did not reach the agent, and a command in README.md that failed" }
   round-2: { commit: "draft", verdict: "BLOCK", blocking: "R-01: an agent was no longer told to look for a pause before it starts. Corrected with literal expectations in the tests" }
+  round-3: { commit: "a1e9c54", verdict: "BLOCK", blocking: "Three findings: a rule came twice for the reviewer, the test could not see that, and nobody was told which inputs are untrusted. Corrected, with ten smaller points, and each fault makes a test fail if it is put back" }
 policy-settings:
   round-1: { commit: "draft", verdict: "PASS", blocking: "None. Fourteen smaller findings, RV-01 to RV-14. All but RV-09 and RV-14 were settled before the push" }
 gate-specification: # draft 25 of specs/merge-gate.md
