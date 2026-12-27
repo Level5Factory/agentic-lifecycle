@@ -141,7 +141,7 @@ def everybody(guide, private, adoption):
     guide.add("always kind=guardrail", "Rules for every agent", f"{header.strip()}\n\n{pointer}")
     guide.add("always", "How to read a step", guide.raw("flow_rules", only=EVERYBODY))
     guide.add(f"role={','.join(guide.data['roles'])}", "How to start", guide.raw("flow_rules", only=["starting_work"]))
-    # With --private, 0.2 and 4.2 get it from rules(), and a word can bring it there once more. That is better than not at all.
+    # With --private, a step that names or needs it gets it, or its part, from rules(), and a word can bring it once more. That is better than not at all.
     settings = 'when="publish" when="public" when="push" when="issue" when="leak" when="secret" kind=guardrail' if private else "always kind=guardrail"
     guide.add(settings, "Before anything becomes public", guide.raw("flow_rules", only=["going_public"]))
     guide.placed.update([] if private else ["flow_rules.going_public"])
@@ -283,11 +283,14 @@ def write(text, permissions=None, private=False, adoption=None):
 
 
 def whole(permissions, example):
-    """Whether a file of permissions has every role, and each of them every key that a role cannot be described without."""
+    """Whether a file of permissions gives every role a list of texts for every key that the guide shows."""
     given = permissions if isinstance(permissions, dict) else {}
     each = given.get("role_permissions") if isinstance(given.get("role_permissions"), dict) else {}
-    keys = {"allowed_tools", "write_paths", "append_paths", "deny_read"}
-    return "all_roles_deny_read" in given and all(isinstance(each.get(role), dict) and keys <= each[role].keys() for role in example["role_permissions"])
+    lists = [given.get("all_roles_deny_read")]
+    for role in example["role_permissions"]:
+        own = each.get(role) if isinstance(each.get(role), dict) else {}
+        lists += [own.get(key) for key in ("allowed_tools", "write_paths", "append_paths", "deny_read")] + [own.get("needs_gate_log_approval", [])]
+    return all(isinstance(texts, list) and all(isinstance(text, str) for text in texts) for texts in lists)
 
 
 def main():
@@ -299,9 +302,16 @@ def main():
     parser.add_argument("--private", action="store_true", help="nobody outside reads anything here: bring the rule against leaks only by its words")
     parser.add_argument("--check", action="store_true", help="change nothing")
     args = parser.parse_args()
-    permissions, adoption = (yaml.safe_load(path.read_text(encoding="utf-8")) if path else None for path in (args.permissions, args.adoption))
-    if args.permissions and not whole(permissions, yaml.safe_load(args.lifecycle.read_text(encoding="utf-8"))["artifact_templates"]["autonomy_matrix"]):
-        parser.error(f"{args.permissions} does not say what every role may do, with the keys of the example in {args.lifecycle}")
+
+    def read(path):
+        try:
+            return yaml.safe_load(path.read_text(encoding="utf-8")) if path else None
+        except yaml.YAMLError as error:
+            parser.error(f"{path} is no valid YAML: {error}")
+
+    permissions, adoption = read(args.permissions), read(args.adoption)
+    if args.permissions and not whole(permissions, read(args.lifecycle)["artifact_templates"]["autonomy_matrix"]):
+        parser.error(f"{args.permissions} does not say what every role may do, as lists like those of the example in {args.lifecycle}")
     if args.adoption and not (isinstance(adoption, dict) and "profile" in adoption):
         parser.error(f"{args.adoption} has no profile, so it is no lifecycle-adoption.yaml")
     text = write(args.lifecycle.read_text(encoding="utf-8"), permissions, args.private, adoption)
