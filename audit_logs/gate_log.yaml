@@ -620,3 +620,14 @@ entries:
     reason: "2 BLOCKING findings in the review on GitHub"
     evidence: ["verification/reviews/4.0.0.yaml#pr-13-smaller-points", "https://github.com/Level5Factory/agentic-lifecycle/pull/13"]
     decided_at: "2026-12-27T12:45:40Z"
+  - gate_id: "GATE-057"
+    cycle_id: "cycle-001"
+    step_id: "2.4.1"
+    subject: "PR 13"
+    commit: "782cbdcaa00a37d1659ddb844aa80c1e167264ec"
+    attempt: 5
+    result: "FAIL"
+    decided_by: "Governance"
+    reason: "1 BLOCKING finding in the review by a separate session"
+    evidence: ["verification/reviews/4.0.0.yaml#pr-13-smaller-points", "https://github.com/Level5Factory/agentic-lifecycle/pull/13"]
+    decided_at: "2026-12-27T13:06:36Z"
